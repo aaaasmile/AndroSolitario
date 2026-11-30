@@ -86,6 +86,32 @@ endif()
 
 add_executable(${PROJECT_NAME} ${SOURCES} ${SOURCES2})
 
+function(add_runtime_asset_copy target)
+    set(asset_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/../../src/main/assets")
+    set(asset_destination_dir "$<TARGET_FILE_DIR:${target}>/data")
+
+    if(INVIDOPRJ)
+        set(game_asset_dir "invido")
+    else()
+        set(game_asset_dir "solitario")
+    endif()
+
+    add_custom_command(TARGET ${target} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${asset_source_dir}/decks" "${asset_destination_dir}/decks"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${asset_source_dir}/music" "${asset_destination_dir}/music"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${asset_source_dir}/images" "${asset_destination_dir}/images"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${asset_source_dir}/font" "${asset_destination_dir}/font"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${asset_source_dir}/${game_asset_dir}"
+            "${asset_destination_dir}/${game_asset_dir}"
+        COMMENT "Copying shared and ${game_asset_dir} assets to build directory"
+    )
+endfunction()
+
 target_include_directories(${PROJECT_NAME} PRIVATE App . GameGfx CompGfx)
 target_compile_definitions(${PROJECT_NAME} PRIVATE DATA_PREFIX="data/")
 
@@ -137,14 +163,7 @@ if(CMAKE_SYSTEM MATCHES Windows)
             RELEASE_POSTFIX ""
             RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
         )
-        # copy asset in build/bin
-        message(STATUS "Current source dir: ${CMAKE_CURRENT_SOURCE_DIR}")
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-          COMMAND ${CMAKE_COMMAND} -E copy_directory
-              ${CMAKE_CURRENT_SOURCE_DIR}/../../src/main/assets/
-              $<TARGET_FILE_DIR:${PROJECT_NAME}>/data/
-          COMMENT "Copying assets directory to build directory"
-        )
+        add_runtime_asset_copy(${PROJECT_NAME})
         add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
           COMMAND ${CMAKE_COMMAND} -E copy_directory
               ${CMAKE_CURRENT_SOURCE_DIR}/../../../../MySys2_dlls/
@@ -184,14 +203,7 @@ else()
             RELEASE_POSTFIX ""
             RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
         )
-        # copy asset in build/bin
-        message(STATUS "Current source dir: ${CMAKE_CURRENT_SOURCE_DIR}")
-        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-          COMMAND ${CMAKE_COMMAND} -E copy_directory
-              ${CMAKE_CURRENT_SOURCE_DIR}/../../src/main/assets/
-              $<TARGET_FILE_DIR:${PROJECT_NAME}>/data/
-          COMMENT "Copying assets directory to build directory"
-        )
+        add_runtime_asset_copy(${PROJECT_NAME})
   else()
     if(CMAKE_SYSTEM MATCHES ".*Emscripten.*")
       message(STATUS "** SRC Target system is: ${CMAKE_SYSTEM} build SDL is: ${CMAKE_BINARY_DIR}/SDL")
