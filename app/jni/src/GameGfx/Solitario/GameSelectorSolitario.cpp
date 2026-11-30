@@ -1,5 +1,30 @@
 #include "GameSelector.h"
 
+#include "GameSelector.h"
+
+class GameSelectorSolitario final : public GameSelector {
+   public:
+    GameSelectorSolitario();
+    ~GameSelectorSolitario() override;
+    GameGfxCb PrepGameGfx() override;
+    OptionsGfxCb PrepOptionsGfx() override;
+    HighScoreGfxCb PrepHighScoreGfx() override;
+    CreditsGfxCb PrepCreditsGfx() override;
+    GameHelpPagesCb PrepareGameHelpPages() override;
+    enum Languages::eStringID GetGameTitle() override;
+    const char* GetTitleImageFile() const override;
+    const char* GetSceneBackgroundFile(
+        SceneBackgroundContext context) const override;
+    void InitializeGameSettings() override;
+    void ApplyLoadedSettings() override;
+
+   private:
+    void* _p_Gfx;
+    void* _p_OptionsGfx;
+    void* _p_HighScoreGfx;
+    void* _p_CreditsGfx;
+};
+
 #include "Config.h"
 #include "GameGfx/Solitario/SolitarioGfx.h"
 #include "GameSettings.h"
@@ -7,7 +32,7 @@
 #include "HighScoreSolitarioGfx.h"
 #include "OptionsSolitarioGfx.h"
 
-GameSelector::GameSelector() {
+GameSelectorSolitario::GameSelectorSolitario() {
     GameSettings* pGameSettings = GameSettings::GetSettings();
     pGameSettings->SetGameTypeGfx(GameTypeEnum::Solitario, "Solitario");
     _p_Gfx = NULL;
@@ -16,7 +41,7 @@ GameSelector::GameSelector() {
     _p_CreditsGfx = NULL;
 }
 
-GameSelector::~GameSelector() {
+GameSelectorSolitario::~GameSelectorSolitario() {
     delete (SolitarioGfx*)_p_Gfx;
     delete (OptionsSolitarioGfx*)_p_OptionsGfx;
     delete (HighScoreSolitarioGfx*)_p_HighScoreGfx;
@@ -529,7 +554,7 @@ static void creditsSolitarioUpdateScreen(void* self, SDL_Surface* pScreen) {
     ((CreditsSolitarioView*)self)->UpdateScreen(pScreen);
 }
 
-CreditsGfxCb GameSelector::PrepCreditsGfx() {
+CreditsGfxCb GameSelectorSolitario::PrepCreditsGfx() {
     if (_p_CreditsGfx == NULL) {
         _p_CreditsGfx = new CreditsSolitarioView();
     }
@@ -543,7 +568,7 @@ CreditsGfxCb GameSelector::PrepCreditsGfx() {
     return (CreditsGfxCb){.tc = &tc, .self = _p_CreditsGfx};
 }
 
-OptionsGfxCb GameSelector::PrepOptionsGfx() {
+OptionsGfxCb GameSelectorSolitario::PrepOptionsGfx() {
     delete (OptionsSolitarioGfx*)_p_OptionsGfx;
     _p_OptionsGfx = new OptionsSolitarioGfx();
 
@@ -558,7 +583,7 @@ OptionsGfxCb GameSelector::PrepOptionsGfx() {
     return (OptionsGfxCb){.tc = &tc, .self = _p_OptionsGfx};
 }
 
-HighScoreGfxCb GameSelector::PrepHighScoreGfx() {
+HighScoreGfxCb GameSelectorSolitario::PrepHighScoreGfx() {
     if (_p_HighScoreGfx == NULL) {
         _p_HighScoreGfx = new HighScoreSolitarioGfx();
     }
@@ -573,7 +598,7 @@ HighScoreGfxCb GameSelector::PrepHighScoreGfx() {
     return (HighScoreGfxCb){.tc = &tc, .self = _p_HighScoreGfx};
 }
 
-GameGfxCb GameSelector::PrepGameGfx() {
+GameGfxCb GameSelectorSolitario::PrepGameGfx() {
     if (_p_Gfx != NULL) {
         delete (SolitarioGfx*)_p_Gfx;
     }
@@ -588,7 +613,7 @@ GameGfxCb GameSelector::PrepGameGfx() {
     return (GameGfxCb){.tc = &tc, .self = _p_Gfx};
 }
 
-GameHelpPagesCb GameSelector::PrepareGameHelpPages() {
+GameHelpPagesCb GameSelectorSolitario::PrepareGameHelpPages() {
     GameSettings* pGameSettings = GameSettings::GetSettings();
     if (pGameSettings->CurrentLanguage == Languages::eLangId::LANG_ENG) {
         static VGameHelpPagesCb const tc = {
@@ -601,15 +626,15 @@ GameHelpPagesCb GameSelector::PrepareGameHelpPages() {
     }
 }
 
-enum Languages::eStringID GameSelector::GetGameTitle() {
+enum Languages::eStringID GameSelectorSolitario::GetGameTitle() {
     return Languages::ID_SOLITARIO;
 }
 
-const char* GameSelector::GetTitleImageFile() const {
+const char* GameSelectorSolitario::GetTitleImageFile() const {
     return DATA_PREFIX "solitario/images/title.png";
 }
 
-const char* GameSelector::GetSceneBackgroundFile(
+const char* GameSelectorSolitario::GetSceneBackgroundFile(
     SceneBackgroundContext context) const {
     if (context != SceneBackgroundContext::MainScreen &&
         context != SceneBackgroundContext::GameScreen) {
@@ -631,7 +656,7 @@ const char* GameSelector::GetSceneBackgroundFile(
     return NULL;
 }
 
-void GameSelector::InitializeGameSettings() {
+void GameSelectorSolitario::InitializeGameSettings() {
     GameSettings* settings = GameSettings::GetSettings();
     if (settings->GameOptions.find(GAMESET::SceneBackgroundOptionKey) ==
         settings->GameOptions.end()) {
@@ -639,7 +664,7 @@ void GameSelector::InitializeGameSettings() {
     }
 }
 
-void GameSelector::ApplyLoadedSettings() {
+void GameSelectorSolitario::ApplyLoadedSettings() {
     GameSettings* settings = GameSettings::GetSettings();
     if (settings->BackgroundType != BackgroundTypeEnum::Black &&
         settings->BackgroundType != BackgroundTypeEnum::Image) {
@@ -650,4 +675,8 @@ void GameSelector::ApplyLoadedSettings() {
         settings->GameOptions[GAMESET::SceneBackgroundOptionKey] != "Mantova") {
         settings->GameOptions[GAMESET::SceneBackgroundOptionKey] = "Mantova";
     }
+}
+
+GameSelector* CreateGameSelector() {
+    return new GameSelectorSolitario();
 }

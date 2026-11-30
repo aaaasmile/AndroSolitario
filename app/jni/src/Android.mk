@@ -28,7 +28,7 @@ LOCAL_SRC_FILES := $(APP_PATH)/Main.cpp \
             $(GAMEGFX_PATH)/Solitario/CardStackGfx.cpp \
             $(GAMEGFX_PATH)/Solitario/SolitarioGfx.cpp \
             $(GAMEGFX_PATH)/Solitario/OptionsSolitarioGfx.cpp \
-            $(GAMEGFX_PATH)/GameSelector.cpp \
+            $(GAMEGFX_PATH)/Solitario/GameSelectorSolitario.cpp \
             $(APP_PATH)/CurrentTime.cpp \
             $(APP_PATH)/MusicManager.cpp \
             $(APP_PATH)/AppGfx.cpp \

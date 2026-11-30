@@ -147,7 +147,7 @@ AppGfx::AppGfx() {
     _p_HighScore.tc = NULL;
     _p_HighScore.self = NULL;
     _highScoreLoaded = false;
-    _p_GameSelector = new GameSelector();
+    _p_GameSelector = CreateGameSelector();
     _p_Credits = _p_GameSelector->PrepCreditsGfx();
     _p_OptGfx = _p_GameSelector->PrepOptionsGfx();
     _p_HighScore = _p_GameSelector->PrepHighScoreGfx();

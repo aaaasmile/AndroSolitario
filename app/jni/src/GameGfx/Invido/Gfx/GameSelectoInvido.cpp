@@ -1,5 +1,30 @@
 #include "GameSelector.h"
 
+#include "GameSelector.h"
+
+class GameSelectorInvido final : public GameSelector {
+   public:
+    GameSelectorInvido();
+    ~GameSelectorInvido() override;
+    GameGfxCb PrepGameGfx() override;
+    OptionsGfxCb PrepOptionsGfx() override;
+    HighScoreGfxCb PrepHighScoreGfx() override;
+    CreditsGfxCb PrepCreditsGfx() override;
+    GameHelpPagesCb PrepareGameHelpPages() override;
+    enum Languages::eStringID GetGameTitle() override;
+    const char* GetTitleImageFile() const override;
+    const char* GetSceneBackgroundFile(
+        SceneBackgroundContext context) const override;
+    void InitializeGameSettings() override;
+    void ApplyLoadedSettings() override;
+
+   private:
+    void* _p_Gfx;
+    void* _p_OptionsGfx;
+    void* _p_HighScoreGfx;
+    void* _p_CreditsGfx;
+};
+
 #include "Config.h"
 #include "CreditsInvidoView.h"
 #include "GameSettings.h"
@@ -7,7 +32,7 @@
 #include "InvidoGfx.h"
 #include "OptionsInvidoGfx.h"
 
-GameSelector::GameSelector() {
+GameSelectorInvido::GameSelectorInvido() {
     _p_Gfx = NULL;
     _p_OptionsGfx = NULL;
     _p_HighScoreGfx = NULL;
@@ -16,7 +41,7 @@ GameSelector::GameSelector() {
     pGameSettings->SetGameTypeGfx(GameTypeEnum::Invido, "Invido");
 }
 
-GameSelector::~GameSelector() {
+GameSelectorInvido::~GameSelectorInvido() {
     delete (invido::InvidoGfx*)_p_Gfx;
     delete (OptionsInvidoGfx*)_p_OptionsGfx;
     delete (HighScoreInvidoGfx*)_p_HighScoreGfx;
@@ -101,7 +126,7 @@ static LPErrInApp optionsInvidoUpdateScreen(void* self, SDL_Surface* pScreen,
     return ((OptionsInvidoGfx*)self)->UpdateScreen(pScreen, pSceneBackground);
 }
 
-OptionsGfxCb GameSelector::PrepOptionsGfx() {
+OptionsGfxCb GameSelectorInvido::PrepOptionsGfx() {
     delete (OptionsInvidoGfx*)_p_OptionsGfx;
     _p_OptionsGfx = new OptionsInvidoGfx();
 
@@ -173,7 +198,7 @@ static void creditsInvidoUpdateScreen(void* self, SDL_Surface* pScreen) {
     ((CreditsInvidoView*)self)->UpdateScreen(pScreen);
 }
 
-CreditsGfxCb GameSelector::PrepCreditsGfx() {
+CreditsGfxCb GameSelectorInvido::PrepCreditsGfx() {
     if (_p_CreditsGfx == NULL) {
         _p_CreditsGfx = new CreditsInvidoView();
     }
@@ -187,7 +212,7 @@ CreditsGfxCb GameSelector::PrepCreditsGfx() {
     return (CreditsGfxCb){.tc = &tc, .self = _p_CreditsGfx};
 }
 
-HighScoreGfxCb GameSelector::PrepHighScoreGfx() {
+HighScoreGfxCb GameSelectorInvido::PrepHighScoreGfx() {
     if (_p_HighScoreGfx == NULL) {
         _p_HighScoreGfx = new HighScoreInvidoGfx();
     }
@@ -202,7 +227,7 @@ HighScoreGfxCb GameSelector::PrepHighScoreGfx() {
     return (HighScoreGfxCb){.tc = &tc, .self = _p_HighScoreGfx};
 }
 
-GameGfxCb GameSelector::PrepGameGfx() {
+GameGfxCb GameSelectorInvido::PrepGameGfx() {
     if (_p_Gfx != NULL) {
         delete (invido::InvidoGfx*)_p_Gfx;
     }
@@ -217,7 +242,7 @@ GameGfxCb GameSelector::PrepGameGfx() {
     return (GameGfxCb){.tc = &tc, .self = _p_Gfx};
 }
 
-GameHelpPagesCb GameSelector::PrepareGameHelpPages() {
+GameHelpPagesCb GameSelectorInvido::PrepareGameHelpPages() {
     GameSettings* pGameSettings = GameSettings::GetSettings();
     if (pGameSettings->CurrentLanguage == Languages::eLangId::LANG_ENG) {
         static VGameHelpPagesCb const tc = {
@@ -230,15 +255,15 @@ GameHelpPagesCb GameSelector::PrepareGameHelpPages() {
     }
 }
 
-enum Languages::eStringID GameSelector::GetGameTitle() {
+enum Languages::eStringID GameSelectorInvido::GetGameTitle() {
     return Languages::ID_INVIDO;
 }
 
-const char* GameSelector::GetTitleImageFile() const {
+const char* GameSelectorInvido::GetTitleImageFile() const {
     return DATA_PREFIX "invido/images/titlecredits.png";
 }
 
-const char* GameSelector::GetSceneBackgroundFile(
+const char* GameSelectorInvido::GetSceneBackgroundFile(
     SceneBackgroundContext context) const {
     if (context == SceneBackgroundContext::MainScreen) {
         return DATA_PREFIX "invido/images/modify_01.jpg";
@@ -249,10 +274,14 @@ const char* GameSelector::GetSceneBackgroundFile(
     return NULL;
 }
 
-void GameSelector::InitializeGameSettings() {
+void GameSelectorInvido::InitializeGameSettings() {
     GameSettings::GetSettings()->BackgroundType = BackgroundTypeEnum::Image;
 }
 
-void GameSelector::ApplyLoadedSettings() {
+void GameSelectorInvido::ApplyLoadedSettings() {
     GameSettings::GetSettings()->BackgroundType = BackgroundTypeEnum::Image;
+}
+
+GameSelector* CreateGameSelector() {
+    return new GameSelectorInvido();
 }

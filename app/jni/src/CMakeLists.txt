@@ -48,7 +48,7 @@ list(APPEND SOURCES
         GameGfx/Invido/Gfx/CreditsInvidoView.cpp
         GameGfx/Invido/Gfx/OptionsInvidoGfx.cpp
         GameGfx/Invido/Gfx/HighScoreInvidoGfx.cpp
-        GameGfx/Invido/Gfx/GameSelector.cpp
+        GameGfx/Invido/Gfx/GameSelectoInvido.cpp
         GameGfx/Invido/Core/AlgPlayer.cpp
         GameGfx/Invido/Core/CardSpec.cpp
         GameGfx/Invido/Core/GameActionRecorder.cpp
@@ -74,7 +74,7 @@ list(APPEND SOURCES
         GameGfx/Solitario/CreditsSolitarioView.cpp
         GameGfx/Solitario/OptionsSolitarioGfx.cpp
         GameGfx/Solitario/HighScoreSolitarioGfx.cpp
-        GameGfx/Solitario/GameSelector.cpp
+        GameGfx/Solitario/GameSelectorSolitario.cpp
         GameGfx/Solitario/CardRegionGfx.cpp
         GameGfx/Solitario/CardStackGfx.cpp
         GameGfx/Solitario/SolitarioGfx.cpp)
