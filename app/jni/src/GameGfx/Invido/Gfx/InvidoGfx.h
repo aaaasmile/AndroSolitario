@@ -24,6 +24,7 @@ class MusicManager;
 class DeckLoader;
 class MesgBoxGfx;
 class HighScoreInvidoGfx;
+class FadeAction;
 
 namespace invido {
 
@@ -35,6 +36,18 @@ typedef std::map<eSayPlayer, int> MAP_INTID;
 typedef std::vector<int> VCT_INT;
 
 class InvidoGfx : public I_ALG_Player {
+    enum eState {
+        READY_TO_START,
+        FIRST_SCENE,
+        IN_GAME,
+        ASK_FOR_NEW_GAME,
+        DO_NEWGAME,
+        IN_MSGBOX,
+        FADING_OUT,
+        WAIT_FOR_FADING,
+        TERMINATED
+    };
+
    private:
     enum {
         IMG_TOCCA_PLAYER,
@@ -69,6 +82,7 @@ class InvidoGfx : public I_ALG_Player {
     LPErrInApp HandleEvent(SDL_Event* pEvent, const SDL_Point& targetPos);
     LPErrInApp HandleIterate(bool& done);
     LPErrInApp Show();
+    void BtToggleFullscreenClick();
 
     void InitInvidoVsCPU();
     void INP_PlayerSay(eSayPlayer eSay);
@@ -103,7 +117,6 @@ class InvidoGfx : public I_ALG_Player {
     void renderCard(CardGfx* pCard);
     void drawPlayedCard(CardGfx* pCard);
 
-    void handleKeyDownEvent(SDL_Event& event);
     void handleMouseDownEvent(SDL_Event& event);
     void handleMouseMoveEvent(SDL_Event& event);
     void handleMouseUpEvent(SDL_Event& event);
@@ -171,11 +184,16 @@ class InvidoGfx : public I_ALG_Player {
     BalloonGfx* _p_balGfx;
     MusicManager* _p_MusicMgr;
     bool _isMatchTerminated;
+    eState _state;
+    eState _stateAfter;
+    eState _stateAfterYes;
+    eState _stateAfterNo;
     UpdateScreenCb _fnUpdateScreen;
     SDL_Window* _p_Window;
     HighScoreInvidoGfx* _p_HighScoreGfx;
     DeckLoader* _p_DeckLoader;
     MesgBoxGfx* _p_MsgBox;
+    FadeAction* _p_FadeAction;
 };
 
 }  // namespace invido

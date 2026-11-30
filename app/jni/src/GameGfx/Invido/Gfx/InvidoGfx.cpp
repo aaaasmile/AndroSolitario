@@ -12,6 +12,7 @@
 #include "ButtonGfx.h"
 #include "DeckLoader.h"
 #include "DeckType.h"
+#include "Fading.h"
 #include "GameSettings.h"
 #include "GfxUtil.h"
 #include "HighScoreInvidoGfx.h"
@@ -76,11 +77,20 @@ InvidoGfx::InvidoGfx() {
     _p_AlphaDisplay = NULL;
     _p_HighScoreGfx = NULL;
     _p_DeckLoader = NULL;
+    _p_FadeAction = new FadeAction();
+    _state = eState::READY_TO_START;
+    _stateAfter = eState::IN_GAME;
+    _stateAfterYes = eState::IN_GAME;
+    _stateAfterNo = eState::IN_GAME;
     _fnUpdateScreen.tc = NULL;
     _fnUpdateScreen.self = NULL;
 }
 
-InvidoGfx::~InvidoGfx() { cleanup(); }
+InvidoGfx::~InvidoGfx() {
+    cleanup();
+    delete _p_FadeAction;
+    delete _p_MsgBox;
+}
 
 LPErrInApp InvidoGfx::Initialize(SDL_Surface* pScreen,
                                  UpdateScreenCb& fnUpdateScreen,
@@ -277,39 +287,151 @@ LPErrInApp InvidoGfx::HandleEvent(SDL_Event* pEvent,
         return ERR_UTIL::ErrorCreate("Invido core is not initialized");
     }
 
-    LPErrInApp error = NULL;
-    if (_p_MsgBox != NULL && _p_MsgBox->IsInProgress()) {
-        error = _p_MsgBox->HandleEvent(pEvent, targetPos);
+    if (_state == eState::IN_MSGBOX) {
+        return _p_MsgBox->HandleEvent(pEvent, targetPos);
+    }
+    if (_state == eState::FADING_OUT || _state == eState::WAIT_FOR_FADING) {
+        if (pEvent->type == SDL_EVENT_KEY_DOWN &&
+            pEvent->key.key == SDLK_ESCAPE) {
+            TRACE_DEBUG("[InvidoGfx - event] escape\n");
+            _state = eState::TERMINATED;
+            return NULL;
+        }
+        return NULL;
+    }
+
+    switch (pEvent->type) {
+        case SDL_EVENT_QUIT:
+            TRACE_DEBUG("[InvidoGfx - event] quit\n");
+            _state = eState::FADING_OUT;
+            return NULL;
+
+        case SDL_EVENT_KEY_DOWN:
+            if (pEvent->key.key == SDLK_ESCAPE) {
+                TRACE_DEBUG("[InvidoGfx - event] escape\n");
+                Uint32 flags = SDL_GetWindowFlags(_p_Window);
+                if (flags & SDL_WINDOW_FULLSCREEN) {
+                    BtToggleFullscreenClick();
+                } else {
+                    _state = eState::TERMINATED;
+                }
+                return NULL;
+            }
+            if (pEvent->key.key == SDLK_A) {
+                TRACE_DEBUG("[InvidoGfx - event] animation cards\n");
+                animateCards();
+            }
+            if (pEvent->key.key == SDLK_N) {
+                TRACE_DEBUG("[InvidoGfx - event] ask for a new game\n");
+                _state = eState::ASK_FOR_NEW_GAME;
+            }
+            if (pEvent->key.key == SDLK_F) {
+                TRACE_DEBUG("[InvidoGfx - event] toggle fullscreen\n");
+                BtToggleFullscreenClick();
+            }
+            break;
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            handleMouseDownEvent(*pEvent);
+            break;
+        case SDL_EVENT_MOUSE_MOTION:
+            handleMouseMoveEvent(*pEvent);
+            break;
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+            handleMouseUpEvent(*pEvent);
+            break;
+        default:
+            break;
+    }
+
+    return NULL;
+}
+LPErrInApp InvidoGfx::HandleIterate(bool& done) {
+    if (_state == eState::WAIT_FOR_FADING) {
+        if (_p_FadeAction->IsInProgress()) {
+            _p_FadeAction->Iterate();
+            return NULL;
+        }
+        _state = _stateAfter;
+    }
+
+    if (_state == eState::READY_TO_START) {
+        _state = eState::FIRST_SCENE;
+        return NULL;
+    }
+
+    if (_state == eState::FIRST_SCENE) {
+        drawStaticScene();
+        _state = eState::IN_GAME;
+        return NULL;
+    }
+
+    if (_state == eState::ASK_FOR_NEW_GAME) {
+        LPGameSettings pGameSettings = GameSettings::GetSettings();
+        Languages* pLanguages = pGameSettings->GetLanguageMan();
+        _stateAfterYes = eState::DO_NEWGAME;
+        _stateAfterNo = eState::IN_GAME;
+        _state = eState::IN_MSGBOX;
+        showYesNoMsgBox(pLanguages->GetCStringId(Languages::ASK_NEWGAME));
+        return NULL;
+    }
+
+    if (_state == eState::DO_NEWGAME) {
+        InitInvidoVsCPU();
+        _p_InvidoCore->NewMatch();
+        _state = eState::FIRST_SCENE;
+        return NULL;
+    }
+
+    if (_state == eState::FADING_OUT) {
+        LPErrInApp error = _p_FadeAction->Fade(
+            _p_Screen, _p_Screen, 1, true, _fnUpdateScreen, NULL);
         if (error != NULL) {
             return error;
         }
-    } else {
-        switch (pEvent->type) {
-            case SDL_EVENT_KEY_DOWN:
-                handleKeyDownEvent(*pEvent);
-                break;
-            case SDL_EVENT_MOUSE_BUTTON_DOWN:
-                handleMouseDownEvent(*pEvent);
-                break;
-            case SDL_EVENT_MOUSE_MOTION:
-                handleMouseMoveEvent(*pEvent);
-                break;
-            case SDL_EVENT_MOUSE_BUTTON_UP:
-                handleMouseUpEvent(*pEvent);
-                break;
-            default:
-                break;
+        if (_p_MusicMgr->IsPlayingMusic()) {
+            _p_MusicMgr->StopMusic(300);
         }
+        _state = eState::WAIT_FOR_FADING;
+        _stateAfter = eState::TERMINATED;
+        return NULL;
     }
 
-    bool hasAction = false;
-    error = _p_InvidoCore->NextAction(hasAction);
-    if (error != NULL) {
-        return error;
+    if (_state == eState::TERMINATED) {
+        if (_p_MusicMgr->IsPlayingMusic()) {
+            _p_MusicMgr->StopMusic(0);
+        }
+        done = true;
+        return NULL;
+    }
+
+    if (_state == eState::IN_MSGBOX) {
+        bool msgBoxDone = false;
+        LPErrInApp error = _p_MsgBox->HandleIterate(msgBoxDone);
+        if (error != NULL) {
+            return error;
+        }
+        if (msgBoxDone) {
+            if (_p_MsgBox->GetType() ==
+                MesgBoxGfx::eMSGBOX_TYPE::TY_MB_YES_NO) {
+                if (_p_MsgBox->GetResult() ==
+                    MesgBoxGfx::eMSGBOX_RES::RES_YES) {
+                    _state = _stateAfterYes;
+                } else {
+                    _state = _stateAfterNo;
+                }
+            } else {
+                _state = _stateAfter;
+            }
+        }
+        return NULL;
+    }
+
+    if (_state == eState::IN_GAME) {
+        bool hasAction = false;
+        return _p_InvidoCore->NextAction(hasAction);
     }
     return NULL;
 }
-LPErrInApp InvidoGfx::HandleIterate(bool& done) { return NULL; }
 
 void InvidoGfx::cleanup() {
     if (_p_Scene_background) {
@@ -783,7 +905,7 @@ LPErrInApp InvidoGfx::Show() {
     // Mix_ChannelFinished(fnEffectTer);
     InitInvidoVsCPU();
     _p_InvidoCore->NewMatch();
-    drawStaticScene();
+    _state = eState::READY_TO_START;
 
     std::string strTextTmp;
     TRACE_DEBUG("Inizio partita loop \n");
@@ -1014,12 +1136,6 @@ void InvidoGfx::handleMouseUpEvent(SDL_Event& event) {
     for (int i = 0; i < NUMOFBUTTON; i++) {
         _p_btArrayCmd[i]->MouseUp(&event, mousePos);
     }
-}
-
-void InvidoGfx::handleKeyDownEvent(SDL_Event& event) {
-    if (event.key.key == SDLK_A) {
-        animateCards();
-    };
 }
 
 void InvidoGfx::showPlayerMarkup(Uint8 playerIx) {
@@ -1672,6 +1788,8 @@ void InvidoGfx::ALG_GiocataEnd(I_MatchScore* pScore) {
     _isPlayerCanPlay = false;
     drawStaticScene();
     animGiocataEnd(playerIx, bIsPata);
+    _stateAfter = eState::IN_GAME;
+    _state = eState::IN_MSGBOX;
     showOkMsgBox(strMsgFinGiocata.c_str());
 }
 
@@ -1723,9 +1841,18 @@ void InvidoGfx::ALG_MatchEnd(I_MatchScore* pScore) {
 
     drawStaticScene();
 
+    _stateAfter = eState::ASK_FOR_NEW_GAME;
+    _state = eState::IN_MSGBOX;
     showOkMsgBox(buff);
 
     _isMatchTerminated = true;
+}
+
+void InvidoGfx::BtToggleFullscreenClick() {
+    TRACE("Toggle Fullscreen with user input\n");
+    const Uint32 flags = SDL_GetWindowFlags(_p_Window);
+    SDL_SetWindowFullscreen(_p_Window, (flags & SDL_WINDOW_FULLSCREEN) == 0);
+    drawStaticScene();
 }
 
 LPErrInApp InvidoGfx::ALG_HaveToPlay() { return NULL; }
