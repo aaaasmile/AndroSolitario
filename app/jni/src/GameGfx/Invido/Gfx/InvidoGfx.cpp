@@ -26,22 +26,22 @@ using namespace invido;
 // static const char* lpszImageBack = "images/invido/im000740.jpg";  // TODO use
 // it
 static const char* lpszaImage_filenames[] = {
-    DATA_PREFIX "images/invido/tocca.png",
-    DATA_PREFIX "images/invido/LedOff.bmp",
-    DATA_PREFIX "images/invido/LedOn.bmp",
-    DATA_PREFIX "images/invido/canela.bmp",
-    DATA_PREFIX "images/invido/uovo.bmp",
-    DATA_PREFIX "images/invido/vertical.png",
-    DATA_PREFIX "images/invido/cornerdl.png",
-    DATA_PREFIX "images/invido/cornerdr.png",
-    DATA_PREFIX "images/invido/cornerul.png",
-    DATA_PREFIX "images/invido/cornerur.png",
-    DATA_PREFIX "images/invido/horizontal.png",
-    DATA_PREFIX "images/invido/LedOnBlue.bmp",
-    DATA_PREFIX "images/invido/LedOnRed.bmp",
-    DATA_PREFIX "images/invido/canela_obl.bmp",
-    DATA_PREFIX "images/invido/balloon_body.pcx",
-    DATA_PREFIX "images/invido/balloon_up.pcx"};
+    DATA_PREFIX "invido/images/tocca.png",
+    DATA_PREFIX "invido/images/LedOff.bmp",
+    DATA_PREFIX "invido/images/LedOn.bmp",
+    DATA_PREFIX "invido/images/canela.bmp",
+    DATA_PREFIX "invido/images/uovo.bmp",
+    DATA_PREFIX "invido/images/vertical.png",
+    DATA_PREFIX "invido/images/cornerdl.png",
+    DATA_PREFIX "invido/images/cornerdr.png",
+    DATA_PREFIX "invido/images/cornerul.png",
+    DATA_PREFIX "invido/images/cornerur.png",
+    DATA_PREFIX "invido/images/horizontal.png",
+    DATA_PREFIX "invido/images/LedOnBlue.bmp",
+    DATA_PREFIX "invido/images/LedOnRed.bmp",
+    DATA_PREFIX "invido/images/canela_obl.bmp",
+    DATA_PREFIX "invido/images/balloon_body.pcx",
+    DATA_PREFIX "invido/images/balloon_up.pcx"};
 
 static const char* lpszCST_INFO = "[INFO]";
 static const char* lpszCST_SCORE = "[SCORE]";
