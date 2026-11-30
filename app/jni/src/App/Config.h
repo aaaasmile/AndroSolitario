@@ -7,12 +7,21 @@
 #include <string>
 #include <vector>
 
-#define VERSION "Ver 3.0.13 20260130-00"
+#define VERSION_SOLITAIRE "Ver 3.0.14 20261130-00"
+#define VERSION_INVIDO "Ver 0.1.11 20261130-00"
+#define VERSION_SOLITAIRE_HOME "030008"
+#define VERSION_INVIDO_HOME "010011"
+
+#if defined(INVIDOPRJ)
+#define VERSION VERSION_INVIDO
+#define VERSION_HOME VERSION_INVIDO_HOME
+#else
+#define VERSION VERSION_SOLITAIRE
+#define VERSION_HOME VERSION_SOLITAIRE_HOME
+#endif
+
 #define PACKAGE_URL "https://invido.it"
 #define AUTHOR "igorRun for Invido"
-
-#define VERSION_HOME \
-    "030007"  // this is used to reset settings and score in windows
 
 // Platform detection
 #if defined(__ANDROID__) || defined(ANDROID)
