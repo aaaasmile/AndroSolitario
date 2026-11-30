@@ -270,6 +270,43 @@ LPErrInApp InvidoGfx::OnResize(SDL_Surface* pScreen) { return NULL; }
 
 LPErrInApp InvidoGfx::HandleEvent(SDL_Event* pEvent,
                                   const SDL_Point& targetPos) {
+    if (pEvent == NULL) {
+        return ERR_UTIL::ErrorCreate("Invalid Invido event");
+    }
+    if (_p_InvidoCore == NULL) {
+        return ERR_UTIL::ErrorCreate("Invido core is not initialized");
+    }
+
+    LPErrInApp error = NULL;
+    if (_p_MsgBox != NULL && _p_MsgBox->IsInProgress()) {
+        error = _p_MsgBox->HandleEvent(pEvent, targetPos);
+        if (error != NULL) {
+            return error;
+        }
+    } else {
+        switch (pEvent->type) {
+            case SDL_EVENT_KEY_DOWN:
+                handleKeyDownEvent(*pEvent);
+                break;
+            case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                handleMouseDownEvent(*pEvent);
+                break;
+            case SDL_EVENT_MOUSE_MOTION:
+                handleMouseMoveEvent(*pEvent);
+                break;
+            case SDL_EVENT_MOUSE_BUTTON_UP:
+                handleMouseUpEvent(*pEvent);
+                break;
+            default:
+                break;
+        }
+    }
+
+    bool hasAction = false;
+    error = _p_InvidoCore->NextAction(hasAction);
+    if (error != NULL) {
+        return error;
+    }
     return NULL;
 }
 LPErrInApp InvidoGfx::HandleIterate(bool& done) { return NULL; }
@@ -781,11 +818,11 @@ LPErrInApp InvidoGfx::Show() {
     //         handleMouseUpEvent(event);
     //         break;
     // }
-    bool hasAction = false;
-    LPErrInApp error = _p_InvidoCore->NextAction(hasAction);
-    if (error != NULL) {
-        return error;
-    }
+    // bool hasAction = false;
+    // LPErrInApp error = _p_InvidoCore->NextAction(hasAction);
+    // if (error != NULL) {
+    //     return error;
+    // }
 
     return NULL;
 }
