@@ -61,7 +61,7 @@ void fncBind_GetHelpPagesSolitarioENG(void* self,
                            "and drop is fully supported.",
                            ""});
     page1.Items.push_back({HelpItemType::NEW_LINE, "", ""});
-    page1.Items.push_back({HelpItemType::IMAGE, "", "images/sol_ingame.png"});
+    page1.Items.push_back({HelpItemType::IMAGE, "", "solitario/images/sol_ingame.png"});
     page1.Items.push_back({HelpItemType::PARAGRAPH_BREAK, "", ""});
     page1.Items.push_back({HelpItemType::TEXT,
                            "The game supports multiple regional decks like "
@@ -82,7 +82,7 @@ void fncBind_GetHelpPagesSolitarioENG(void* self,
                            ""});
     page2.Items.push_back({HelpItemType::PARAGRAPH_BREAK, "", ""});
     page2.Items.push_back(
-        {HelpItemType::IMAGE, "", "images/sol_basamento.png"});
+        {HelpItemType::IMAGE, "", "solitario/images/sol_basamento.png"});
     pages.push_back(page2);
 
     HelpPage page3;
@@ -112,7 +112,7 @@ void fncBind_GetHelpPagesSolitarioENG(void* self,
                            "scores than the standard 40-card deck.",
                            ""});
     page4.Items.push_back({HelpItemType::NEW_LINE, "", ""});
-    page4.Items.push_back({HelpItemType::IMAGE, "", "images/sol_tarocco.png"});
+    page4.Items.push_back({HelpItemType::IMAGE, "", "solitario/images/sol_tarocco.png"});
     pages.push_back(page4);
 
     // Page 5: Suits and Deck
@@ -301,7 +301,7 @@ void fncBind_GetHelpPagesSolitarioITA(void* self,
                            "delle carte restanti.",
                            ""});
     page1.Items.push_back({HelpItemType::NEW_LINE, "", ""});
-    page1.Items.push_back({HelpItemType::IMAGE, "", "images/sol_ingame.png"});
+    page1.Items.push_back({HelpItemType::IMAGE, "", "solitario/images/sol_ingame.png"});
     page1.Items.push_back({HelpItemType::NEW_LINE, "", ""});
     page1.Items.push_back(
         {HelpItemType::TEXT,
@@ -337,7 +337,7 @@ void fncBind_GetHelpPagesSolitarioITA(void* self,
                            "seme, dall'Asso fino al Re.",
                            ""});
     page3.Items.push_back({HelpItemType::NEW_LINE, "", ""});
-    page3.Items.push_back({HelpItemType::IMAGE, "", "images/sol_fine.png"});
+    page3.Items.push_back({HelpItemType::IMAGE, "", "solitario/images/sol_fine.png"});
     pages.push_back(page3);
 
     // Page 4: Movimenti (Colore)
@@ -386,13 +386,13 @@ void fncBind_GetHelpPagesSolitarioITA(void* self,
                            "alto a destra. Poi prosegui con Due, Tre...",
                            ""});
     page6.Items.push_back(
-        {HelpItemType::IMAGE, "", "images/sol_basamento.png"});
+        {HelpItemType::IMAGE, "", "solitario/images/sol_basamento.png"});
     page6.Items.push_back({HelpItemType::PARAGRAPH_BREAK, "", ""});
     page6.Items.push_back({HelpItemType::TEXT,
                            "Se sei bloccato, usa il mazzo di supporto. Usalo "
                            "con cautela: il punteggio cala ad ogni giro!",
                            ""});
-    page6.Items.push_back({HelpItemType::IMAGE, "", "images/sol_mazzo.png"});
+    page6.Items.push_back({HelpItemType::IMAGE, "", "solitario/images/sol_mazzo.png"});
     pages.push_back(page6);
 
     // Page 7: Punteggio
@@ -606,7 +606,7 @@ enum Languages::eStringID GameSelector::GetGameTitle() {
 }
 
 const char* GameSelector::GetTitleImageFile() const {
-    return DATA_PREFIX "images/title.png";
+    return DATA_PREFIX "solitario/images/title.png";
 }
 
 const char* GameSelector::GetSceneBackgroundFile(
@@ -623,10 +623,10 @@ const char* GameSelector::GetSceneBackgroundFile(
         return NULL;
     }
     if (backgroundOption->second == "Commessaggio") {
-        return DATA_PREFIX "images/commessaggio.jpg";
+        return DATA_PREFIX "solitario/images/commessaggio.jpg";
     }
     if (backgroundOption->second == "Mantova") {
-        return DATA_PREFIX "images/mantova.jpg";
+        return DATA_PREFIX "solitario/images/mantova.jpg";
     }
     return NULL;
 }
