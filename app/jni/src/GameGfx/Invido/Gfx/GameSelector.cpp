@@ -1,6 +1,7 @@
 #include "GameSelector.h"
 
 #include "Config.h"
+#include "CreditsInvidoView.h"
 #include "GameSettings.h"
 #include "HighScoreInvidoGfx.h"
 #include "InvidoGfx.h"
@@ -10,6 +11,7 @@ GameSelector::GameSelector() {
     _p_Gfx = NULL;
     _p_OptionsGfx = NULL;
     _p_HighScoreGfx = NULL;
+    _p_CreditsGfx = NULL;
     GameSettings* pGameSettings = GameSettings::GetSettings();
     pGameSettings->SetGameTypeGfx(GameTypeEnum::Invido, "Invido");
 }
@@ -18,6 +20,7 @@ GameSelector::~GameSelector() {
     delete (invido::InvidoGfx*)_p_Gfx;
     delete (OptionsInvidoGfx*)_p_OptionsGfx;
     delete (HighScoreInvidoGfx*)_p_HighScoreGfx;
+    delete (CreditsInvidoView*)_p_CreditsGfx;
 }
 
 LPErrInApp fncBind_HandleEvent(void* self, SDL_Event* pEvent,
@@ -509,6 +512,46 @@ static LPErrInApp highScoreInvidoShow(void* self, SDL_Surface* pScreen,
 
 static void highScoreInvidoUpdateScreen(void* self, SDL_Surface* pScreen) {
     ((HighScoreInvidoGfx*)self)->UpdateScreen(pScreen);
+}
+
+static LPErrInApp creditsInvidoHandleEvent(void* self, SDL_Event* pEvent) {
+    return ((CreditsInvidoView*)self)->HandleEvent(pEvent);
+}
+
+static LPErrInApp creditsInvidoHandleIterate(void* self, bool& done) {
+    return ((CreditsInvidoView*)self)->HandleIterate(done);
+}
+
+static bool creditsInvidoIsOngoing(void* self) {
+    return ((CreditsInvidoView*)self)->IsOngoing();
+}
+
+static void creditsInvidoReset(void* self) {
+    ((CreditsInvidoView*)self)->Reset();
+}
+
+static void creditsInvidoShow(void* self, SDL_Surface* pScreen,
+                              SDL_Surface* pSurfTitle,
+                              UpdateScreenCb& fnUpdateScreen) {
+    ((CreditsInvidoView*)self)->Show(pScreen, pSurfTitle, fnUpdateScreen);
+}
+
+static void creditsInvidoUpdateScreen(void* self, SDL_Surface* pScreen) {
+    ((CreditsInvidoView*)self)->UpdateScreen(pScreen);
+}
+
+CreditsGfxCb GameSelector::PrepCreditsGfx() {
+    if (_p_CreditsGfx == NULL) {
+        _p_CreditsGfx = new CreditsInvidoView();
+    }
+    static VCreditsGfxCb const tc = {
+        .HandleEvent = (&creditsInvidoHandleEvent),
+        .HandleIterate = (&creditsInvidoHandleIterate),
+        .IsOngoing = (&creditsInvidoIsOngoing),
+        .Reset = (&creditsInvidoReset),
+        .Show = (&creditsInvidoShow),
+        .UpdateScreen = (&creditsInvidoUpdateScreen)};
+    return (CreditsGfxCb){.tc = &tc, .self = _p_CreditsGfx};
 }
 
 HighScoreGfxCb GameSelector::PrepHighScoreGfx() {

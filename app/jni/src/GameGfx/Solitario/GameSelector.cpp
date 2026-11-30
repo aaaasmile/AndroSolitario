@@ -3,6 +3,7 @@
 #include "Config.h"
 #include "GameGfx/Solitario/SolitarioGfx.h"
 #include "GameSettings.h"
+#include "CreditsSolitarioView.h"
 #include "HighScoreSolitarioGfx.h"
 #include "OptionsSolitarioGfx.h"
 
@@ -12,12 +13,14 @@ GameSelector::GameSelector() {
     _p_Gfx = NULL;
     _p_OptionsGfx = NULL;
     _p_HighScoreGfx = NULL;
+    _p_CreditsGfx = NULL;
 }
 
 GameSelector::~GameSelector() {
     delete (SolitarioGfx*)_p_Gfx;
     delete (OptionsSolitarioGfx*)_p_OptionsGfx;
     delete (HighScoreSolitarioGfx*)_p_HighScoreGfx;
+    delete (CreditsSolitarioView*)_p_CreditsGfx;
 }
 
 LPErrInApp fncBind_HandleEvent(void* self, SDL_Event* pEvent,
@@ -498,6 +501,46 @@ static LPErrInApp highScoreSolitarioShow(void* self, SDL_Surface* pScreen,
 
 static void highScoreSolitarioUpdateScreen(void* self, SDL_Surface* pScreen) {
     ((HighScoreSolitarioGfx*)self)->UpdateScreen(pScreen);
+}
+
+static LPErrInApp creditsSolitarioHandleEvent(void* self, SDL_Event* pEvent) {
+    return ((CreditsSolitarioView*)self)->HandleEvent(pEvent);
+}
+
+static LPErrInApp creditsSolitarioHandleIterate(void* self, bool& done) {
+    return ((CreditsSolitarioView*)self)->HandleIterate(done);
+}
+
+static bool creditsSolitarioIsOngoing(void* self) {
+    return ((CreditsSolitarioView*)self)->IsOngoing();
+}
+
+static void creditsSolitarioReset(void* self) {
+    ((CreditsSolitarioView*)self)->Reset();
+}
+
+static void creditsSolitarioShow(void* self, SDL_Surface* pScreen,
+                                 SDL_Surface* pSurfTitle,
+                                 UpdateScreenCb& fnUpdateScreen) {
+    ((CreditsSolitarioView*)self)->Show(pScreen, pSurfTitle, fnUpdateScreen);
+}
+
+static void creditsSolitarioUpdateScreen(void* self, SDL_Surface* pScreen) {
+    ((CreditsSolitarioView*)self)->UpdateScreen(pScreen);
+}
+
+CreditsGfxCb GameSelector::PrepCreditsGfx() {
+    if (_p_CreditsGfx == NULL) {
+        _p_CreditsGfx = new CreditsSolitarioView();
+    }
+    static VCreditsGfxCb const tc = {
+        .HandleEvent = (&creditsSolitarioHandleEvent),
+        .HandleIterate = (&creditsSolitarioHandleIterate),
+        .IsOngoing = (&creditsSolitarioIsOngoing),
+        .Reset = (&creditsSolitarioReset),
+        .Show = (&creditsSolitarioShow),
+        .UpdateScreen = (&creditsSolitarioUpdateScreen)};
+    return (CreditsGfxCb){.tc = &tc, .self = _p_CreditsGfx};
 }
 
 OptionsGfxCb GameSelector::PrepOptionsGfx() {

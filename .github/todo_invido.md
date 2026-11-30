@@ -6,7 +6,7 @@ e il debug di InvidoTests.
 non vanno bene. 
 - La parte grafica InvidoGfx non è corretta e solo convertita dalla vecchia versione
 - OptionsGfx non contiene le specifiche di Invido
-- Credits.cpp è il file del solitario non dell'invido e va adattato
+- [x] Credits separati in `CreditsInvidoView` e `CreditsSolitarioView`
 - In GameSelector si trova l'help dell'Invido. Però al momento contiene le istruzioni
 per il solitario.
 - Languages. Nella App iniziale vanno messe solo le stringhe che non sono specifiche di

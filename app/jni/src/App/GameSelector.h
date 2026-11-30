@@ -14,6 +14,7 @@ class GameSelector {
     GameGfxCb PrepGameGfx();
     OptionsGfxCb PrepOptionsGfx();
     HighScoreGfxCb PrepHighScoreGfx();
+    CreditsGfxCb PrepCreditsGfx();
     GameHelpPagesCb PrepareGameHelpPages();
     enum Languages::eStringID GetGameTitle();
     const char* GetTitleImageFile() const;
@@ -25,6 +26,7 @@ class GameSelector {
     void* _p_Gfx;
     void* _p_OptionsGfx;
     void* _p_HighScoreGfx;
+    void* _p_CreditsGfx;
 };
 
 #endif

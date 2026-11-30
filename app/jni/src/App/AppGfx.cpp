@@ -11,7 +11,6 @@
 #include <unistd.h>
 
 #include "Config.h"
-#include "Credits.h"
 #include "ErrorInfo.h"
 #include "GameHelp.h"
 #include "GameSelector.h"
@@ -141,13 +140,15 @@ AppGfx::AppGfx() {
     _fullScreen = false;
     _p_GameSettings = GameSettings::GetSettings();
     _p_MenuMgr = NULL;
-    _p_CreditsView = NULL;
+    _p_Credits.tc = NULL;
+    _p_Credits.self = NULL;
     _p_OptGfx.tc = NULL;
     _p_OptGfx.self = NULL;
     _p_HighScore.tc = NULL;
     _p_HighScore.self = NULL;
     _highScoreLoaded = false;
     _p_GameSelector = new GameSelector();
+    _p_Credits = _p_GameSelector->PrepCreditsGfx();
     _p_OptGfx = _p_GameSelector->PrepOptionsGfx();
     _p_HighScore = _p_GameSelector->PrepHighScoreGfx();
     _p_GameHelp = NULL;
@@ -484,7 +485,6 @@ LPErrInApp AppGfx::createScreenLayout() {
 }
 
 void AppGfx::terminate() {
-    delete _p_CreditsView;
     delete _p_GameSelector;
     delete _p_GameHelp;
 
@@ -750,7 +750,11 @@ LPErrInApp AppGfx::MainLoopEvent(SDL_Event* pEvent, SDL_AppResult& res) {
             break;
 
         case MenuItemEnum::MENU_CREDITS:
-            err = _p_CreditsView->HandleEvent(pEvent);
+            if (_p_Credits.tc == NULL || _p_Credits.self == NULL) {
+                return ERR_UTIL::ErrorCreate(
+                    "Credits graphics for HandleEvent not initialized");
+            }
+            err = _p_Credits.tc->HandleEvent(_p_Credits.self, pEvent);
             if (err != NULL)
                 return err;
             break;
@@ -832,7 +836,11 @@ LPErrInApp AppGfx::MainLoopIterate() {
             break;
 
         case MenuItemEnum::MENU_CREDITS:
-            err = _p_CreditsView->HandleIterate(done);
+            if (_p_Credits.tc == NULL || _p_Credits.self == NULL) {
+                return ERR_UTIL::ErrorCreate(
+                    "Credits graphics for HandleIterate not initialized");
+            }
+            err = _p_Credits.tc->HandleIterate(_p_Credits.self, done);
             if (err != NULL)
                 return err;
             if (done) {
@@ -943,18 +951,19 @@ LPErrInApp AppGfx::showHighScore() {
 
 LPErrInApp AppGfx::showCredits() {
     TRACE("Show Credits\n");
-    if (_p_CreditsView == NULL) {
-        _p_CreditsView = new CreditsView();
+    if (_p_Credits.tc == NULL || _p_Credits.self == NULL) {
+        return ERR_UTIL::ErrorCreate("Credits graphics not initialized");
     }
-    if (_p_CreditsView->IsOngoing()) {
+    if (_p_Credits.tc->IsOngoing(_p_Credits.self)) {
         return ERR_UTIL::ErrorCreate("Credit already started");
     }
-    _p_CreditsView->Reset();
+    _p_Credits.tc->Reset(_p_Credits.self);
     if (_p_MusicManager->IsPlayingMusic()) {
         _p_MusicManager->StopMusic(600);
     }
     UpdateScreenCb screenUpdater = prepScreenUpdater();
-    _p_CreditsView->Show(_p_Screen, _p_CreditTitle, screenUpdater);
+    _p_Credits.tc->Show(_p_Credits.self, _p_Screen, _p_CreditTitle,
+                         screenUpdater);
 
     return NULL;
 }
@@ -1056,8 +1065,8 @@ LPErrInApp AppGfx::updateComponentsScreen() {
     }
     if (_p_GameHelp != NULL)
         _p_GameHelp->UpdateScreen(_p_Screen);
-    if (_p_CreditsView != NULL)
-        _p_CreditsView->UpdateScreen(_p_Screen);
+    if (_p_Credits.tc != NULL && _p_Credits.self != NULL)
+        _p_Credits.tc->UpdateScreen(_p_Credits.self, _p_Screen);
     return NULL;
 }
 

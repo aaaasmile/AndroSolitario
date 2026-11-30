@@ -141,6 +141,23 @@ typedef struct {
     void* self;
 } HighScoreGfxCb, *LPHighScoreGfxCb;
 
+// trait for game-specific credits graphics
+typedef struct {
+    LPErrInApp (*const HandleEvent)(void* self, SDL_Event* pEvent);
+    LPErrInApp (*const HandleIterate)(void* self, bool& done);
+    bool (*const IsOngoing)(void* self);
+    void (*const Reset)(void* self);
+    void (*const Show)(void* self, SDL_Surface* pScreen,
+                       SDL_Surface* pSurfTitle,
+                       UpdateScreenCb& fnUpdateScreen);
+    void (*const UpdateScreen)(void* self, SDL_Surface* pScreen);
+} VCreditsGfxCb, *LPVCreditsGfxCb;
+
+typedef struct {
+    VCreditsGfxCb const* tc;
+    void* self;
+} CreditsGfxCb, *LPCreditsGfxCb;
+
 // trait for GameHelp pages
 typedef struct {
     void (*const GetHelpPages)(void* self, std::vector<HelpPage>& pages);

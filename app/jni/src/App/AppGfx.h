@@ -16,7 +16,6 @@
 
 class MusicManager;
 class MenuMgr;
-class CreditsView;
 class GameSelector;
 class GameHelp;
 
@@ -81,9 +80,9 @@ class AppGfx {
     GameSelector* _p_GameSelector;
     MusicManager* _p_MusicManager;
     HighScoreGfxCb _p_HighScore;
+    CreditsGfxCb _p_Credits;
     bool _highScoreLoaded;
     MenuMgr* _p_MenuMgr;
-    CreditsView* _p_CreditsView;
     OptionsGfxCb _p_OptGfx;
     GameHelp* _p_GameHelp;
 

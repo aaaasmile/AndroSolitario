@@ -38,7 +38,7 @@ LOCAL_SRC_FILES := $(APP_PATH)/Main.cpp \
             $(APP_PATH)/GfxUtil.cpp \
             $(APP_PATH)/Languages.cpp \
             $(APP_PATH)/Fading.cpp \
-            $(APP_PATH)/Credits.cpp \
+            $(GAMEGFX_PATH)/Solitario/CreditsSolitarioView.cpp \
             $(APP_PATH)/ErrorInfo.cpp \
             $(APP_PATH)/MenuMgr.cpp \
             $(APP_PATH)/TraceService.cpp \

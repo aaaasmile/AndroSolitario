@@ -45,7 +45,7 @@ set(SOURCES App/MusicManager.cpp
 if(INVIDOPRJ)
 # Invido Sources
 list(APPEND SOURCES
-        GameGfx/Invido/Gfx/Credits.cpp
+        GameGfx/Invido/Gfx/CreditsInvidoView.cpp
         GameGfx/Invido/Gfx/OptionsInvidoGfx.cpp
         GameGfx/Invido/Gfx/HighScoreInvidoGfx.cpp
         GameGfx/Invido/Gfx/GameSelector.cpp
@@ -71,7 +71,7 @@ endif()
 if(SOLITARIOPRJ)
 # Solitario Sources
 list(APPEND SOURCES
-        GameGfx/Solitario/Credits.cpp
+        GameGfx/Solitario/CreditsSolitarioView.cpp
         GameGfx/Solitario/OptionsSolitarioGfx.cpp
         GameGfx/Solitario/HighScoreSolitarioGfx.cpp
         GameGfx/Solitario/GameSelector.cpp
