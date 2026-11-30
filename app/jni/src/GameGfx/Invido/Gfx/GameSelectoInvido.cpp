@@ -275,11 +275,17 @@ const char* GameSelectorInvido::GetSceneBackgroundFile(
 }
 
 void GameSelectorInvido::InitializeGameSettings() {
-    GameSettings::GetSettings()->BackgroundType = BackgroundTypeEnum::Image;
+    GameSettings* settings = GameSettings::GetSettings();
+    settings->BackgroundType = BackgroundTypeEnum::Image;
+    settings->GameOptions[GAMESET::SceneBackgroundOptionKey] = "Benz";
 }
 
 void GameSelectorInvido::ApplyLoadedSettings() {
-    GameSettings::GetSettings()->BackgroundType = BackgroundTypeEnum::Image;
+    GameSettings* settings = GameSettings::GetSettings();
+    if (settings->BackgroundType != BackgroundTypeEnum::Green) {
+        settings->BackgroundType = BackgroundTypeEnum::Image;
+    }
+    settings->GameOptions[GAMESET::SceneBackgroundOptionKey] = "Benz";
 }
 
 GameSelector* CreateGameSelector() {

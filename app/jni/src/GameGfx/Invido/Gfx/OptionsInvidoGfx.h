@@ -58,11 +58,9 @@ class OptionsInvidoGfx {
     bool isSelectedBackGroundDifferentToGameSetting() const;
     LPErrInApp updateBackgroundSelection();
     void setLanguageInGameSettings();
-    bool supportsBackgroundSelection() const;
     bool isBackgroundChanged() const;
     int currentBackgroundOptionIndex() const;
     void populateBackgroundOptions();
-    void hideBackgroundSelection();
     void selectBackgroundOptions();
     void setControlLocalCaptions();
     LPErrInApp initDeck(int comboOffsetX);

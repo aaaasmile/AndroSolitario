@@ -23,8 +23,6 @@
 
 using namespace invido;
 
-// static const char* lpszImageBack = "images/invido/im000740.jpg";  // TODO use
-// it
 static const char* lpszaImage_filenames[] = {
     DATA_PREFIX "invido/images/tocca.png",
     DATA_PREFIX "invido/images/LedOff.bmp",

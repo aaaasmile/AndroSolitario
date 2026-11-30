@@ -11,7 +11,7 @@
 #include "ErrorInfo.h"
 #include "Languages.h"
 
-enum BackgroundTypeEnum { Black = 0, Image = 1 };
+enum BackgroundTypeEnum { Black = 0, Image = 1, Green = 3 };
 enum SceneBackgroundContext { MainScreen, GameScreen };
 enum InputTypeEnum { Mouse = 0, TouchWithoutMouse = 1 };
 

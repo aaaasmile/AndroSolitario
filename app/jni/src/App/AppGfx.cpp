@@ -19,6 +19,7 @@
 #include "MusicManager.h"
 
 static const char* g_lpszIconProgFile = DATA_PREFIX "images/icona_asso.bmp";
+static const Uint8 kGreenBackgroundValue = 128;
 
 typedef struct ResolutionMgr {
     int targetWidth, targetHeight;
@@ -311,7 +312,8 @@ LPErrInApp AppGfx::loadSceneBackground(SDL_Surface** ppSceneBackground,
         *ppSceneBackground = NULL;
     }
 
-    if (_p_GameSettings->BackgroundType == BackgroundTypeEnum::Black) {
+    if (_p_GameSettings->BackgroundType == BackgroundTypeEnum::Black ||
+        _p_GameSettings->BackgroundType == BackgroundTypeEnum::Green) {
         *ppSceneBackground = GFX_UTIL::SDL_CreateRGBSurface(
             _p_Screen->w, _p_Screen->h, 32, 0, 0, 0, 0);
         if (*ppSceneBackground == NULL) {
@@ -320,10 +322,14 @@ LPErrInApp AppGfx::loadSceneBackground(SDL_Surface** ppSceneBackground,
         }
         SDL_Rect clipRect;
         SDL_GetSurfaceClipRect(*ppSceneBackground, &clipRect);
+        const Uint8 green =
+            _p_GameSettings->BackgroundType == BackgroundTypeEnum::Green
+                ? kGreenBackgroundValue
+                : 0;
         SDL_FillSurfaceRect(
             *ppSceneBackground, &clipRect,
             SDL_MapRGB(SDL_GetPixelFormatDetails((*ppSceneBackground)->format),
-                       NULL, 0, 0, 0));
+                       NULL, 0, green, 0));
         return NULL;
     }
 

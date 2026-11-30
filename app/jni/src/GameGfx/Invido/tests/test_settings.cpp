@@ -100,6 +100,18 @@ void testSettingsPersistence() {
         assert(settings->CurrentLanguage == Languages::LANG_DIAL_BREDA);
         assert(settings->GameOptions[GAMESET::SceneBackgroundOptionKey] ==
                "Commessaggio");
+
+        settings->BackgroundType = BackgroundTypeEnum::Green;
+        error = settings->SaveSettings();
+        if (error != NULL) {
+            throw std::runtime_error(error->ErrorText);
+        }
+        settings->BackgroundType = BackgroundTypeEnum::Image;
+        error = settings->LoadSettings();
+        if (error != NULL) {
+            throw std::runtime_error(error->ErrorText);
+        }
+        assert(settings->BackgroundType == BackgroundTypeEnum::Green);
     } catch (...) {
         std::remove(kSettingsFileName);
         throw;

@@ -68,6 +68,8 @@ Languages::Languages() {
     _mtxLangString[LANG_DIAL_BREDA][ID_COMMESSAGGIO] = "Cumsàs";
     _mtxLangString[LANG_DIAL_BREDA][ID_MANTOVA] = "Mantua";
     _mtxLangString[LANG_DIAL_BREDA][ID_BLACK] = "Negàr";
+    _mtxLangString[LANG_DIAL_BREDA][ID_BENZ] = "Benz";
+    _mtxLangString[LANG_DIAL_BREDA][ID_GREEN] = "Verde";
     _mtxLangString[LANG_DIAL_BREDA][ID_SCORE] = "Punt";
     _mtxLangString[LANG_DIAL_BREDA][ID_YES] = "Si";
     _mtxLangString[LANG_DIAL_BREDA][ID_NO] = "No";
@@ -142,6 +144,8 @@ Languages::Languages() {
     _mtxLangString[LANG_ITA][ID_COMMESSAGGIO] = "Commessaggio";
     _mtxLangString[LANG_ITA][ID_MANTOVA] = "Mantova";
     _mtxLangString[LANG_ITA][ID_BLACK] = "Nero";
+    _mtxLangString[LANG_ITA][ID_BENZ] = "Benz";
+    _mtxLangString[LANG_ITA][ID_GREEN] = "Verde";
     _mtxLangString[LANG_ITA][ID_SCORE] = "Punti";
     _mtxLangString[LANG_ITA][ID_YES] = "Si";
     _mtxLangString[LANG_ITA][ID_NO] = "No";
@@ -216,6 +220,8 @@ Languages::Languages() {
     _mtxLangString[LANG_ENG][ID_COMMESSAGGIO] = "Commessaggio";
     _mtxLangString[LANG_ENG][ID_MANTOVA] = "Mantova";
     _mtxLangString[LANG_ENG][ID_BLACK] = "Black";
+    _mtxLangString[LANG_ENG][ID_BENZ] = "Benz";
+    _mtxLangString[LANG_ENG][ID_GREEN] = "Green";
     _mtxLangString[LANG_ENG][ID_SCORE] = "Score";
     _mtxLangString[LANG_ENG][ID_YES] = "Yes";
     _mtxLangString[LANG_ENG][ID_NO] = "No";

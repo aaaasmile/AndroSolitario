@@ -102,6 +102,8 @@ class Languages {
         ID_S_VADODENTRO,
         WINS,
         LOSTS,
+        ID_BENZ,
+        ID_GREEN,
         TOT_STRINGS
     };
 

@@ -54,6 +54,24 @@ static const char* g_lpszFontDejFname = DATA_PREFIX "font/DejaVuSans.ttf";
 static const char g_lpszSettingsExtension[] = "GOPT";
 static const uint8_t g_settingsExtensionVersion = 1;
 
+#if PLATFORM_EMS
+static const char* const kBackgroundTypeBlack = "Black";
+static const char* const kBackgroundTypeImage = "Image";
+static const char* const kBackgroundTypeGreen = "Green";
+
+static const char* backgroundTypeName(BackgroundTypeEnum backgroundType) {
+    switch (backgroundType) {
+        case BackgroundTypeEnum::Black:
+            return kBackgroundTypeBlack;
+        case BackgroundTypeEnum::Green:
+            return kBackgroundTypeGreen;
+        case BackgroundTypeEnum::Image:
+        default:
+            return kBackgroundTypeImage;
+    }
+}
+#endif
+
 static LPErrInApp readSettingsData(SDL_IOStream* src, void* data,
                                    size_t size) {
     if (SDL_ReadIO(src, data, size) != size) {
@@ -85,6 +103,9 @@ static LPErrInApp migrateLegacyBackground(GameSettings* settings,
             break;
         case 2:
             settings->BackgroundType = BackgroundTypeEnum::Black;
+            break;
+        case 3:
+            settings->BackgroundType = BackgroundTypeEnum::Green;
             break;
         default:
             return ERR_UTIL::ErrorCreate(
@@ -196,12 +217,14 @@ LPErrInApp GameSettings::LoadSettings() {
     const std::string storedBackground =
         loadGameSetting("BackgroundType", "Image");
     bool migratedLegacyBackground = false;
-    if (storedBackground == "Black") {
+    if (storedBackground == kBackgroundTypeBlack) {
         BackgroundType = BackgroundTypeEnum::Black;
-    } else if (storedBackground == "Image") {
+    } else if (storedBackground == kBackgroundTypeImage) {
         BackgroundType = BackgroundTypeEnum::Image;
+    } else if (storedBackground == kBackgroundTypeGreen) {
+        BackgroundType = BackgroundTypeEnum::Green;
     } else if (storedBackground == "0" || storedBackground == "1" ||
-               storedBackground == "2") {
+               storedBackground == "2" || storedBackground == "3") {
         LPErrInApp err = migrateLegacyBackground(
             this, static_cast<uint8_t>(storedBackground[0] - '0'));
         if (err != NULL) {
@@ -338,7 +361,8 @@ LPErrInApp GameSettings::LoadSettings() {
             return ERR_UTIL::ErrorCreate("Unable to read background setting\n");
         }
         if (backgroundType != BackgroundTypeEnum::Black &&
-            backgroundType != BackgroundTypeEnum::Image) {
+            backgroundType != BackgroundTypeEnum::Image &&
+            backgroundType != BackgroundTypeEnum::Green) {
             SDL_CloseIO(src);
             return ERR_UTIL::ErrorCreate("Background type %d is invalid\n",
                                          backgroundType);
@@ -379,7 +403,7 @@ LPErrInApp GameSettings::SaveSettings() {
     saveGameSetting("CurrentLanguage", value.c_str());
     value = std::to_string(DeckTypeVal.GetTypeIndex());
     saveGameSetting("DeckTypeVal", value.c_str());
-    value = BackgroundType == BackgroundTypeEnum::Black ? "Black" : "Image";
+    value = backgroundTypeName(BackgroundType);
     saveGameSetting("BackgroundType", value.c_str());
     for (std::map<std::string, std::string>::const_iterator option =
              GameOptions.begin();
@@ -476,7 +500,7 @@ LPErrInApp GameSettings::SaveSettings() {
 
 LPErrInApp GameSettings::SaveGameOptions() {
 #if PLATFORM_EMS
-    std::string value = BackgroundType == BackgroundTypeEnum::Black ? "Black" : "Image";
+    std::string value = backgroundTypeName(BackgroundType);
     saveGameSetting("BackgroundType", value.c_str());
     for (std::map<std::string, std::string>::const_iterator option = GameOptions.begin();
          option != GameOptions.end(); ++option) {

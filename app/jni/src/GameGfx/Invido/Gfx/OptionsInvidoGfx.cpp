@@ -398,6 +398,7 @@ LPErrInApp OptionsInvidoGfx::HandleEvent(SDL_Event* pEvent,
         _p_btToggleKeyboard->FingerDown(pEvent);
         _p_checkMusic->FingerDown(pEvent);
         _p_comboLang->FingerDown(pEvent);
+        _p_comboBackground->FingerDown(pEvent);
         _p_comboDeck->FingerDown(pEvent);
     }
 #endif
@@ -411,6 +412,7 @@ LPErrInApp OptionsInvidoGfx::HandleEvent(SDL_Event* pEvent,
             _p_btToggleKeyboard->MouseUp(pEvent, targetPos);
             _p_comboLang->MouseUp(pEvent, targetPos);
             _p_checkMusic->MouseUp(pEvent, targetPos);
+            _p_comboBackground->MouseUp(pEvent, targetPos);
             _p_comboDeck->MouseUp(pEvent, targetPos);
             _mouseDownRec = false;
         }
@@ -419,6 +421,7 @@ LPErrInApp OptionsInvidoGfx::HandleEvent(SDL_Event* pEvent,
         _p_buttonOK->MouseMove(pEvent, targetPos);
         _p_btToggleKeyboard->MouseMove(pEvent, targetPos);
         _p_comboLang->MouseMove(pEvent, targetPos);
+        _p_comboBackground->MouseMove(pEvent, targetPos);
         _p_comboDeck->MouseMove(pEvent, targetPos);
     }
 #endif
@@ -442,16 +445,9 @@ LPErrInApp OptionsInvidoGfx::HandleIterate(bool& done) {
         _p_GameSettings->SetCurrentLang();
         setControlLocalCaptions();
     }
-    if (isSelectedBackGroundDifferentToGameSetting()) {
-        TRACE_DEBUG("Backaground selection changed to %d \n",
-                    _p_comboBackground->GetSelectedIndex());
-        setBackgoundTypeInGameSettings();
-
-        err = _optDlgt.tc->ChangeSceneBackground(_optDlgt.self,
-                                                 &_p_Scene_background);
-        if (err != NULL) {
-            return err;
-        }
+    err = updateBackgroundSelection();
+    if (err != NULL) {
+        return err;
     }
     //  center the background
     SDL_Rect rctTarget;
@@ -510,6 +506,15 @@ LPErrInApp OptionsInvidoGfx::HandleIterate(bool& done) {
 
     // Checkbox music
     _p_checkMusic->DrawButton(_p_ShadowSrf);
+
+    // Combo Background: Label and control
+    STRING strSelectBackGround =
+        pLanguages->GetStringId(Languages::ID_CHOOSEBACKGROUND);
+    GFX_UTIL::DrawString(_p_ShadowSrf, strSelectBackGround.c_str(),
+                         _p_comboBackground->PosX(),
+                         _p_comboBackground->PosY() - _labelOffsetY,
+                         GFX_UTIL_COLOR::CustomLbl, _p_fontText);
+    _p_comboBackground->DrawButton(_p_ShadowSrf);
 
     // player name
     _p_textInput->DrawCtrl(_p_ShadowSrf);
@@ -617,6 +622,11 @@ LPErrInApp OptionsInvidoGfx::Show(SDL_Surface* pScene_background,
     _prevDeckType = _p_GameSettings->DeckTypeVal.GetType();
     _prevMusicEnabled = _p_GameSettings->MusicEnabled;
     _prevBackgroundType = _p_GameSettings->BackgroundType;
+    const std::map<std::string, std::string>::const_iterator background =
+        _p_GameSettings->GameOptions.find(GAMESET::SceneBackgroundOptionKey);
+    _prevSceneBackground = background == _p_GameSettings->GameOptions.end()
+                               ? ""
+                               : background->second;
     _prevName = _p_GameSettings->PlayerName;
 
     // combo language
@@ -633,7 +643,10 @@ LPErrInApp OptionsInvidoGfx::Show(SDL_Surface* pScene_background,
     _p_checkMusic->SetVisibleState(CheckBoxGfx::VISIBLE);
     _p_checkMusic->SetCheckState(_p_GameSettings->MusicEnabled);
 
-    // Invido always uses its game-specific background images.
+    // Background selection
+    _p_comboBackground->SetVisibleState(ComboGfx::VISIBLE);
+    selectBackgroundOptions();
+
     // player name
     _p_textInput->SetText(_p_GameSettings->PlayerName);
     _p_textInput->SetVisibleState(TextInputGfx::VISIBLE);
@@ -689,6 +702,7 @@ void OptionsInvidoGfx::setControlLocalCaptions() {
     // checkbox music
     strTextBt = pLanguages->GetStringId(Languages::ID_SOUNDOPT);
     _p_checkMusic->SetWindowText(strTextBt.c_str());
+    populateBackgroundOptions();
 }
 
 LPErrInApp OptionsInvidoGfx::OptionsEnd() {
@@ -696,6 +710,7 @@ LPErrInApp OptionsInvidoGfx::OptionsEnd() {
     _inProgress = false;
 
     setLanguageInGameSettings();
+    setBackgoundTypeInGameSettings();
 
     DeckType dt;
     dt.SetTypeIndex(_p_comboDeck->GetSelectedIndex());
@@ -705,16 +720,16 @@ LPErrInApp OptionsInvidoGfx::OptionsEnd() {
 
     if ((_p_GameSettings->MusicEnabled != _prevMusicEnabled) ||
         (_p_GameSettings->DeckTypeVal.GetType() != _prevDeckType) ||
-        _p_GameSettings->BackgroundType != _prevBackgroundType ||
-        (_p_GameSettings->PlayerName != _prevName) ||
+        isBackgroundChanged() || (_p_GameSettings->PlayerName != _prevName) ||
         (_p_GameSettings->CurrentLanguage != _prevLangId)) {
         TRACE("Settings are changed\n");
         _p_GameSettings->SetCurrentLang();
 
+        const bool backgroundChanged = isBackgroundChanged();
+        const bool languageChanged =
+            _p_GameSettings->CurrentLanguage != _prevLangId;
         LPErrInApp err = _optDlgt.tc->SettingsChanged(
-            _optDlgt.self,
-            (_p_GameSettings->BackgroundType != _prevBackgroundType),
-            (_p_GameSettings->CurrentLanguage != _prevLangId));
+            _optDlgt.self, backgroundChanged, languageChanged);
         if (err) {
             return err;
         }
@@ -741,28 +756,35 @@ void OptionsInvidoGfx::setLanguageInGameSettings() {
 }
 
 bool OptionsInvidoGfx::isSelectedBackGroundDifferentToGameSetting() const {
-    const int selectedIndex = _p_comboBackground->GetSelectedIndex();
-    const char* selectedBackgroundName;
-    switch (selectedIndex) {
-        case 0:
-            selectedBackgroundName = "Commessaggio";
-            break;
-        case 1:
-            selectedBackgroundName = "Mantova";
-            break;
-        case 2:
-            return _p_GameSettings->BackgroundType != BackgroundTypeEnum::Black;
-        default:
-            return true;
-    }
+    return _p_comboBackground->GetSelectedIndex() !=
+           currentBackgroundOptionIndex();
+}
 
-    if (_p_GameSettings->BackgroundType != BackgroundTypeEnum::Image) {
-        return true;
-    }
+int OptionsInvidoGfx::currentBackgroundOptionIndex() const {
+    return _p_GameSettings->BackgroundType == BackgroundTypeEnum::Green ? 1 : 0;
+}
+
+void OptionsInvidoGfx::populateBackgroundOptions() {
+    _p_comboBackground->ClearLines();
+    LPLanguages languages = _p_GameSettings->GetLanguageMan();
+    STRING benzLabel = languages->GetStringId(Languages::ID_BENZ);
+    _p_comboBackground->AddLineText(benzLabel.c_str());
+    STRING greenLabel = languages->GetStringId(Languages::ID_GREEN);
+    _p_comboBackground->AddLineText(greenLabel.c_str());
+}
+
+void OptionsInvidoGfx::selectBackgroundOptions() {
+    _p_comboBackground->SelectIndex(currentBackgroundOptionIndex());
+}
+
+bool OptionsInvidoGfx::isBackgroundChanged() const {
     const std::map<std::string, std::string>::const_iterator background =
         _p_GameSettings->GameOptions.find(GAMESET::SceneBackgroundOptionKey);
-    return background == _p_GameSettings->GameOptions.end() ||
-           background->second != selectedBackgroundName;
+    const std::string backgroundName =
+        background == _p_GameSettings->GameOptions.end() ? ""
+                                                         : background->second;
+    return _p_GameSettings->BackgroundType != _prevBackgroundType ||
+           backgroundName != _prevSceneBackground;
 }
 
 void OptionsInvidoGfx::setBackgoundTypeInGameSettings() {
@@ -770,19 +792,23 @@ void OptionsInvidoGfx::setBackgoundTypeInGameSettings() {
         case 0:
             _p_GameSettings->BackgroundType = BackgroundTypeEnum::Image;
             _p_GameSettings->GameOptions[GAMESET::SceneBackgroundOptionKey] =
-                "Commessaggio";
+                "Benz";
             break;
         case 1:
-            _p_GameSettings->BackgroundType = BackgroundTypeEnum::Image;
-            _p_GameSettings->GameOptions[GAMESET::SceneBackgroundOptionKey] =
-                "Mantova";
-            break;
-        case 2:
-            _p_GameSettings->BackgroundType = BackgroundTypeEnum::Black;
+            _p_GameSettings->BackgroundType = BackgroundTypeEnum::Green;
             break;
         default:
             break;
     }
+}
+
+LPErrInApp OptionsInvidoGfx::updateBackgroundSelection() {
+    if (!isSelectedBackGroundDifferentToGameSetting()) {
+        return NULL;
+    }
+    setBackgoundTypeInGameSettings();
+    return _optDlgt.tc->ChangeSceneBackground(_optDlgt.self,
+                                              &_p_Scene_background);
 }
 
 void OptionsInvidoGfx::CheckboxMusicClicked(bool state) {
