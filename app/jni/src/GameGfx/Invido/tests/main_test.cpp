@@ -1,6 +1,7 @@
 #include <iostream>
 
 void testCardSpec();
+void testCardRegion();
 void testMazzo();
 void testPlayersOnTable();
 void testMatch();
@@ -20,6 +21,7 @@ int main(int argc, char* argv[]) {
         testGameActionRecorder();
         testGameActionReplayer();
         testCardSpec();
+        testCardRegion();
         testMazzo();
         testPlayersOnTable();
         testMatch();

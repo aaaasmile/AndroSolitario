@@ -56,7 +56,10 @@ InvidoGfx::InvidoGfx()
       _regionOpponentCardsGfx(RT_TABLEAU, CRD_VISIBLE, CRD_DONOTHING,
                               CRD_DRAGTOP, 0, 0, 0, 0, 0, _deckType, 0, 0),
       _regionTableCardsGfx(RT_TABLEAU, CRD_VISIBLE, CRD_DONOTHING, CRD_DRAGTOP,
-                           0, 0, 0, 0, 0, _deckType, 0, 0) {
+                           0, 0, 0, 0, 0, _deckType, 0, 0),
+      _regionDeckRemainCardsGfx(
+          RT_DECKSTOCK, CRD_VISIBLE | CRD_3D | CRD_DODROP, CRD_DOALL,
+          CRD_DRAGTOP, 0, 0, 0, 0, 0, _deckType, 0, 0) {
     _p_Scene_background = NULL;
     _p_MsgBox = NULL;
     _p_FontText = NULL;
@@ -442,6 +445,7 @@ void InvidoGfx::cleanup() {
     _regionPlayerCardsGfx.CleanUp();
     _regionOpponentCardsGfx.CleanUp();
     _regionTableCardsGfx.CleanUp();
+    _regionDeckRemainCardsGfx.CleanUp();
 
     if (_p_Surf_Bar) {
         SDL_DestroySurface(_p_Surf_Bar);
@@ -475,6 +479,7 @@ void InvidoGfx::drawStaticScene() {
     drawCardStack(_regionOpponentCardsGfx);
     drawCardStack(_regionPlayerCardsGfx);
     drawCardStack(_regionTableCardsGfx);
+    drawCardStack(_regionDeckRemainCardsGfx);
 
     showPlayerMarkup(_playerThatHaveMarkup);
 
@@ -565,6 +570,11 @@ void InvidoGfx::createRegionsInit() {
     _regionTableCardsGfx.SetY(cardHeight * 2 - cardHeight / 2 + 10);
     _regionTableCardsGfx.SetxOffset(3 * cardSpacing);
     _regionTableCardsGfx.SetyOffset(0);
+
+    _regionDeckRemainCardsGfx.SetX(_regionTableCardsGfx.X() + cardWidth +
+                                   _regionTableCardsGfx.GetxOffset() +
+                                   cardSpacing);
+    _regionDeckRemainCardsGfx.SetY(_regionTableCardsGfx.Y());
 }
 
 void InvidoGfx::animateBeginGiocata() {
@@ -1699,6 +1709,7 @@ void InvidoGfx::ALG_NewGiocata(const VCT_CARDSPEC& vctCards, Uint8 playerIx) {
     _regionPlayerCardsGfx.CleanUp();
     _regionOpponentCardsGfx.CleanUp();
     _regionTableCardsGfx.CleanUp();
+    _regionDeckRemainCardsGfx.CleanUp();
 
     auto prepareCard = [this](CardGfx* pCard) {
         pCard->SetWidth(_p_DeckLoader->GetCardWidth());
@@ -1904,7 +1915,39 @@ void InvidoGfx::BtToggleFullscreenClick() {
     drawStaticScene();
 }
 
-LPErrInApp InvidoGfx::ALG_HaveToPlay() { return NULL; }
+LPErrInApp InvidoGfx::ALG_HaveToPlay() {
+    if (_regionDeckRemainCardsGfx.IsEmpty()) {
+        LPErrInApp err = createDeckRemainCards();
+        if (err != NULL) {
+            return err;
+        }
+        drawStaticScene();
+    }
+    return NULL;
+}
+
+LPErrInApp InvidoGfx::createDeckRemainCards() {
+    for (Uint8 cardIndex : _mazzo.GetCardIndexOrder()) {
+        CardGfx* pCard = new CardGfx();
+        pCard->SetWidth(_p_DeckLoader->GetCardWidth());
+        pCard->SetHeight(_p_DeckLoader->GetCardHeight());
+        pCard->SetDeckSurface(_p_DeckLoader->GetDeckSurface());
+        pCard->SetSymbSurf(_p_DeckLoader->GetSymbolSurface(),
+                           _p_DeckLoader->GetSymbolWidth(),
+                           _p_DeckLoader->GetSymbolHeight());
+        LPErrInApp err = pCard->SetIdx(cardIndex, _deckType);
+        if (err != NULL) {
+            delete pCard;
+            _regionDeckRemainCardsGfx.CleanUp();
+            return err;
+        }
+        pCard->SetFaceUp(false);
+        pCard->State = CardGfx::CSW_ST_BACK;
+        _regionDeckRemainCardsGfx.PushCard(pCard);
+    }
+    _regionDeckRemainCardsGfx.InitCardCoords();
+    return NULL;
+}
 
 void InvidoGfx::ALG_GicataScoreChange(eGiocataScoreState eNewScore) {
     GameSettings* pGameSettings = GameSettings::GetSettings();

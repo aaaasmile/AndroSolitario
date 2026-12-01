@@ -143,10 +143,14 @@ int CardRegionGfx::GetOverlapRatio(int x, int y, int w, int h) {
 }
 
 bool CardRegionGfx::CanDrop(LPCardStackGfx stack) {
+    if (stack == NULL || stack->Size() == 0)
+        return false;
+
+    if ((_attributes & CRD_DODROP) && (_acceptMode & CRD_DOALL))
+        return true;
+
     if (_internalStack.IsEmpty() &&
         (!(_acceptMode & CRD_DOKING) && !(_acceptMode & CRD_DOACE)))
-        return false;
-    if (stack->Size() == 0)
         return false;
 
     // LastCard is the destination stack

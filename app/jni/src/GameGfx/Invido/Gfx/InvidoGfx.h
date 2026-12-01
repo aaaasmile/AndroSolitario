@@ -118,6 +118,7 @@ class InvidoGfx : public I_ALG_Player {
     int animateCards();
     void drawStaticScene();
     void createRegionsInit();
+    LPErrInApp createDeckRemainCards();
     LPErrInApp drawCardStack(CardRegionGfx& cardRegion);
     void drawPlayedCard(CardGfx* pCard);
 
@@ -165,6 +166,7 @@ class InvidoGfx : public I_ALG_Player {
     CardRegionGfx _regionPlayerCardsGfx;
     CardRegionGfx _regionOpponentCardsGfx;
     CardRegionGfx _regionTableCardsGfx;
+    CardRegionGfx _regionDeckRemainCardsGfx;
     CardGfx _CardsTakenPla;
     CardGfx _CardsTakenOpp;
     SDL_Surface* _p_AnImages[NUM_ANIMAGES];

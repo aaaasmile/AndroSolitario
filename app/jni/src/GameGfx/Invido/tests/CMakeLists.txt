@@ -36,6 +36,9 @@ include_directories(
 # Implementation files needed for linking
 set(TEST_IMPL_SOURCES
     ${TEST_APP_DIR}/DeckType.cpp
+    ${TEST_APP_DIR}/CardGfx.cpp
+    ${TEST_APP_DIR}/CardStackGfx.cpp
+    ${TEST_APP_DIR}/CardRegionGfx.cpp
     ${TEST_APP_DIR}/GameSettings.cpp
     ${TEST_APP_DIR}/Languages.cpp
     ${TEST_APP_DIR}/MusicManager.cpp
@@ -66,6 +69,7 @@ set(TEST_SOURCES
     test_recorder.cpp
     test_action_replayer.cpp
     test_card.cpp
+    test_card_region.cpp
     test_mazzo.cpp
     test_playersontable.cpp
     test_match.cpp
