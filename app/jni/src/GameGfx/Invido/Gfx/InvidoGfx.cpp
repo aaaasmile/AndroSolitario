@@ -449,6 +449,7 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
                     _state = _stateAfterYes;
                 } else {
                     _state = _stateAfterNo;
+                    drawStaticScene();
                 }
             } else {
                 _state = _stateAfter;
