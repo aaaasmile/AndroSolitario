@@ -50,6 +50,11 @@ static void fncBind_ButtonClicked(void* self, int iVal) {
     pInvidoGfx->ButCmdClicked(iVal);
 }
 
+static void fncBind_ButtonNewGameClick(void* self, int iVal) {
+    InvidoGfx* pInvidoGfx = (InvidoGfx*)self;
+    pInvidoGfx->BtNewGameClick();
+}
+
 InvidoGfx::InvidoGfx()
     : _regionPlayerCardsGfx(RT_TABLEAU, CRD_VISIBLE, CRD_DONOTHING,
                             CRD_DRAGTOP, 0, 0, 0, 0, 0, _deckType, 0, 0),
@@ -77,6 +82,7 @@ InvidoGfx::InvidoGfx()
     for (int j = 0; j < InvidoGfx::NUMOFBUTTON; j++) {
         _p_btArrayCmd[j] = NULL;
     }
+    _p_BtNewGame = NULL;
     _p_MusicMgr = NULL;
     _isMatchTerminated = false;
     _p_AlphaDisplay = NULL;
@@ -94,6 +100,7 @@ InvidoGfx::InvidoGfx()
 
 InvidoGfx::~InvidoGfx() {
     cleanup();
+    delete _p_BtNewGame;
     delete _p_FadeAction;
     delete _p_MsgBox;
 }
@@ -267,6 +274,11 @@ ClickCb InvidoGfx::prepClickCb() {
     return (ClickCb){.tc = &tc, .self = this};
 }
 
+ClickCb InvidoGfx::prepClickNewGameCb() {
+    static VClickCb const tc = {.Click = (&fncBind_ButtonNewGameClick)};
+    return (ClickCb){.tc = &tc, .self = this};
+}
+
 LPErrInApp InvidoGfx::OnResize(SDL_Surface* pScreen) {
     if (pScreen == NULL) {
         return ERR_UTIL::ErrorCreate("Invalid screen in InvidoGfx::OnResize");
@@ -344,6 +356,11 @@ LPErrInApp InvidoGfx::HandleEvent(SDL_Event* pEvent,
                 BtToggleFullscreenClick();
             }
             break;
+#if HASTOUCH
+        case SDL_EVENT_FINGER_DOWN:
+            _p_BtNewGame->FingerDown(pEvent);
+            break;
+#endif
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
             handleMouseDownEvent(*pEvent);
             break;
@@ -500,6 +517,7 @@ void InvidoGfx::drawStaticScene() {
     for (int j = 0; j < NUMOFBUTTON; j++) {
         _p_btArrayCmd[j]->DrawButton(_p_Screen);
     }
+    _p_BtNewGame->DrawButton(_p_Screen);
 
     _p_balGfx->Draw(_p_Screen);
 
@@ -524,6 +542,22 @@ void InvidoGfx::initButtons() {
         _p_btArrayCmd[i]->Initialize(&rctBt, _p_Screen, _p_FontStatus, i,
                                      cbBtClicked);
     }
+
+    rctBt.x = _p_Screen->w - rctBt.w - 20;
+    if (rctBt.x > 400) {
+        rctBt.x = 400;
+    }
+    rctBt.y = _p_Screen->h - 70;
+    if (_p_BtNewGame == NULL) {
+        _p_BtNewGame = new ButtonGfx;
+    }
+    ClickCb cbBtNewGame = prepClickNewGameCb();
+    _p_BtNewGame->Initialize(&rctBt, _p_Screen, _p_FontStatus, 0,
+                             cbBtNewGame);
+    Languages* pLanguages = GameSettings::GetSettings()->GetLanguageMan();
+    STRING strNewGame = pLanguages->GetStringId(Languages::ID_NEWGAME);
+    _p_BtNewGame->SetButtonText(strNewGame.c_str());
+    _p_BtNewGame->SetVisibleState(ButtonGfx::VISIBLE);
 }
 
 LPErrInApp InvidoGfx::drawCardStack(CardRegionGfx& cardRegion) {
@@ -1222,6 +1256,7 @@ void InvidoGfx::handleMouseMoveEvent(SDL_Event& event) {
     for (int i = 0; i < NUMOFBUTTON; i++) {
         _p_btArrayCmd[i]->MouseMove(&event, mousePos);
     }
+    _p_BtNewGame->MouseMove(&event, mousePos);
 }
 
 void InvidoGfx::handleMouseUpEvent(SDL_Event& event) {
@@ -1231,6 +1266,7 @@ void InvidoGfx::handleMouseUpEvent(SDL_Event& event) {
     for (int i = 0; i < NUMOFBUTTON; i++) {
         _p_btArrayCmd[i]->MouseUp(&event, mousePos);
     }
+    _p_BtNewGame->MouseUp(&event, mousePos);
 }
 
 void InvidoGfx::showPlayerMarkup(Uint8 playerIx) {
@@ -1975,6 +2011,11 @@ void InvidoGfx::BtToggleFullscreenClick() {
     const Uint32 flags = SDL_GetWindowFlags(_p_Window);
     SDL_SetWindowFullscreen(_p_Window, (flags & SDL_WINDOW_FULLSCREEN) == 0);
     drawStaticScene();
+}
+
+void InvidoGfx::BtNewGameClick() {
+    TRACE("New Game click on button\n");
+    _state = eState::ASK_FOR_NEW_GAME;
 }
 
 LPErrInApp InvidoGfx::ALG_HaveToPlay() {

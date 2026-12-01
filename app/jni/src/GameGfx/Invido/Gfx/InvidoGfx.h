@@ -86,6 +86,7 @@ class InvidoGfx : public I_ALG_Player {
     LPErrInApp HandleEvent(SDL_Event* pEvent, const SDL_Point& targetPos);
     LPErrInApp HandleIterate(bool& done);
     LPErrInApp Show();
+    void BtNewGameClick();
     void BtToggleFullscreenClick();
 
     void InitInvidoVsCPU();
@@ -141,6 +142,7 @@ class InvidoGfx : public I_ALG_Player {
     void setCmdButton(size_t iButtonIndex, eSayPlayer eSay, LPCSTR strCaption);
     void enableOnlyCmdButtons(size_t iNumButt);
     void renderPlayerName(Uint8 playerIx);
+    ClickCb prepClickNewGameCb();
     void cleanup();
     void animateBeginGiocata();
     void showOkMsgBox(LPCSTR strText);
@@ -184,6 +186,7 @@ class InvidoGfx : public I_ALG_Player {
     bool _isPlayerCanPlay;
     int _playerThatHaveMarkup;
     ButtonGfx* _p_btArrayCmd[NUMOFBUTTON];
+    ButtonGfx* _p_BtNewGame;
     eSayPlayer _CmdDet[NUMOFBUTTON];
     BalloonGfx* _p_balGfx;
     MusicManager* _p_MusicMgr;
