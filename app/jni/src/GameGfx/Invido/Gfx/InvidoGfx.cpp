@@ -80,6 +80,7 @@ InvidoGfx::InvidoGfx()
     _p_MusicMgr = NULL;
     _isMatchTerminated = false;
     _p_AlphaDisplay = NULL;
+    _scaleFactor = 0.0f;
     _p_HighScoreGfx = NULL;
     _p_DeckLoader = NULL;
     _p_FadeAction = new FadeAction();
@@ -532,22 +533,32 @@ LPErrInApp InvidoGfx::drawCardStack(CardRegionGfx& cardRegion) {
 
     for (int i = 0; i < cardRegion.Size(); i++) {
         CardGfx* pCard = cardRegion.Item(i);
-        if (pCard->State == CardGfx::CSW_ST_SYMBOL) {
-            pCard->DrawSymbol(_p_Screen);
+        if (pCard->State == CardGfx::CSW_ST_SYMBOL ||
+            pCard->State == CardGfx::CSW_ST_BACK) {
+            SDL_Rect srcBack = {0, 0, _p_DeckLoader->GetSymbolWidth(),
+                                _p_DeckLoader->GetSymbolHeight()};
+            SDL_Rect dest = {pCard->X(), pCard->Y(), 0, 0};
+            if (_scaleFactor > 0.0f) {
+                dest.w = (int)(srcBack.w * _scaleFactor);
+                dest.h = (int)(srcBack.h * _scaleFactor);
+                if (!SDL_BlitSurfaceScaled(_p_DeckLoader->GetSymbolSurface(),
+                                           &srcBack, _p_Screen, &dest,
+                                           SDL_SCALEMODE_NEAREST)) {
+                    return ERR_UTIL::ErrorCreate(
+                        "SDL_BlitSurfaceScaled in InvidoGfx::drawCardStack "
+                        "error: %s\n",
+                        SDL_GetError());
+                }
+            } else if (!SDL_BlitSurface(_p_DeckLoader->GetSymbolSurface(),
+                                        &srcBack, _p_Screen, &dest)) {
+                return ERR_UTIL::ErrorCreate(
+                    "SDL_BlitSurface in InvidoGfx::drawCardStack error: %s\n",
+                    SDL_GetError());
+            }
         } else if (pCard->State == CardGfx::CSW_ST_VISIBLE) {
             LPErrInApp err = pCard->DrawCardPac(_p_Screen);
             if (err != NULL) {
                 return err;
-            }
-        } else if (pCard->State == CardGfx::CSW_ST_BACK) {
-            SDL_Rect srcBack = {0, 0, _p_DeckLoader->GetSymbolWidth(),
-                                _p_DeckLoader->GetSymbolHeight()};
-            SDL_Rect dest = {pCard->X(), pCard->Y(), 0, 0};
-            if (!SDL_BlitSurface(_p_DeckLoader->GetSymbolSurface(), &srcBack,
-                                 _p_Screen, &dest)) {
-                return ERR_UTIL::ErrorCreate(
-                    "SDL_BlitSurface in InvidoGfx::drawCardStack error: %s\n",
-                    SDL_GetError());
             }
         } else if (pCard->State != CardGfx::CSW_ST_INVISIBLE) {
             SDL_assert(0);
@@ -580,9 +591,19 @@ void InvidoGfx::createRegionsInit() {
 }
 
 void InvidoGfx::repositionRegions() {
+    int cardSpacing = 17;
+    _scaleFactor = 0.0f;
+    if (GameSettings::GetSettings()->IsNarrowPortrait()) {
+        _scaleFactor = 0.75f;
+        cardSpacing = 14;
+    }
+
     int cardWidth = _p_DeckLoader->GetCardWidth();
     int cardHeight = _p_DeckLoader->GetCardHeight();
-    int cardSpacing = 17;
+    if (_scaleFactor > 0.0f) {
+        cardWidth = (int)(cardWidth * _scaleFactor);
+        cardHeight = (int)(cardHeight * _scaleFactor);
+    }
 
     _regionOpponentCardsGfx.SetX(cardSpacing);
     _regionOpponentCardsGfx.SetY(10);
@@ -603,6 +624,11 @@ void InvidoGfx::repositionRegions() {
                                    _regionTableCardsGfx.GetxOffset() +
                                    cardSpacing);
     _regionDeckRemainCardsGfx.SetY(_regionTableCardsGfx.Y());
+
+    _regionOpponentCardsGfx.SetScaleFactor(_scaleFactor);
+    _regionPlayerCardsGfx.SetScaleFactor(_scaleFactor);
+    _regionTableCardsGfx.SetScaleFactor(_scaleFactor);
+    _regionDeckRemainCardsGfx.SetScaleFactor(_scaleFactor);
 
     _regionOpponentCardsGfx.InitCardCoords();
     _regionPlayerCardsGfx.InitCardCoords();
@@ -833,6 +859,7 @@ int InvidoGfx::animateCards() {
     }
     cardGfx.SetWidth(_p_DeckLoader->GetCardWidth());
     cardGfx.SetHeight(_p_DeckLoader->GetCardHeight());
+    cardGfx.SetScaleFactor(_scaleFactor);
     cardGfx.SetDeckSurface(_p_DeckLoader->GetDeckSurface());
 
     cardGfx._x = (int)SDL_rand(_p_Screen->w);
@@ -1748,6 +1775,7 @@ void InvidoGfx::ALG_NewGiocata(const VCT_CARDSPEC& vctCards, Uint8 playerIx) {
     auto prepareCard = [this](CardGfx* pCard) {
         pCard->SetWidth(_p_DeckLoader->GetCardWidth());
         pCard->SetHeight(_p_DeckLoader->GetCardHeight());
+        pCard->SetScaleFactor(_scaleFactor);
         pCard->SetDeckSurface(_p_DeckLoader->GetDeckSurface());
         pCard->SetSymbSurf(_p_DeckLoader->GetSymbolSurface(),
                            _p_DeckLoader->GetSymbolWidth(),
@@ -1965,6 +1993,7 @@ LPErrInApp InvidoGfx::createDeckRemainCards() {
         CardGfx* pCard = new CardGfx();
         pCard->SetWidth(_p_DeckLoader->GetCardWidth());
         pCard->SetHeight(_p_DeckLoader->GetCardHeight());
+        pCard->SetScaleFactor(_scaleFactor);
         pCard->SetDeckSurface(_p_DeckLoader->GetDeckSurface());
         pCard->SetSymbSurf(_p_DeckLoader->GetSymbolSurface(),
                            _p_DeckLoader->GetSymbolWidth(),

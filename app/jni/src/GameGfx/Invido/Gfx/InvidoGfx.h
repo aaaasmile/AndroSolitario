@@ -198,6 +198,7 @@ class InvidoGfx : public I_ALG_Player {
     DeckLoader* _p_DeckLoader;
     MesgBoxGfx* _p_MsgBox;
     FadeAction* _p_FadeAction;
+    float _scaleFactor;
 };
 
 }  // namespace invido
