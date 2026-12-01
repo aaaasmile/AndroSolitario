@@ -145,6 +145,7 @@ class InvidoGfx : public I_ALG_Player {
     void renderPlayerName(Uint8 playerIx);
     ClickCb prepClickQuitCb();
     ClickCb prepClickNewGameCb();
+    ClickCb prepClickToggleFullscreenCb();
     void cleanup();
     void animateBeginGiocata();
     void showOkMsgBox(LPCSTR strText);
@@ -190,6 +191,7 @@ class InvidoGfx : public I_ALG_Player {
     ButtonGfx* _p_btArrayCmd[NUMOFBUTTON];
     ButtonGfx* _p_BtQuit;
     ButtonGfx* _p_BtNewGame;
+    ButtonGfx* _p_BtToggleFullscreen;
     eSayPlayer _CmdDet[NUMOFBUTTON];
     BalloonGfx* _p_balGfx;
     MusicManager* _p_MusicMgr;

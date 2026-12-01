@@ -60,6 +60,11 @@ static void fncBind_ButtonNewGameClick(void* self, int iVal) {
     pInvidoGfx->BtNewGameClick();
 }
 
+static void fncBind_ButtonToggleFullscreenClick(void* self, int iVal) {
+    InvidoGfx* pInvidoGfx = (InvidoGfx*)self;
+    pInvidoGfx->BtToggleFullscreenClick();
+}
+
 InvidoGfx::InvidoGfx()
     : _regionPlayerCardsGfx(RT_TABLEAU, CRD_VISIBLE, CRD_DONOTHING,
                             CRD_DRAGTOP, 0, 0, 0, 0, 0, _deckType, 0, 0),
@@ -89,6 +94,7 @@ InvidoGfx::InvidoGfx()
     }
     _p_BtQuit = NULL;
     _p_BtNewGame = NULL;
+    _p_BtToggleFullscreen = NULL;
     _p_MusicMgr = NULL;
     _isMatchTerminated = false;
     _p_AlphaDisplay = NULL;
@@ -108,6 +114,7 @@ InvidoGfx::~InvidoGfx() {
     cleanup();
     delete _p_BtQuit;
     delete _p_BtNewGame;
+    delete _p_BtToggleFullscreen;
     delete _p_FadeAction;
     delete _p_MsgBox;
 }
@@ -291,6 +298,11 @@ ClickCb InvidoGfx::prepClickNewGameCb() {
     return (ClickCb){.tc = &tc, .self = this};
 }
 
+ClickCb InvidoGfx::prepClickToggleFullscreenCb() {
+    static VClickCb const tc = {.Click = (&fncBind_ButtonToggleFullscreenClick)};
+    return (ClickCb){.tc = &tc, .self = this};
+}
+
 LPErrInApp InvidoGfx::OnResize(SDL_Surface* pScreen) {
     if (pScreen == NULL) {
         return ERR_UTIL::ErrorCreate("Invalid screen in InvidoGfx::OnResize");
@@ -372,6 +384,7 @@ LPErrInApp InvidoGfx::HandleEvent(SDL_Event* pEvent,
         case SDL_EVENT_FINGER_DOWN:
             _p_BtQuit->FingerDown(pEvent);
             _p_BtNewGame->FingerDown(pEvent);
+            _p_BtToggleFullscreen->FingerDown(pEvent);
             break;
 #endif
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
@@ -533,6 +546,7 @@ void InvidoGfx::drawStaticScene() {
     }
     _p_BtQuit->DrawButton(_p_Screen);
     _p_BtNewGame->DrawButton(_p_Screen);
+    _p_BtToggleFullscreen->DrawButton(_p_Screen);
 
     _p_balGfx->Draw(_p_Screen);
 
@@ -558,7 +572,13 @@ void InvidoGfx::initButtons() {
                                      cbBtClicked);
     }
 
-    int buttonRowX = _p_Screen->w - 2 * rctBt.w - 30;
+    const int buttonSpacing = 10;
+    const int fullscreenSpacing = 30;
+    const int fullscreenButtonWidth = 60;
+    const int buttonRightMargin = 20;
+    const int buttonRowWidth = 2 * rctBt.w + buttonSpacing +
+                               fullscreenSpacing + fullscreenButtonWidth;
+    int buttonRowX = _p_Screen->w - buttonRowWidth - buttonRightMargin;
     if (buttonRowX > 400) {
         buttonRowX = 400;
     }
@@ -574,7 +594,7 @@ void InvidoGfx::initButtons() {
     _p_BtQuit->SetButtonText(strQuit.c_str());
     _p_BtQuit->SetVisibleState(ButtonGfx::VISIBLE);
 
-    rctBt.x = buttonRowX + rctBt.w + 10;
+    rctBt.x = buttonRowX + rctBt.w + buttonSpacing;
     if (_p_BtNewGame == NULL) {
         _p_BtNewGame = new ButtonGfx;
     }
@@ -584,6 +604,24 @@ void InvidoGfx::initButtons() {
     STRING strNewGame = pLanguages->GetStringId(Languages::ID_NEWGAME);
     _p_BtNewGame->SetButtonText(strNewGame.c_str());
     _p_BtNewGame->SetVisibleState(ButtonGfx::VISIBLE);
+
+    rctBt.x = buttonRowX + 2 * rctBt.w + buttonSpacing + fullscreenSpacing;
+    rctBt.y = _p_Screen->h - 73;
+    rctBt.w = fullscreenButtonWidth;
+    rctBt.h = 34;
+    if (_p_BtToggleFullscreen == NULL) {
+        _p_BtToggleFullscreen = new ButtonGfx;
+    }
+    ClickCb cbBtToggleFullscreen = prepClickToggleFullscreenCb();
+    LPGameSettings pGameSettings = GameSettings::GetSettings();
+    _p_BtToggleFullscreen->InitializeAsSymbol(
+        &rctBt, _p_Screen, pGameSettings->GetFontSymb(), 0,
+        cbBtToggleFullscreen);
+    Uint32 flags = SDL_GetWindowFlags(_p_Window);
+    STRING strToggleFullscreen =
+        (flags & SDL_WINDOW_FULLSCREEN) ? "✕" : "🗖";
+    _p_BtToggleFullscreen->SetButtonText(strToggleFullscreen.c_str());
+    _p_BtToggleFullscreen->SetVisibleState(ButtonGfx::VISIBLE);
 }
 
 LPErrInApp InvidoGfx::drawCardStack(CardRegionGfx& cardRegion) {
@@ -1284,6 +1322,7 @@ void InvidoGfx::handleMouseMoveEvent(SDL_Event& event) {
     }
     _p_BtQuit->MouseMove(&event, mousePos);
     _p_BtNewGame->MouseMove(&event, mousePos);
+    _p_BtToggleFullscreen->MouseMove(&event, mousePos);
 }
 
 void InvidoGfx::handleMouseUpEvent(SDL_Event& event) {
@@ -1295,6 +1334,7 @@ void InvidoGfx::handleMouseUpEvent(SDL_Event& event) {
     }
     _p_BtQuit->MouseUp(&event, mousePos);
     _p_BtNewGame->MouseUp(&event, mousePos);
+    _p_BtToggleFullscreen->MouseUp(&event, mousePos);
 }
 
 void InvidoGfx::showPlayerMarkup(Uint8 playerIx) {
@@ -2037,7 +2077,10 @@ void InvidoGfx::ALG_MatchEnd(I_MatchScore* pScore) {
 void InvidoGfx::BtToggleFullscreenClick() {
     TRACE("Toggle Fullscreen with user input\n");
     const Uint32 flags = SDL_GetWindowFlags(_p_Window);
-    SDL_SetWindowFullscreen(_p_Window, (flags & SDL_WINDOW_FULLSCREEN) == 0);
+    const bool isFullscreen = (flags & SDL_WINDOW_FULLSCREEN) != 0;
+    SDL_SetWindowFullscreen(_p_Window, !isFullscreen);
+    STRING strToggleFullscreen = isFullscreen ? "🗖" : "✕";
+    _p_BtToggleFullscreen->SetButtonText(strToggleFullscreen.c_str());
     drawStaticScene();
 }
 
