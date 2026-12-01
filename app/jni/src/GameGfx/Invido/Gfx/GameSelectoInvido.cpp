@@ -91,6 +91,12 @@ LPErrInApp fncBind_OnResize(void* self, SDL_Surface* pScreen) {
     return pInvidoGfx->OnResize(pScreen);
 }
 
+static void fncBind_SetSceneBackground(void* self,
+                                       SDL_Surface* pSceneBackground) {
+    invido::InvidoGfx* pInvidoGfx = (invido::InvidoGfx*)self;
+    pInvidoGfx->SetSceneBackground(pSceneBackground);
+}
+
 static LPErrInApp optionsInvidoHandleEvent(void* self, SDL_Event* pEvent,
                                            const SDL_Point& targetPos) {
     return ((OptionsInvidoGfx*)self)->HandleEvent(pEvent, targetPos);
@@ -237,6 +243,8 @@ GameGfxCb GameSelectorInvido::PrepGameGfx() {
     static VGameGfxCb const tc = {.HandleEvent = (&fncBind_HandleEvent),
                                   .HandleIterate = (&fncBind_HandleIterate),
                                   .Initialize = (&fncBind_Initialize),
+                                  .SetSceneBackground =
+                                      (&fncBind_SetSceneBackground),
                                   .Show = (&fncBind_Show),
                                   .OnResize = (&fncBind_OnResize)};
     return (GameGfxCb){.tc = &tc, .self = _p_Gfx};

@@ -509,7 +509,7 @@ LPErrInApp OptionsInvidoGfx::HandleIterate(bool& done) {
 
     // Combo Background: Label and control
     STRING strSelectBackGround =
-        pLanguages->GetStringId(Languages::ID_CHOOSEBACKGROUND);
+        pLanguages->GetStringId(Languages::ID_CHOOSEGAMEBACKGROUND);
     GFX_UTIL::DrawString(_p_ShadowSrf, strSelectBackGround.c_str(),
                          _p_comboBackground->PosX(),
                          _p_comboBackground->PosY() - _labelOffsetY,
@@ -807,8 +807,7 @@ LPErrInApp OptionsInvidoGfx::updateBackgroundSelection() {
         return NULL;
     }
     setBackgoundTypeInGameSettings();
-    return _optDlgt.tc->ChangeSceneBackground(_optDlgt.self,
-                                              &_p_Scene_background);
+    return _optDlgt.tc->ChangeGameSceneBackground(_optDlgt.self);
 }
 
 void OptionsInvidoGfx::CheckboxMusicClicked(bool state) {

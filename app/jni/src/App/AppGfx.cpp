@@ -305,6 +305,32 @@ LPErrInApp AppGfx::ChangeSceneBackground(SDL_Surface** ppSceneBackground) {
     return NULL;
 }
 
+LPErrInApp AppGfx::ChangeGameSceneBackground() {
+    SDL_Surface* gameBackground = NULL;
+    LPErrInApp err = loadSceneBackground(&gameBackground,
+                                         SceneBackgroundContext::GameScreen);
+    if (err != NULL) {
+        return err;
+    }
+
+    const bool hasActiveGame =
+        _fnGameGfxCb.tc != NULL && _fnGameGfxCb.self != NULL;
+    if (hasActiveGame && _fnGameGfxCb.tc->SetSceneBackground == NULL) {
+        SDL_DestroySurface(gameBackground);
+        return ERR_UTIL::ErrorCreate(
+            "Game graphics cannot update its scene background");
+    }
+
+    SDL_Surface* previousGameBackground = _p_GameSceneBackground;
+    _p_GameSceneBackground = gameBackground;
+    if (hasActiveGame) {
+        _fnGameGfxCb.tc->SetSceneBackground(_fnGameGfxCb.self,
+                                             gameBackground);
+    }
+    SDL_DestroySurface(previousGameBackground);
+    return NULL;
+}
+
 LPErrInApp AppGfx::loadSceneBackground(SDL_Surface** ppSceneBackground,
                                        SceneBackgroundContext context) {
     if (*ppSceneBackground != NULL) {
@@ -313,7 +339,8 @@ LPErrInApp AppGfx::loadSceneBackground(SDL_Surface** ppSceneBackground,
     }
 
     if (_p_GameSettings->BackgroundType == BackgroundTypeEnum::Black ||
-        _p_GameSettings->BackgroundType == BackgroundTypeEnum::Green) {
+        (_p_GameSettings->BackgroundType == BackgroundTypeEnum::Green &&
+         context == SceneBackgroundContext::GameScreen)) {
         *ppSceneBackground = GFX_UTIL::SDL_CreateRGBSurface(
             _p_Screen->w, _p_Screen->h, 32, 0, 0, 0, 0);
         if (*ppSceneBackground == NULL) {
@@ -584,6 +611,11 @@ LPErrInApp fncBind_ChangeSceneBackground(void* self,
     return pApp->ChangeSceneBackground(ppSceneBackground);
 }
 
+LPErrInApp fncBind_ChangeGameSceneBackground(void* self) {
+    AppGfx* pApp = (AppGfx*)self;
+    return pApp->ChangeGameSceneBackground();
+}
+
 static void fncBind_UpdateScreen(void* self, SDL_Surface* pScreen) {
     AppGfx* pApp = (AppGfx*)self;
     return pApp->UpdateScreen(pScreen);
@@ -613,7 +645,8 @@ OptionDelegator AppGfx::prepOptionDelegator() {
     // Use only static otherwise you loose it
     static VOptionDelegator const tc = {
         .SettingsChanged = (&fncBind_SettingsChanged),
-        .ChangeSceneBackground = (&fncBind_ChangeSceneBackground)};
+        .ChangeSceneBackground = (&fncBind_ChangeSceneBackground),
+        .ChangeGameSceneBackground = (&fncBind_ChangeGameSceneBackground)};
 
     return (OptionDelegator){.tc = &tc, .self = this};
 }

@@ -104,6 +104,7 @@ class Languages {
         LOSTS,
         ID_BENZ,
         ID_GREEN,
+        ID_CHOOSEGAMEBACKGROUND,
         TOT_STRINGS
     };
 

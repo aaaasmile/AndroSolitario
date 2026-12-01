@@ -75,6 +75,9 @@ class InvidoGfx : public I_ALG_Player {
     ~InvidoGfx();
     LPErrInApp Initialize(SDL_Surface* pScreen, UpdateScreenCb& fnUpdateScreen,
                           SDL_Window* pWindow, SDL_Surface* pSceneBackground);
+    void SetSceneBackground(SDL_Surface* pSceneBackground) {
+        _p_Scene_background = pSceneBackground;
+    }
     void SetHighScore(HighScoreInvidoGfx* pHighScore) {
         _p_HighScoreGfx = pHighScore;
     }

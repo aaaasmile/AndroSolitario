@@ -38,6 +38,7 @@ class AppGfx {
     LPErrInApp EnterMenu(MenuItemEnum menuItem);
     LPErrInApp SettingsChanged(bool backGroundChanged, bool languageChanged);
     LPErrInApp ChangeSceneBackground(SDL_Surface** ppSceneBackground);
+    LPErrInApp ChangeGameSceneBackground();
     void UpdateScreen(SDL_Surface* pScreen);
     LPErrInApp updateComponentsScreen();
     void RenderTexture(SDL_Texture* pScreenTexture);

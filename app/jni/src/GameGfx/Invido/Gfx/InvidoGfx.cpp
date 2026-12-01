@@ -432,10 +432,8 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
 }
 
 void InvidoGfx::cleanup() {
-    if (_p_Scene_background) {
-        SDL_DestroySurface(_p_Scene_background);
-        _p_Scene_background = NULL;
-    }
+    // AppGfx owns the shared game scene background surface.
+    _p_Scene_background = NULL;
 
     if (_p_Surf_Bar) {
         SDL_DestroySurface(_p_Surf_Bar);

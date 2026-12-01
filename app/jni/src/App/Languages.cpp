@@ -65,6 +65,8 @@ Languages::Languages() {
     _mtxLangString[LANG_DIAL_BREDA][ID_CANCEL] = "Cancèla";
     _mtxLangString[LANG_DIAL_BREDA][ID_NEWGAME] = "Natra";
     _mtxLangString[LANG_DIAL_BREDA][ID_CHOOSEBACKGROUND] = "Sfond";
+    _mtxLangString[LANG_DIAL_BREDA][ID_CHOOSEGAMEBACKGROUND] =
+        "Sfond dal jeuq";
     _mtxLangString[LANG_DIAL_BREDA][ID_COMMESSAGGIO] = "Cumsàs";
     _mtxLangString[LANG_DIAL_BREDA][ID_MANTOVA] = "Mantua";
     _mtxLangString[LANG_DIAL_BREDA][ID_BLACK] = "Negàr";
@@ -141,6 +143,7 @@ Languages::Languages() {
     _mtxLangString[LANG_ITA][ID_CANCEL] = "Cancella";
     _mtxLangString[LANG_ITA][ID_NEWGAME] = "Nuova";
     _mtxLangString[LANG_ITA][ID_CHOOSEBACKGROUND] = "Sfondo";
+    _mtxLangString[LANG_ITA][ID_CHOOSEGAMEBACKGROUND] = "Sfondo di gioco";
     _mtxLangString[LANG_ITA][ID_COMMESSAGGIO] = "Commessaggio";
     _mtxLangString[LANG_ITA][ID_MANTOVA] = "Mantova";
     _mtxLangString[LANG_ITA][ID_BLACK] = "Nero";
@@ -217,6 +220,7 @@ Languages::Languages() {
     _mtxLangString[LANG_ENG][ID_CANCEL] = "Cancel";
     _mtxLangString[LANG_ENG][ID_NEWGAME] = "New";
     _mtxLangString[LANG_ENG][ID_CHOOSEBACKGROUND] = "Background";
+    _mtxLangString[LANG_ENG][ID_CHOOSEGAMEBACKGROUND] = "Game Background";
     _mtxLangString[LANG_ENG][ID_COMMESSAGGIO] = "Commessaggio";
     _mtxLangString[LANG_ENG][ID_MANTOVA] = "Mantova";
     _mtxLangString[LANG_ENG][ID_BLACK] = "Black";

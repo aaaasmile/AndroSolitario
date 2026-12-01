@@ -51,6 +51,7 @@ typedef struct {
                                         bool languageChanged);
     LPErrInApp (*const ChangeSceneBackground)(void* self,
                                               SDL_Surface** ppSceneBackground);
+    LPErrInApp (*const ChangeGameSceneBackground)(void* self);
 } VOptionDelegator, *LPVOptionDelegator;
 
 typedef struct {
@@ -177,6 +178,8 @@ typedef struct {
                                    UpdateScreenCb& fnUpdateScreen,
                                    SDL_Window* pWindow,
                                    SDL_Surface* pSceneBackground);
+    void (*const SetSceneBackground)(void* self,
+                                    SDL_Surface* pSceneBackground);
     LPErrInApp (*const Show)(void* self);
     LPErrInApp (*const OnResize)(void* self, SDL_Surface* pScreen);
 } VGameGfxCb, *LPVGameGfxCb;
