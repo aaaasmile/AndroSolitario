@@ -86,10 +86,12 @@ void testReplayMatch() {
 
     mazzo.Init();
 
-    const std::string path = "..\\matches\\Invido-match-1015600.json_ref";
+    const std::string path = INVIDO_TEST_MATCH_FIXTURE;
 
     LPErrInApp error = replayer.LoadFile(path);
-    assert(error == NULL);
+    if (error != NULL) {
+        throw std::runtime_error(error->ErrorText);
+    }
     assert(replayer.GetPlayerCount() == 2);
 
     player1.InitFromActionPlayer(replayer, 0);

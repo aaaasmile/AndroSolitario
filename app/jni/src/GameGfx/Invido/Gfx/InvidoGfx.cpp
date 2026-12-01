@@ -50,14 +50,18 @@ static void fncBind_ButtonClicked(void* self, int iVal) {
     pInvidoGfx->ButCmdClicked(iVal);
 }
 
-InvidoGfx::InvidoGfx() {
+InvidoGfx::InvidoGfx()
+    : _regionPlayerCardsGfx(RT_TABLEAU, CRD_VISIBLE, CRD_DONOTHING,
+                            CRD_DRAGTOP, 0, 0, 0, 0, 0, _deckType, 0, 0),
+      _regionOpponentCardsGfx(RT_TABLEAU, CRD_VISIBLE, CRD_DONOTHING,
+                              CRD_DRAGTOP, 0, 0, 0, 0, 0, _deckType, 0, 0),
+      _regionTableCardsGfx(RT_TABLEAU, CRD_VISIBLE, CRD_DONOTHING, CRD_DRAGTOP,
+                           0, 0, 0, 0, 0, _deckType, 0, 0) {
     _p_Scene_background = NULL;
     _p_MsgBox = NULL;
     _p_FontText = NULL;
     _p_Surf_Bar = NULL;
 
-    _p_Deck = NULL;
-    _p_Symbols = NULL;
     _p_FontStatus = NULL;
 
     for (int i = 0; i < InvidoGfx::NUM_ANIMAGES; i++) {
@@ -435,6 +439,10 @@ void InvidoGfx::cleanup() {
     // AppGfx owns the shared game scene background surface.
     _p_Scene_background = NULL;
 
+    _regionPlayerCardsGfx.CleanUp();
+    _regionOpponentCardsGfx.CleanUp();
+    _regionTableCardsGfx.CleanUp();
+
     if (_p_Surf_Bar) {
         SDL_DestroySurface(_p_Surf_Bar);
         _p_Surf_Bar = NULL;
@@ -464,13 +472,9 @@ void InvidoGfx::drawStaticScene() {
         SDL_BlitSurface(_p_Scene_background, NULL, _p_Screen, NULL);
     }
 
-    for (int i = 0; i < NUM_CARDS_HAND; i++) {
-        renderCard(&_aOpponentCards[i]);
-        renderCard(&_aPlayerCards[i]);
-    }
-    for (int k = 0; k < NUM_CARDS_PLAYED; k++) {
-        renderCard(&_CardsTable[k]);
-    }
+    drawCardStack(_regionOpponentCardsGfx);
+    drawCardStack(_regionPlayerCardsGfx);
+    drawCardStack(_regionTableCardsGfx);
 
     showPlayerMarkup(_playerThatHaveMarkup);
 
@@ -492,19 +496,35 @@ void InvidoGfx::updateTextureAsFlipScreen() {
     (_fnUpdateScreen.tc)->UpdateScreen(_fnUpdateScreen.self, _p_Screen);
 }
 
-void InvidoGfx::renderCard(CardGfx* pCard) {
-    // TODO should be pCard->Render(_p_Screen)
-    if (pCard->State == CardGfx::CSW_ST_INVISIBLE) {
-        return;
-    } else if (pCard->State == CardGfx::CSW_ST_SYMBOL) {
-        pCard->DrawSymbol(_p_Screen);
-    } else if (pCard->State == CardGfx::CSW_ST_VISIBLE) {
-        pCard->DrawCard(_p_Screen);
-    } else if (pCard->State == CardGfx::CSW_ST_BACK) {
-        pCard->DrawCardBack(_p_Screen);
-    } else {
-        SDL_assert(0);
+LPErrInApp InvidoGfx::drawCardStack(CardRegionGfx& cardRegion) {
+    if (!cardRegion.IsVisible()) {
+        return NULL;
     }
+
+    for (int i = 0; i < cardRegion.Size(); i++) {
+        CardGfx* pCard = cardRegion.Item(i);
+        if (pCard->State == CardGfx::CSW_ST_SYMBOL) {
+            pCard->DrawSymbol(_p_Screen);
+        } else if (pCard->State == CardGfx::CSW_ST_VISIBLE) {
+            LPErrInApp err = pCard->DrawCardPac(_p_Screen);
+            if (err != NULL) {
+                return err;
+            }
+        } else if (pCard->State == CardGfx::CSW_ST_BACK) {
+            SDL_Rect srcBack = {0, 0, _p_DeckLoader->GetSymbolWidth(),
+                                _p_DeckLoader->GetSymbolHeight()};
+            SDL_Rect dest = {pCard->X(), pCard->Y(), 0, 0};
+            if (!SDL_BlitSurface(_p_DeckLoader->GetSymbolSurface(), &srcBack,
+                                 _p_Screen, &dest)) {
+                return ERR_UTIL::ErrorCreate(
+                    "SDL_BlitSurface in InvidoGfx::drawCardStack error: %s\n",
+                    SDL_GetError());
+            }
+        } else if (pCard->State != CardGfx::CSW_ST_INVISIBLE) {
+            SDL_assert(0);
+        }
+    }
+    return NULL;
 }
 
 void InvidoGfx::renderPlayerName(Uint8 playerIx) {
@@ -527,54 +547,38 @@ void InvidoGfx::renderPlayerName(Uint8 playerIx) {
 }
 
 void InvidoGfx::createRegionsInit() {
-    // opponent cards
-    for (int i = 0; i < NUM_CARDS_HAND; i++) {
-        _aOpponentCards[i]._x =
-            (_p_DeckLoader->GetCardWidth() * i) + ((i + 1) * 17);
-        _aOpponentCards[i]._y = 10;
-        _aOpponentCards[i].SetDeckSurface(_p_Deck);
-        _aOpponentCards[i].SetWidth(_p_DeckLoader->GetCardWidth());
-        _aOpponentCards[i].SetHeight(_p_DeckLoader->GetCardHeight());
-        _aOpponentCards[i].SetSymbSurf(_p_Symbols,
-                                       _p_DeckLoader->GetSymbolWidth(),
-                                       _p_DeckLoader->GetSymbolHeight());
-    }
+    int cardWidth = _p_DeckLoader->GetCardWidth();
+    int cardHeight = _p_DeckLoader->GetCardHeight();
+    int cardSpacing = 17;
 
-    // player cards
-    for (int k = 0; k < NUM_CARDS_HAND; k++) {
-        _aPlayerCards[k]._x =
-            (_p_DeckLoader->GetCardWidth() * k) + ((k + 1) * 17);
-        _aPlayerCards[k]._y = _p_DeckLoader->GetCardHeight() * 3 + 10;
-        _aPlayerCards[k].SetWidth(_p_DeckLoader->GetCardWidth());
-        _aPlayerCards[k].SetHeight(_p_DeckLoader->GetCardHeight());
-        _aPlayerCards[k].SetDeckSurface(_p_Deck);
-        _aPlayerCards[k].SetSymbSurf(_p_Symbols,
-                                     _p_DeckLoader->GetSymbolWidth(),
-                                     _p_DeckLoader->GetSymbolHeight());
-    }
+    _regionOpponentCardsGfx.SetX(cardSpacing);
+    _regionOpponentCardsGfx.SetY(10);
+    _regionOpponentCardsGfx.SetxOffset(cardWidth + cardSpacing);
+    _regionOpponentCardsGfx.SetyOffset(0);
 
-    // cards played
-    for (int g = 0; g < NUM_CARDS_PLAYED; g++) {
-        _CardsTable[g]._x =
-            (_p_DeckLoader->GetCardWidth() * (2 - 1)) + ((2 + g * 3) * 17);
-        _CardsTable[g]._y = _p_DeckLoader->GetCardHeight() * 2 -
-                            _p_DeckLoader->GetCardHeight() / 2 + 10;
-        _CardsTable[g].State = CardGfx::CSW_ST_INVISIBLE;
-        _CardsTable[g].SetDeckSurface(_p_Deck);
-        _CardsTable[g].SetWidth(_p_DeckLoader->GetCardWidth());
-        _CardsTable[g].SetHeight(_p_DeckLoader->GetCardHeight());
-        _CardsTable[g].SetSymbSurf(_p_Symbols, _p_DeckLoader->GetSymbolWidth(),
-                                   _p_DeckLoader->GetSymbolHeight());
-    }
+    _regionPlayerCardsGfx.SetX(cardSpacing);
+    _regionPlayerCardsGfx.SetY(cardHeight * 3 + 10);
+    _regionPlayerCardsGfx.SetxOffset(cardWidth + cardSpacing);
+    _regionPlayerCardsGfx.SetyOffset(0);
+
+    _regionTableCardsGfx.SetX(cardWidth + 2 * cardSpacing);
+    _regionTableCardsGfx.SetY(cardHeight * 2 - cardHeight / 2 + 10);
+    _regionTableCardsGfx.SetxOffset(3 * cardSpacing);
+    _regionTableCardsGfx.SetyOffset(0);
 }
 
 void InvidoGfx::animateBeginGiocata() {
     TRACE_DEBUG("animateBeginGiocata - begin\n");
     CardGfx cardTmp[NUM_CARDS_HAND];
     for (int i = 0; i < NUM_CARDS_HAND; i++) {
-        cardTmp[i].Copy(&_aPlayerCards[i]);
+        CardGfx* pCard = _regionPlayerCardsGfx.Item(i);
+        cardTmp[i].Copy(pCard);
+        LPErrInApp err = cardTmp[i].SetIdx(pCard->Index(), _deckType);
+        if (err != NULL) {
+            SDL_assert(0);
+            return;
+        }
         cardTmp[i]._y = 40;
-        cardTmp[i].SetDeckSurface(_p_Deck);
     }
     cardTmp[0]._x = 10;
     cardTmp[1]._x = 10;
@@ -588,8 +592,8 @@ void InvidoGfx::animateBeginGiocata() {
     for (int iManoNum = 0; iManoNum < NUM_CARDS_HAND; iManoNum++) {
         if (iManoNum == 0) {
             if (cardTmp[iManoNum]._x >
-                _aPlayerCards[NUM_CARDS_HAND - 1]._x +
-                    _aPlayerCards[NUM_CARDS_HAND - 1].Width()) {
+                _regionPlayerCardsGfx.Item(NUM_CARDS_HAND - 1)->X() +
+                    _regionPlayerCardsGfx.Item(NUM_CARDS_HAND - 1)->Width()) {
                 // go back on x
                 xspeed = -6;
             }
@@ -599,10 +603,10 @@ void InvidoGfx::animateBeginGiocata() {
         cardTmp[iManoNum]._x += xspeed;
         cardTmp[iManoNum]._y += yspeed;
 
-        if (cardTmp[iManoNum]._y >= _aPlayerCards[iManoNum]._y) {
+        if (cardTmp[iManoNum]._y >= _regionPlayerCardsGfx.Item(iManoNum)->Y()) {
             // ok the card reach the position
-            cardTmp[iManoNum]._y = _aPlayerCards[iManoNum]._y;
-            cardTmp[iManoNum]._x = _aPlayerCards[iManoNum]._x;
+            cardTmp[iManoNum]._y = _regionPlayerCardsGfx.Item(iManoNum)->Y();
+            cardTmp[iManoNum]._x = _regionPlayerCardsGfx.Item(iManoNum)->X();
             // uiTickTot
         }
 
@@ -620,8 +624,16 @@ void InvidoGfx::animateBeginGiocata() {
 void InvidoGfx::animateManoEnd(Uint8 playerIx) {
     CardGfx cardTmp[NUM_CARDS_PLAYED];
     for (int i = 0; i < NUM_CARDS_PLAYED; i++) {
-        cardTmp[i].Copy(&_CardsTable[i]);
-        cardTmp[i].SetDeckSurface(_p_Deck);
+        cardTmp[i].State = CardGfx::CSW_ST_INVISIBLE;
+        if (i < _regionTableCardsGfx.Size()) {
+            CardGfx* pCard = _regionTableCardsGfx.Item(i);
+            cardTmp[i].Copy(pCard);
+            LPErrInApp err = cardTmp[i].SetIdx(pCard->Index(), _deckType);
+            if (err != NULL) {
+                SDL_assert(0);
+                return;
+            }
+        }
     }
 
     int iPhase1Speed = 2;
@@ -770,7 +782,15 @@ int InvidoGfx::animateCards() {
     CardGfx cardGfx;
 
     rot = (int)SDL_rand(2);
-    cardGfx.SetIndex((int)SDL_rand(40));
+    LPErrInApp err =
+        cardGfx.SetIdx((int)SDL_rand(_deckType.GetNumCards()), _deckType);
+    if (err != NULL) {
+        SDL_assert(0);
+        return -1;
+    }
+    cardGfx.SetWidth(_p_DeckLoader->GetCardWidth());
+    cardGfx.SetHeight(_p_DeckLoader->GetCardHeight());
+    cardGfx.SetDeckSurface(_p_DeckLoader->GetDeckSurface());
 
     cardGfx._x = (int)SDL_rand(_p_Screen->w);
     cardGfx._y = (int)SDL_rand(_p_Screen->h / 2);
@@ -949,9 +969,10 @@ void InvidoGfx::handleMouseDownEvent(SDL_Event& event) {
     int i;
     if (event.button.button == SDL_BUTTON_LEFT) {
         // check if the player have to play a card
-        for (i = 0; i < NUM_CARDS_HAND; i++) {
+        for (i = 0; i < _regionPlayerCardsGfx.Size(); i++) {
+            CardGfx* pCard = _regionPlayerCardsGfx.Item(i);
             // check if a card was clicked
-            if (_aPlayerCards[i].MouseInCard(event.button.x, event.button.y)) {
+            if (pCard->MouseInCard(event.button.x, event.button.y)) {
                 // click on player card
                 clickOnPlayerCard(i);
             }
@@ -960,20 +981,23 @@ void InvidoGfx::handleMouseDownEvent(SDL_Event& event) {
         // mouse right
         // use the right button to show a popup menu
         if (_isPlayerCanPlay) {
-            for (i = 0; i < NUM_CARDS_HAND; i++) {
-                if (_aPlayerCards[i].State == CardGfx::CSW_ST_VISIBLE &&
-                    _aPlayerCards[i].MouseInCard(event.button.x,
-                                                 event.button.y)) {
+            for (i = 0; i < _regionPlayerCardsGfx.Size(); i++) {
+                CardGfx* pCard = _regionPlayerCardsGfx.Item(i);
+                if (pCard->State == CardGfx::CSW_ST_VISIBLE &&
+                    pCard->MouseInCard(event.button.x, event.button.y)) {
                     // take care of Zorder
                     int iIndex_1 = i;
                     int iIndex_2 = i + 1;
-                    int iZor_1 = _aPlayerCards[iIndex_1].m_iZOrder;
+                    int iZor_1 =
+                        _regionPlayerCardsGfx.Item(iIndex_1)->m_iZOrder;
                     int iZor_2 = -1;
-                    if (iIndex_2 < NUM_CARDS_HAND) {
-                        if (_aPlayerCards[iIndex_2].MouseInCard(
-                                event.button.x, event.button.y)) {
+                    if (iIndex_2 < _regionPlayerCardsGfx.Size()) {
+                        CardGfx* pNextCard =
+                            _regionPlayerCardsGfx.Item(iIndex_2);
+                        if (pNextCard->MouseInCard(event.button.x,
+                                                   event.button.y)) {
                             // overlap the second card
-                            iZor_2 = _aPlayerCards[iIndex_2].m_iZOrder;
+                            iZor_2 = pNextCard->m_iZOrder;
                         }
                     }
                     int iIndexCardSelected = iIndex_1;
@@ -1073,10 +1097,11 @@ void InvidoGfx::showPopUpCallMenu(int iX, int iY, eSayPlayer* peSay) {
 
 void InvidoGfx::clickOnPlayerCard(int iIndex) {
     TRACE_DEBUG("card clicked %d\n", iIndex);
-    if (_isPlayerCanPlay &&
-        (_aPlayerCards[iIndex].State == CardGfx::CSW_ST_VISIBLE)) {
+    CardGfx* pCard = _regionPlayerCardsGfx.Item(iIndex);
+    if (_isPlayerCanPlay && pCard &&
+        (pCard->State == CardGfx::CSW_ST_VISIBLE)) {
         CardSpec card;
-        card.SetCardIndex(_aPlayerCards[iIndex].Index());
+        card.SetCardIndex(pCard->Index());
         _p_InvidoCore->PlayCard(PLAYER_ME, card);
         _isPlayerCanPlay = false;
     }
@@ -1084,36 +1109,39 @@ void InvidoGfx::clickOnPlayerCard(int iIndex) {
 
 void InvidoGfx::vadoDentro(int cardIx) {
     TRACE_DEBUG("Card vado dentro %d\n", cardIx);
-    if (_isPlayerCanPlay &&
-        (_aPlayerCards[cardIx].State == CardGfx::CSW_ST_VISIBLE)) {
+    CardGfx* pCard = _regionPlayerCardsGfx.Item(cardIx);
+    if (_isPlayerCanPlay && pCard &&
+        (pCard->State == CardGfx::CSW_ST_VISIBLE)) {
         _cardVadoDentroIndex = cardIx;
         CardSpec card;
-        card.SetCardIndex(_aPlayerCards[cardIx].Index());
+        card.SetCardIndex(pCard->Index());
         _p_InvidoCore->VaDentro(PLAYER_ME, card);
         _isPlayerCanPlay = false;
     }
 }
 
 void InvidoGfx::drawVadoDentroCard(CardGfx* pCard) {
-    drawStaticScene();
     pCard->State = CardGfx::CSW_ST_SYMBOL;
-    renderCard(pCard);
+    drawStaticScene();
 }
 
 void InvidoGfx::drawPlayedCard(CardGfx* pCard) {
-    int iIndexToUse = 0;
-    if (_CardsTable[0].State == CardGfx::CSW_ST_INVISIBLE) {
-        // first card  played
-        iIndexToUse = 0;
-    } else {
-        // second card played
-        iIndexToUse = 1;
+    if (_regionTableCardsGfx.Size() >= NUM_CARDS_PLAYED) {
+        SDL_assert(0);
+        return;
     }
-    drawStaticScene();
 
-    _CardsTable[iIndexToUse].Copy(pCard);
-    renderCard(&_CardsTable[iIndexToUse]);
-    renderCard(pCard);
+    CardGfx* pTableCard = new CardGfx();
+    LPErrInApp err = pTableCard->SetIdx(pCard->Index(), _deckType);
+    if (err != NULL) {
+        delete pTableCard;
+        SDL_assert(0);
+        return;
+    }
+    pTableCard->Copy(pCard);
+    _regionTableCardsGfx.PushCard(pTableCard);
+    _regionTableCardsGfx.InitCardCoords();
+    drawStaticScene();
 }
 
 void InvidoGfx::handleMouseMoveEvent(SDL_Event& event) {
@@ -1561,13 +1589,14 @@ void InvidoGfx::ALG_PlayerHasSaid(Uint8 playerIx, eSayPlayer SaySomeThing) {
 
 void InvidoGfx::ALG_PlayerHasVadoDentro(Uint8 playerIx) {
     if (playerIx == _playerGuiIndex && _cardVadoDentroIndex >= 0 &&
-        _cardVadoDentroIndex < NUM_CARDS_HAND) {
-        if (_aPlayerCards[_cardVadoDentroIndex].State ==
-            CardGfx::CSW_ST_VISIBLE) {
+        _cardVadoDentroIndex < _regionPlayerCardsGfx.Size()) {
+        CardGfx* pCard =
+            _regionPlayerCardsGfx.Item(_cardVadoDentroIndex);
+        if (pCard->State == CardGfx::CSW_ST_VISIBLE) {
             TRACE_DEBUG("card played %s\n",
-                        _aPlayerCards[_cardVadoDentroIndex].Name());
+                        pCard->Name());
 
-            drawVadoDentroCard(&_aPlayerCards[_cardVadoDentroIndex]);
+            drawVadoDentroCard(pCard);
         }
         //_DelayAction.CheckPoint(600, DelayNextAction::NOCHANGE);
     } else if (playerIx == _opponentIndex) {
@@ -1583,16 +1612,22 @@ void InvidoGfx::ALG_PlayerHasVadoDentro(Uint8 playerIx) {
 
 void InvidoGfx::opponentHasPlayedCard(const CardSpec& card, bool vadoDentro) {
     bool bFound = false;
-    for (int iIndex = 0; !bFound && iIndex < NUM_CARDS_HAND; iIndex++) {
-        if (_aOpponentCards[iIndex].State == CardGfx::CSW_ST_BACK) {
+    for (int iIndex = 0;
+         !bFound && iIndex < _regionOpponentCardsGfx.Size(); iIndex++) {
+        CardGfx* pCard = _regionOpponentCardsGfx.Item(iIndex);
+        if (pCard->State == CardGfx::CSW_ST_BACK) {
             if (vadoDentro) {
                 TRACE_DEBUG("Opponent va dentro, draw it\n");
-                drawVadoDentroCard(&_aOpponentCards[iIndex]);
+                drawVadoDentroCard(pCard);
             } else {
                 TRACE_DEBUG("card played %s\n", card.GetName().c_str());
-                _aOpponentCards[iIndex].State = CardGfx::CSW_ST_VISIBLE;
-                _aOpponentCards[iIndex].SetIndex(card.GetCardIndex());
-                drawPlayedCard(&_aOpponentCards[iIndex]);
+                pCard->State = CardGfx::CSW_ST_VISIBLE;
+                LPErrInApp err = pCard->SetIdx(card.GetCardIndex(), _deckType);
+                SDL_assert(err == NULL);
+                if (err != NULL) {
+                    return;
+                }
+                drawPlayedCard(pCard);
             }
             bFound = true;
         }
@@ -1631,11 +1666,13 @@ void InvidoGfx::ALG_PlayerHasPlayed(Uint8 playerIx, const CardSpec& cardSpec) {
 
     } else if (playerIx == _playerGuiIndex) {
         // HMI has played correctly
-        for (int iIndex = 0; !bFound && iIndex < NUM_CARDS_HAND; iIndex++) {
-            if (_aPlayerCards[iIndex].Index() == cardSpec.GetCardIndex()) {
+        for (int iIndex = 0;
+             !bFound && iIndex < _regionPlayerCardsGfx.Size(); iIndex++) {
+            CardGfx* pCard = _regionPlayerCardsGfx.Item(iIndex);
+            if (pCard->Index() == cardSpec.GetCardIndex()) {
                 TRACE_DEBUG("card played %s\n", cardSpec.GetName().c_str());
 
-                drawPlayedCard(&_aPlayerCards[iIndex]);
+                drawPlayedCard(pCard);
                 bFound = true;
             }
         }
@@ -1659,25 +1696,44 @@ void InvidoGfx::ALG_NewGiocata(const VCT_CARDSPEC& vctCards, Uint8 playerIx) {
 
     SDL_assert(vctCards.size() == NUM_CARDS_HAND);
 
-    CardSpec tmpCardSpec;
+    _regionPlayerCardsGfx.CleanUp();
+    _regionOpponentCardsGfx.CleanUp();
+    _regionTableCardsGfx.CleanUp();
+
+    auto prepareCard = [this](CardGfx* pCard) {
+        pCard->SetWidth(_p_DeckLoader->GetCardWidth());
+        pCard->SetHeight(_p_DeckLoader->GetCardHeight());
+        pCard->SetDeckSurface(_p_DeckLoader->GetDeckSurface());
+        pCard->SetSymbSurf(_p_DeckLoader->GetSymbolSurface(),
+                           _p_DeckLoader->GetSymbolWidth(),
+                           _p_DeckLoader->GetSymbolHeight());
+    };
+
     for (int i = 0; i < NUM_CARDS_HAND; i++) {
         CardSpec card = vctCards[i];
-        _aPlayerCards[i].SetIndex(card.GetCardIndex());
-        _aPlayerCards[i].SetName(card.GetName());
-        _aPlayerCards[i].SetSuit(card.GetSuit());
-
-        _aPlayerCards[i].State = CardGfx::CSW_ST_VISIBLE;
+        CardGfx* pCard = new CardGfx();
+        prepareCard(pCard);
+        LPErrInApp err = pCard->SetIdx(card.GetCardIndex(), _deckType);
+        if (err != NULL) {
+            delete pCard;
+            SDL_assert(0);
+            return;
+        }
+        pCard->SetName(card.GetName());
+        pCard->SetSuit(card.GetSuit());
+        pCard->State = CardGfx::CSW_ST_VISIBLE;
+        _regionPlayerCardsGfx.PushCard(pCard);
     }
+    _regionPlayerCardsGfx.InitCardCoords();
 
     // opponent
     for (int j = 0; j < NUM_CARDS_HAND; j++) {
-        _aOpponentCards[j].State = CardGfx::CSW_ST_BACK;
+        CardGfx* pCard = new CardGfx();
+        prepareCard(pCard);
+        pCard->State = CardGfx::CSW_ST_BACK;
+        _regionOpponentCardsGfx.PushCard(pCard);
     }
-
-    // cards played
-    for (int k = 0; k < NUM_CARDS_PLAYED; k++) {
-        _CardsTable[k].State = CardGfx::CSW_ST_INVISIBLE;
-    }
+    _regionOpponentCardsGfx.InitCardCoords();
 
     animateBeginGiocata();
 }
@@ -1720,10 +1776,7 @@ void InvidoGfx::ALG_ManoEnd(I_MatchScore* pScore) {
         _playerThatHaveMarkup = playerIx;
     }
 
-    // cards played
-    for (int k = 0; k < NUM_CARDS_PLAYED; k++) {
-        _CardsTable[k].State = CardGfx::CSW_ST_INVISIBLE;
-    }
+    _regionTableCardsGfx.CleanUp();
 
     drawStaticScene();
 }

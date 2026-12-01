@@ -73,7 +73,16 @@ set(TEST_SOURCES
 )
 
 add_executable(${PROJECT_NAME} ${TEST_SOURCES})
-target_compile_definitions(${PROJECT_NAME} PRIVATE DATA_PREFIX="data/")
+get_filename_component(
+    INVIDO_TEST_MATCH_FIXTURE
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../../matches/Invido-match-1015600.json_ref"
+    ABSOLUTE
+)
+file(TO_CMAKE_PATH "${INVIDO_TEST_MATCH_FIXTURE}" INVIDO_TEST_MATCH_FIXTURE)
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    DATA_PREFIX="data/"
+    "INVIDO_TEST_MATCH_FIXTURE=\"${INVIDO_TEST_MATCH_FIXTURE}\""
+)
 
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${TEST_INVIDO_DIR}

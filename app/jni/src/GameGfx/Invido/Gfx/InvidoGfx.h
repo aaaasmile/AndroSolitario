@@ -9,6 +9,7 @@
 #include "../Core/AlgCoreInterface.h"
 #include "../Core/InvidoCore.h"
 #include "../Core/Mazzo.h"
+#include "CardRegionGfx.h"
 #include "CardGfx.h"
 #include "Config.h"
 #include "DeckType.h"
@@ -117,7 +118,7 @@ class InvidoGfx : public I_ALG_Player {
     int animateCards();
     void drawStaticScene();
     void createRegionsInit();
-    void renderCard(CardGfx* pCard);
+    LPErrInApp drawCardStack(CardRegionGfx& cardRegion);
     void drawPlayedCard(CardGfx* pCard);
 
     void handleMouseDownEvent(SDL_Event& event);
@@ -154,10 +155,6 @@ class InvidoGfx : public I_ALG_Player {
     SDL_Surface* _p_Screen;
     SDL_Surface* _p_Scene_background;
     SDL_Surface* _p_AlphaDisplay;
-    SDL_Surface* _p_Deck;
-    SDL_Surface* _p_Symbols;
-    SDL_Rect _SrcBack;
-    SDL_Rect _SrcCard;
     DeckType _deckType;
     TTF_Font* _p_FontStatus;
     TTF_Font* _p_FontText;
@@ -165,11 +162,11 @@ class InvidoGfx : public I_ALG_Player {
     InvidoCore* _p_InvidoCore;
     PlayersOnTable _playersOnTable;
     Mazzo _mazzo;
-    CardGfx _aPlayerCards[NUM_CARDS_HAND];
-    CardGfx _aOpponentCards[NUM_CARDS_HAND];
+    CardRegionGfx _regionPlayerCardsGfx;
+    CardRegionGfx _regionOpponentCardsGfx;
+    CardRegionGfx _regionTableCardsGfx;
     CardGfx _CardsTakenPla;
     CardGfx _CardsTakenOpp;
-    CardGfx _CardsTable[NUM_CARDS_PLAYED];
     SDL_Surface* _p_AnImages[NUM_ANIMAGES];
     int _playerGuiIndex;
     int _opponentIndex;
