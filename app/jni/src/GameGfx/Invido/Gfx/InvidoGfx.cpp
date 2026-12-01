@@ -129,8 +129,6 @@ LPErrInApp InvidoGfx::Initialize(SDL_Surface* pScreen,
 
     _p_Scene_background = pSceneBackground;
 
-    createRegionsInit();
-
     _p_FontStatus = GameSettings::GetSettings()->GetFontDjvBoldBig();
     _p_FontText = pGameSettings->GetFontDjvSmall();
 
@@ -141,20 +139,7 @@ LPErrInApp InvidoGfx::Initialize(SDL_Surface* pScreen,
 
     _p_MusicMgr = pGameSettings->GetMusicManager();
 
-    // command buttons
-    SDL_Rect rctBt;
-    rctBt.w = 120;
-    rctBt.h = 28;
-    rctBt.y = _p_Screen->h - 155 - rctBt.h - 20;
-    int iXButInit = _p_Screen->w - rctBt.w - 20;
-
-    ClickCb cbBtClicked = prepClickCb();
-    for (int i = 0; i < InvidoGfx::NUMOFBUTTON; i++) {
-        rctBt.x = iXButInit - i * (rctBt.w + 10);
-        _p_btArrayCmd[i] = new ButtonGfx;
-        _p_btArrayCmd[i]->Initialize(&rctBt, _p_Screen, _p_FontStatus, i,
-                                     cbBtClicked);
-    }
+    initButtons();
 
     // balloon
     SDL_Rect rctBall;
@@ -281,7 +266,30 @@ ClickCb InvidoGfx::prepClickCb() {
     return (ClickCb){.tc = &tc, .self = this};
 }
 
-LPErrInApp InvidoGfx::OnResize(SDL_Surface* pScreen) { return NULL; }
+LPErrInApp InvidoGfx::OnResize(SDL_Surface* pScreen) {
+    if (pScreen == NULL) {
+        return ERR_UTIL::ErrorCreate("Invalid screen in InvidoGfx::OnResize");
+    }
+    _p_Screen = pScreen;
+
+    if (_p_AlphaDisplay != NULL) {
+        SDL_DestroySurface(_p_AlphaDisplay);
+    }
+    _p_AlphaDisplay =
+        SDL_CreateSurface(_p_Screen->w, _p_Screen->h, SDL_PIXELFORMAT_XRGB8888);
+    if (_p_AlphaDisplay == NULL) {
+        return ERR_UTIL::ErrorCreate("Cannot recreate alpha display: %s\n",
+                                     SDL_GetError());
+    }
+
+    initButtons();
+    repositionRegions();
+    if (_p_InvidoCore != NULL) {
+        drawStaticScene();
+    }
+
+    return NULL;
+}
 
 LPErrInApp InvidoGfx::HandleEvent(SDL_Event* pEvent,
                                   const SDL_Point& targetPos) {
@@ -501,6 +509,22 @@ void InvidoGfx::updateTextureAsFlipScreen() {
     (_fnUpdateScreen.tc)->UpdateScreen(_fnUpdateScreen.self, _p_Screen);
 }
 
+void InvidoGfx::initButtons() {
+    SDL_Rect rctBt = {0, 0, 120, 28};
+    rctBt.y = _p_Screen->h - 155 - rctBt.h - 20;
+    int iXButInit = _p_Screen->w - rctBt.w - 20;
+
+    ClickCb cbBtClicked = prepClickCb();
+    for (int i = 0; i < InvidoGfx::NUMOFBUTTON; i++) {
+        rctBt.x = iXButInit - i * (rctBt.w + 10);
+        if (_p_btArrayCmd[i] == NULL) {
+            _p_btArrayCmd[i] = new ButtonGfx;
+        }
+        _p_btArrayCmd[i]->Initialize(&rctBt, _p_Screen, _p_FontStatus, i,
+                                     cbBtClicked);
+    }
+}
+
 LPErrInApp InvidoGfx::drawCardStack(CardRegionGfx& cardRegion) {
     if (!cardRegion.IsVisible()) {
         return NULL;
@@ -552,6 +576,10 @@ void InvidoGfx::renderPlayerName(Uint8 playerIx) {
 }
 
 void InvidoGfx::createRegionsInit() {
+    repositionRegions();
+}
+
+void InvidoGfx::repositionRegions() {
     int cardWidth = _p_DeckLoader->GetCardWidth();
     int cardHeight = _p_DeckLoader->GetCardHeight();
     int cardSpacing = 17;
@@ -575,6 +603,11 @@ void InvidoGfx::createRegionsInit() {
                                    _regionTableCardsGfx.GetxOffset() +
                                    cardSpacing);
     _regionDeckRemainCardsGfx.SetY(_regionTableCardsGfx.Y());
+
+    _regionOpponentCardsGfx.InitCardCoords();
+    _regionPlayerCardsGfx.InitCardCoords();
+    _regionTableCardsGfx.InitCardCoords();
+    _regionDeckRemainCardsGfx.InitCardCoords();
 }
 
 void InvidoGfx::animateBeginGiocata() {
@@ -929,6 +962,7 @@ void InvidoGfx::InitInvidoVsCPU() {
 
 LPErrInApp InvidoGfx::Show() {
     // Mix_ChannelFinished(fnEffectTer);
+    createRegionsInit();
     InitInvidoVsCPU();
     _p_InvidoCore->NewMatch();
     _state = eState::READY_TO_START;

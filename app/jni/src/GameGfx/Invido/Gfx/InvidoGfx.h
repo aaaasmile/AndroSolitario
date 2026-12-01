@@ -117,7 +117,9 @@ class InvidoGfx : public I_ALG_Player {
    private:
     int animateCards();
     void drawStaticScene();
+    void initButtons();
     void createRegionsInit();
+    void repositionRegions();
     LPErrInApp createDeckRemainCards();
     LPErrInApp drawCardStack(CardRegionGfx& cardRegion);
     void drawPlayedCard(CardGfx* pCard);
