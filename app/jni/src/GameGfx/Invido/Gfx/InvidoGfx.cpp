@@ -387,15 +387,26 @@ LPErrInApp InvidoGfx::HandleEvent(SDL_Event* pEvent,
             _p_BtToggleFullscreen->FingerDown(pEvent);
             break;
 #endif
-        case SDL_EVENT_MOUSE_BUTTON_DOWN:
-            handleMouseDownEvent(*pEvent);
+#if HASMOUSE
+        case SDL_EVENT_MOUSE_BUTTON_DOWN: {
+            LPErrInApp error =
+                handleGameLoopMouseDownEvent(pEvent, targetPos);
+            if (error != NULL) {
+                return error;
+            }
             break;
+        }
         case SDL_EVENT_MOUSE_MOTION:
-            handleMouseMoveEvent(*pEvent);
+            handleGameLoopMouseMoveEvent(pEvent, targetPos);
             break;
-        case SDL_EVENT_MOUSE_BUTTON_UP:
-            handleMouseUpEvent(*pEvent);
+        case SDL_EVENT_MOUSE_BUTTON_UP: {
+            LPErrInApp error = handleGameLoopMouseUpEvent(pEvent, targetPos);
+            if (error != NULL) {
+                return error;
+            }
             break;
+        }
+#endif
         default:
             break;
     }
@@ -1134,26 +1145,27 @@ LPErrInApp InvidoGfx::Show() {
     return NULL;
 }
 
-void InvidoGfx::handleMouseDownEvent(SDL_Event& event) {
+LPErrInApp InvidoGfx::handleGameLoopMouseDownEvent(
+    SDL_Event* pEvent, const SDL_Point& targetPos) {
     int i;
-    if (event.button.button == SDL_BUTTON_LEFT) {
+    if (pEvent->button.button == SDL_BUTTON_LEFT) {
         // check if the player have to play a card
         for (i = 0; i < _regionPlayerCardsGfx.Size(); i++) {
             CardGfx* pCard = _regionPlayerCardsGfx.Item(i);
             // check if a card was clicked
-            if (pCard->MouseInCard(event.button.x, event.button.y)) {
+            if (pCard->MouseInCard(targetPos.x, targetPos.y)) {
                 // click on player card
                 clickOnPlayerCard(i);
             }
         }
-    } else if (event.button.button == SDL_BUTTON_RIGHT) {
+    } else if (pEvent->button.button == SDL_BUTTON_RIGHT) {
         // mouse right
         // use the right button to show a popup menu
         if (_isPlayerCanPlay) {
             for (i = 0; i < _regionPlayerCardsGfx.Size(); i++) {
                 CardGfx* pCard = _regionPlayerCardsGfx.Item(i);
                 if (pCard->State == CardGfx::CSW_ST_VISIBLE &&
-                    pCard->MouseInCard(event.button.x, event.button.y)) {
+                    pCard->MouseInCard(targetPos.x, targetPos.y)) {
                     // take care of Zorder
                     int iIndex_1 = i;
                     int iIndex_2 = i + 1;
@@ -1163,8 +1175,8 @@ void InvidoGfx::handleMouseDownEvent(SDL_Event& event) {
                     if (iIndex_2 < _regionPlayerCardsGfx.Size()) {
                         CardGfx* pNextCard =
                             _regionPlayerCardsGfx.Item(iIndex_2);
-                        if (pNextCard->MouseInCard(event.button.x,
-                                                   event.button.y)) {
+                        if (pNextCard->MouseInCard(targetPos.x,
+                                                   targetPos.y)) {
                             // overlap the second card
                             iZor_2 = pNextCard->m_iZOrder;
                         }
@@ -1175,7 +1187,7 @@ void InvidoGfx::handleMouseDownEvent(SDL_Event& event) {
                     }
 
                     eSayPlayer eSay = SP_NOTHING;
-                    showPopUpCallMenu(event.button.x, event.button.y, &eSay);
+                    showPopUpCallMenu(targetPos.x, targetPos.y, &eSay);
                     if (eSay != SP_NOTHING) {
                         if (eSay == SP_VADODENTRO) {
                             vadoDentro(iIndexCardSelected);
@@ -1195,6 +1207,7 @@ void InvidoGfx::handleMouseDownEvent(SDL_Event& event) {
                                 }
                             }
                         }
+                        return NULL;
                     }
                     // stop search other cards
                     break;
@@ -1202,6 +1215,7 @@ void InvidoGfx::handleMouseDownEvent(SDL_Event& event) {
             }
         }
     }
+    return NULL;
 }
 
 void InvidoGfx::showPopUpCallMenu(int iX, int iY, eSayPlayer* peSay) {
@@ -1313,28 +1327,32 @@ void InvidoGfx::drawPlayedCard(CardGfx* pCard) {
     drawStaticScene();
 }
 
-void InvidoGfx::handleMouseMoveEvent(SDL_Event& event) {
-    SDL_Point mousePos;
-    mousePos.x = (int)event.motion.x;
-    mousePos.y = (int)event.motion.y;
+void InvidoGfx::handleGameLoopMouseMoveEvent(
+    SDL_Event* pEvent, const SDL_Point& targetPos) {
+    bool statusChanged = false;
     for (int i = 0; i < NUMOFBUTTON; i++) {
-        _p_btArrayCmd[i]->MouseMove(&event, mousePos);
+        statusChanged =
+            _p_btArrayCmd[i]->MouseMove(pEvent, targetPos) || statusChanged;
     }
-    _p_BtQuit->MouseMove(&event, mousePos);
-    _p_BtNewGame->MouseMove(&event, mousePos);
-    _p_BtToggleFullscreen->MouseMove(&event, mousePos);
+    statusChanged = _p_BtQuit->MouseMove(pEvent, targetPos) || statusChanged;
+    statusChanged =
+        _p_BtNewGame->MouseMove(pEvent, targetPos) || statusChanged;
+    statusChanged =
+        _p_BtToggleFullscreen->MouseMove(pEvent, targetPos) || statusChanged;
+    if (statusChanged) {
+        drawStaticScene();
+    }
 }
 
-void InvidoGfx::handleMouseUpEvent(SDL_Event& event) {
-    SDL_Point mousePos;
-    mousePos.x = (int)event.button.x;
-    mousePos.y = (int)event.button.y;
+LPErrInApp InvidoGfx::handleGameLoopMouseUpEvent(
+    SDL_Event* pEvent, const SDL_Point& targetPos) {
     for (int i = 0; i < NUMOFBUTTON; i++) {
-        _p_btArrayCmd[i]->MouseUp(&event, mousePos);
+        _p_btArrayCmd[i]->MouseUp(pEvent, targetPos);
     }
-    _p_BtQuit->MouseUp(&event, mousePos);
-    _p_BtNewGame->MouseUp(&event, mousePos);
-    _p_BtToggleFullscreen->MouseUp(&event, mousePos);
+    _p_BtQuit->MouseUp(pEvent, targetPos);
+    _p_BtNewGame->MouseUp(pEvent, targetPos);
+    _p_BtToggleFullscreen->MouseUp(pEvent, targetPos);
+    return NULL;
 }
 
 void InvidoGfx::showPlayerMarkup(Uint8 playerIx) {

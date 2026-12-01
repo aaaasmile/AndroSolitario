@@ -126,9 +126,12 @@ class InvidoGfx : public I_ALG_Player {
     LPErrInApp drawCardStack(CardRegionGfx& cardRegion);
     void drawPlayedCard(CardGfx* pCard);
 
-    void handleMouseDownEvent(SDL_Event& event);
-    void handleMouseMoveEvent(SDL_Event& event);
-    void handleMouseUpEvent(SDL_Event& event);
+    LPErrInApp handleGameLoopMouseDownEvent(SDL_Event* pEvent,
+                                             const SDL_Point& targetPos);
+    void handleGameLoopMouseMoveEvent(SDL_Event* pEvent,
+                                      const SDL_Point& targetPos);
+    LPErrInApp handleGameLoopMouseUpEvent(SDL_Event* pEvent,
+                                           const SDL_Point& targetPos);
     void clickOnPlayerCard(int iIndex);
     void vadoDentro(int cardIx);
     void drawVadoDentroCard(CardGfx* pCard);
