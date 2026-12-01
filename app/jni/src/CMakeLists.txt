@@ -19,6 +19,8 @@ endif()
 set(SOURCES App/MusicManager.cpp
             App/AppGfx.cpp
             App/CardGfx.cpp
+            App/CardRegionGfx.cpp
+            App/CardStackGfx.cpp
             App/DeckType.cpp
             App/DeckLoader.cpp
             App/GameSettings.cpp
@@ -75,8 +77,6 @@ list(APPEND SOURCES
         GameGfx/Solitario/OptionsSolitarioGfx.cpp
         GameGfx/Solitario/HighScoreSolitarioGfx.cpp
         GameGfx/Solitario/GameSelectorSolitario.cpp
-        GameGfx/Solitario/CardRegionGfx.cpp
-        GameGfx/Solitario/CardStackGfx.cpp
         GameGfx/Solitario/SolitarioGfx.cpp)
 endif()
 

@@ -24,8 +24,8 @@ LOCAL_C_INCLUDES := $(LOCAL_PATH)/$(SDL_PATH)/include \
 
 # Add your application source files here...
 LOCAL_SRC_FILES := $(APP_PATH)/Main.cpp \
-			$(GAMEGFX_PATH)/Solitario/CardRegionGfx.cpp \
-            $(GAMEGFX_PATH)/Solitario/CardStackGfx.cpp \
+			$(APP_PATH)/CardRegionGfx.cpp \
+            $(APP_PATH)/CardStackGfx.cpp \
             $(GAMEGFX_PATH)/Solitario/SolitarioGfx.cpp \
             $(GAMEGFX_PATH)/Solitario/OptionsSolitarioGfx.cpp \
             $(GAMEGFX_PATH)/Solitario/GameSelectorSolitario.cpp \
