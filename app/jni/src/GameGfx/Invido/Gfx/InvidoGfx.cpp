@@ -65,15 +65,15 @@ static void fncBind_ButtonToggleFullscreenClick(void* self, int iVal) {
 }
 
 InvidoGfx::InvidoGfx()
-    : _regionPlayerCardsGfx(RT_TABLEAU, CRD_VISIBLE, CRD_DONOTHING,
-                            CRD_DRAGTOP, 0, 0, 0, 0, 0, _deckType, 0, 0),
+    : _regionPlayerCardsGfx(RT_TABLEAU, CRD_VISIBLE, CRD_DONOTHING, CRD_DRAGTOP,
+                            0, 0, 0, 0, 0, _deckType, 0, 0),
       _regionOpponentCardsGfx(RT_TABLEAU, CRD_VISIBLE, CRD_DONOTHING,
                               CRD_DRAGTOP, 0, 0, 0, 0, 0, _deckType, 0, 0),
       _regionTableCardsGfx(RT_TABLEAU, CRD_VISIBLE, CRD_DONOTHING, CRD_DRAGTOP,
                            0, 0, 0, 0, 0, _deckType, 0, 0),
-      _regionDeckRemainCardsGfx(
-          RT_DECKSTOCK, CRD_VISIBLE | CRD_3D | CRD_DODROP, CRD_DOALL,
-          CRD_DRAGTOP, 0, 0, 0, 0, 0, _deckType, 0, 0) {
+      _regionDeckRemainCardsGfx(RT_DECKSTOCK, CRD_VISIBLE | CRD_3D | CRD_DODROP,
+                                CRD_DOALL, CRD_DRAGTOP, 0, 0, 0, 0, 0,
+                                _deckType, 0, 0) {
     _p_Scene_background = NULL;
     _p_MsgBox = NULL;
     _p_FontText = NULL;
@@ -158,24 +158,32 @@ LPErrInApp InvidoGfx::Initialize(SDL_Surface* pScreen,
     // load images for animation stuff
     for (int i = 0; i < NUM_ANIMAGES; i++) {
         _p_AnImages[i] = IMG_Load(lpszaImage_filenames[i]);
-    }
+        if (_p_AnImages[i] == NULL) {
+            return ERR_UTIL::ErrorCreate("Cannot load image %s: %s",
+                                         lpszaImage_filenames[i],
+                                         SDL_GetError());
+        }
 
-    SDL_Surface* pPlayerMarkup = _p_AnImages[IMG_TOCCA_PLAYER];
-    if (pPlayerMarkup == NULL) {
-        return ERR_UTIL::ErrorCreate("Cannot load player markup image: %s",
-                                     SDL_GetError());
+        Uint8 r, g, b, a;
+        if (i == 3 || i == 4 || i == 13) {
+            r = 0;
+            g = 0;
+            b = 0;
+        } else if (!SDL_ReadSurfacePixel(_p_AnImages[i], 0, 0, &r, &g, &b,
+                                         &a)) {
+            return ERR_UTIL::ErrorCreate(
+                "Cannot read first pixel of image %s: %s",
+                lpszaImage_filenames[i], SDL_GetError());
+        }
+        if (!SDL_SetSurfaceColorKey(
+                _p_AnImages[i], true,
+                SDL_MapRGB(SDL_GetPixelFormatDetails(_p_AnImages[i]->format),
+                           SDL_GetSurfacePalette(_p_AnImages[i]), r, g, b))) {
+            return ERR_UTIL::ErrorCreate(
+                "Cannot set color key for image %s: %s",
+                lpszaImage_filenames[i], SDL_GetError());
+        }
     }
-
-    Uint8 r, g, b, a;
-    if (!SDL_ReadSurfacePixel(pPlayerMarkup, 0, 0, &r, &g, &b, &a)) {
-        return ERR_UTIL::ErrorCreate("Cannot read player markup pixel: %s",
-                                     SDL_GetError());
-    }
-    SDL_SetSurfaceColorKey(
-        pPlayerMarkup, true,
-        SDL_MapRGB(SDL_GetPixelFormatDetails((pPlayerMarkup)->format),
-                   SDL_GetSurfacePalette(pPlayerMarkup), r, g,
-                   b));
 
     _p_MusicMgr = pGameSettings->GetMusicManager();
 
@@ -199,13 +207,12 @@ LPErrInApp InvidoGfx::Initialize(SDL_Surface* pScreen,
     _p_Surf_Bar = GFX_UTIL::SDL_CreateRGBSurface(_p_Screen->w, _p_Screen->h, 32,
                                                  0, 0, 0, 0);
 
-    SDL_FillSurfaceRect(_p_Surf_Bar, NULL,
-                        SDL_MapRGB(SDL_GetPixelFormatDetails(pScreen->format),
-                                   NULL, 0, 0, 0));
+    SDL_FillSurfaceRect(
+        _p_Surf_Bar, NULL,
+        SDL_MapRGB(SDL_GetPixelFormatDetails(pScreen->format), NULL, 0, 0, 0));
 
     SDL_SetSurfaceBlendMode(_p_Surf_Bar, SDL_BLENDMODE_BLEND);
     SDL_SetSurfaceAlphaMod(_p_Surf_Bar, 127);
-
 
     return NULL;
 }
@@ -328,7 +335,8 @@ ClickCb InvidoGfx::prepClickNewGameCb() {
 }
 
 ClickCb InvidoGfx::prepClickToggleFullscreenCb() {
-    static VClickCb const tc = {.Click = (&fncBind_ButtonToggleFullscreenClick)};
+    static VClickCb const tc = {.Click =
+                                    (&fncBind_ButtonToggleFullscreenClick)};
     return (ClickCb){.tc = &tc, .self = this};
 }
 
@@ -418,8 +426,7 @@ LPErrInApp InvidoGfx::HandleEvent(SDL_Event* pEvent,
 #endif
 #if HASMOUSE
         case SDL_EVENT_MOUSE_BUTTON_DOWN: {
-            LPErrInApp error =
-                handleGameLoopMouseDownEvent(pEvent, targetPos);
+            LPErrInApp error = handleGameLoopMouseDownEvent(pEvent, targetPos);
             if (error != NULL) {
                 return error;
             }
@@ -480,8 +487,8 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
     }
 
     if (_state == eState::FADING_OUT) {
-        LPErrInApp error = _p_FadeAction->Fade(
-            _p_Screen, _p_Screen, 1, true, _fnUpdateScreen, NULL);
+        LPErrInApp error = _p_FadeAction->Fade(_p_Screen, _p_Screen, 1, true,
+                                               _fnUpdateScreen, NULL);
         if (error != NULL) {
             return error;
         }
@@ -618,8 +625,8 @@ void InvidoGfx::initButtons() {
     const int fullscreenSpacing = 30;
     const int fullscreenButtonWidth = 60;
     const int buttonRightMargin = 20;
-    const int buttonRowWidth = 2 * rctBt.w + buttonSpacing +
-                               fullscreenSpacing + fullscreenButtonWidth;
+    const int buttonRowWidth =
+        2 * rctBt.w + buttonSpacing + fullscreenSpacing + fullscreenButtonWidth;
     int buttonRowX = _p_Screen->w - buttonRowWidth - buttonRightMargin;
     if (buttonRowX > 400) {
         buttonRowX = 400;
@@ -641,8 +648,7 @@ void InvidoGfx::initButtons() {
         _p_BtNewGame = new ButtonGfx;
     }
     ClickCb cbBtNewGame = prepClickNewGameCb();
-    _p_BtNewGame->Initialize(&rctBt, _p_Screen, _p_FontStatus, 0,
-                             cbBtNewGame);
+    _p_BtNewGame->Initialize(&rctBt, _p_Screen, _p_FontStatus, 0, cbBtNewGame);
     STRING strNewGame = pLanguages->GetStringId(Languages::ID_NEWGAME);
     _p_BtNewGame->SetButtonText(strNewGame.c_str());
     _p_BtNewGame->SetVisibleState(ButtonGfx::VISIBLE);
@@ -656,12 +662,11 @@ void InvidoGfx::initButtons() {
     }
     ClickCb cbBtToggleFullscreen = prepClickToggleFullscreenCb();
     LPGameSettings pGameSettings = GameSettings::GetSettings();
-    _p_BtToggleFullscreen->InitializeAsSymbol(
-        &rctBt, _p_Screen, pGameSettings->GetFontSymb(), 0,
-        cbBtToggleFullscreen);
+    _p_BtToggleFullscreen->InitializeAsSymbol(&rctBt, _p_Screen,
+                                              pGameSettings->GetFontSymb(), 0,
+                                              cbBtToggleFullscreen);
     Uint32 flags = SDL_GetWindowFlags(_p_Window);
-    STRING strToggleFullscreen =
-        (flags & SDL_WINDOW_FULLSCREEN) ? "✕" : "🗖";
+    STRING strToggleFullscreen = (flags & SDL_WINDOW_FULLSCREEN) ? "✕" : "🗖";
     _p_BtToggleFullscreen->SetButtonText(strToggleFullscreen.c_str());
     _p_BtToggleFullscreen->SetVisibleState(ButtonGfx::VISIBLE);
 }
@@ -726,9 +731,7 @@ void InvidoGfx::renderPlayerName(Uint8 playerIx) {
     }
 }
 
-void InvidoGfx::createRegionsInit() {
-    repositionRegions();
-}
+void InvidoGfx::createRegionsInit() { repositionRegions(); }
 
 void InvidoGfx::repositionRegions() {
     int cardSpacing = 17;
@@ -1142,8 +1145,8 @@ LPErrInApp InvidoGfx::Show() {
     return NULL;
 }
 
-LPErrInApp InvidoGfx::handleGameLoopMouseDownEvent(
-    SDL_Event* pEvent, const SDL_Point& targetPos) {
+LPErrInApp InvidoGfx::handleGameLoopMouseDownEvent(SDL_Event* pEvent,
+                                                   const SDL_Point& targetPos) {
     if (pEvent->button.button == SDL_BUTTON_LEFT) {
         for (int i = 0; i < _regionPlayerCardsGfx.Size(); i++) {
             CardGfx* pCard = _regionPlayerCardsGfx.Item(i);
@@ -1210,16 +1213,15 @@ bool InvidoGfx::moveCardToTable(CardRegionGfx& cardRegion, int cardIndex) {
     return true;
 }
 
-void InvidoGfx::handleGameLoopMouseMoveEvent(
-    SDL_Event* pEvent, const SDL_Point& targetPos) {
+void InvidoGfx::handleGameLoopMouseMoveEvent(SDL_Event* pEvent,
+                                             const SDL_Point& targetPos) {
     bool statusChanged = false;
     for (int i = 0; i < NUMOFBUTTON; i++) {
         statusChanged =
             _p_btArrayCmd[i]->MouseMove(pEvent, targetPos) || statusChanged;
     }
     statusChanged = _p_BtQuit->MouseMove(pEvent, targetPos) || statusChanged;
-    statusChanged =
-        _p_BtNewGame->MouseMove(pEvent, targetPos) || statusChanged;
+    statusChanged = _p_BtNewGame->MouseMove(pEvent, targetPos) || statusChanged;
     statusChanged =
         _p_BtToggleFullscreen->MouseMove(pEvent, targetPos) || statusChanged;
     if (statusChanged) {
@@ -1227,8 +1229,8 @@ void InvidoGfx::handleGameLoopMouseMoveEvent(
     }
 }
 
-LPErrInApp InvidoGfx::handleGameLoopMouseUpEvent(
-    SDL_Event* pEvent, const SDL_Point& targetPos) {
+LPErrInApp InvidoGfx::handleGameLoopMouseUpEvent(SDL_Event* pEvent,
+                                                 const SDL_Point& targetPos) {
     for (int i = 0; i < NUMOFBUTTON; i++) {
         _p_btArrayCmd[i]->MouseUp(pEvent, targetPos);
     }
@@ -1265,9 +1267,9 @@ void InvidoGfx::showPlayerMarkup(Uint8 playerIx) {
             cardWidth = static_cast<int>(cardWidth * scaleFactor);
             stackHeight = static_cast<int>(stackHeight * scaleFactor);
         }
-        lastCardRight =
-            pCardRegion->X() + (NUM_CARDS_HAND - 1) * pCardRegion->GetxOffset() +
-            cardWidth;
+        lastCardRight = pCardRegion->X() +
+                        (NUM_CARDS_HAND - 1) * pCardRegion->GetxOffset() +
+                        cardWidth;
     }
 
     dest.x = lastCardRight + 30;
@@ -1688,11 +1690,9 @@ void InvidoGfx::ALG_PlayerHasSaid(Uint8 playerIx, eSayPlayer SaySomeThing) {
 void InvidoGfx::ALG_PlayerHasVadoDentro(Uint8 playerIx) {
     if (playerIx == _playerGuiIndex && _cardVadoDentroIndex >= 0 &&
         _cardVadoDentroIndex < _regionPlayerCardsGfx.Size()) {
-        CardGfx* pCard =
-            _regionPlayerCardsGfx.Item(_cardVadoDentroIndex);
+        CardGfx* pCard = _regionPlayerCardsGfx.Item(_cardVadoDentroIndex);
         if (pCard->State == CardGfx::CSW_ST_VISIBLE) {
-            TRACE_DEBUG("card played %s\n",
-                        pCard->Name());
+            TRACE_DEBUG("card played %s\n", pCard->Name());
 
             drawVadoDentroCard(pCard);
         }
@@ -1710,8 +1710,8 @@ void InvidoGfx::ALG_PlayerHasVadoDentro(Uint8 playerIx) {
 
 void InvidoGfx::opponentHasPlayedCard(const CardSpec& card, bool vadoDentro) {
     bool bFound = false;
-    for (int iIndex = 0;
-         !bFound && iIndex < _regionOpponentCardsGfx.Size(); iIndex++) {
+    for (int iIndex = 0; !bFound && iIndex < _regionOpponentCardsGfx.Size();
+         iIndex++) {
         CardGfx* pCard = _regionOpponentCardsGfx.Item(iIndex);
         if (pCard->State == CardGfx::CSW_ST_BACK) {
             if (vadoDentro) {
@@ -1764,8 +1764,8 @@ void InvidoGfx::ALG_PlayerHasPlayed(Uint8 playerIx, const CardSpec& cardSpec) {
 
     } else if (playerIx == _playerGuiIndex) {
         // HMI has played correctly
-        for (int iIndex = 0;
-             !bFound && iIndex < _regionPlayerCardsGfx.Size(); iIndex++) {
+        for (int iIndex = 0; !bFound && iIndex < _regionPlayerCardsGfx.Size();
+             iIndex++) {
             CardGfx* pCard = _regionPlayerCardsGfx.Item(iIndex);
             if (pCard->Index() == cardSpec.GetCardIndex()) {
                 TRACE_DEBUG("card played %s\n", cardSpec.GetName().c_str());
