@@ -1228,17 +1228,38 @@ LPErrInApp InvidoGfx::handleGameLoopMouseUpEvent(
 
 void InvidoGfx::showPlayerMarkup(Uint8 playerIx) {
     SDL_Rect dest;
+    CardRegionGfx* pCardRegion;
     if (playerIx == PLAYER1) {
-        dest.x = 350;
-        dest.y = 500;
+        pCardRegion = &_regionPlayerCardsGfx;
     } else if (playerIx == PLAYER2) {
-        dest.x = 350;
-        dest.y = 50;
+        pCardRegion = &_regionOpponentCardsGfx;
     } else {
         SDL_assert(0);
+        return;
     }
     dest.w = _p_AnImages[IMG_TOCCA_PLAYER]->w;
     dest.h = _p_AnImages[IMG_TOCCA_PLAYER]->h;
+
+    int stackHeight = pCardRegion->GetStackHeight();
+    int lastCardRight;
+    if (pCardRegion->Size() > 0) {
+        CardGfx* pLastCard = pCardRegion->Item(pCardRegion->Size() - 1);
+        lastCardRight = pLastCard->X() + pLastCard->Width();
+    } else {
+        const float scaleFactor = pCardRegion->GetScaleFactor();
+        int cardWidth = _p_DeckLoader->GetCardWidth();
+        stackHeight = _p_DeckLoader->GetCardHeight();
+        if (scaleFactor > 0.0f) {
+            cardWidth = static_cast<int>(cardWidth * scaleFactor);
+            stackHeight = static_cast<int>(stackHeight * scaleFactor);
+        }
+        lastCardRight =
+            pCardRegion->X() + (NUM_CARDS_HAND - 1) * pCardRegion->GetxOffset() +
+            cardWidth;
+    }
+
+    dest.x = lastCardRight + 30;
+    dest.y = pCardRegion->Y() + (stackHeight - dest.h) / 2;
     SDL_BlitSurface(_p_AnImages[IMG_TOCCA_PLAYER], NULL, _p_Screen, &dest);
 }
 
