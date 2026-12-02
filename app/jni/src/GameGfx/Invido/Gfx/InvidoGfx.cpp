@@ -1098,6 +1098,8 @@ void InvidoGfx::showYesNoMsgBox(LPCSTR strText) {
 }
 
 void InvidoGfx::InitInvidoVsCPU() {
+    enableOnlyCmdButtons(0);
+
     GameSettings* pGameSettings = GameSettings::GetSettings();
 
     Player player1;
