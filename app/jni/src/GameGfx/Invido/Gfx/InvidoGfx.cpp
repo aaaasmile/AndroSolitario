@@ -177,6 +177,17 @@ LPErrInApp InvidoGfx::Initialize(SDL_Surface* pScreen,
     _p_AlphaDisplay =
         SDL_CreateSurface(_p_Screen->w, _p_Screen->h, SDL_PIXELFORMAT_XRGB8888);
 
+    _p_Surf_Bar = GFX_UTIL::SDL_CreateRGBSurface(_p_Screen->w, _p_Screen->h, 32,
+                                                 0, 0, 0, 0);
+
+    SDL_FillSurfaceRect(_p_Surf_Bar, NULL,
+                        SDL_MapRGB(SDL_GetPixelFormatDetails(pScreen->format),
+                                   NULL, 0, 0, 0));
+
+    SDL_SetSurfaceBlendMode(_p_Surf_Bar, SDL_BLENDMODE_BLEND);
+    SDL_SetSurfaceAlphaMod(_p_Surf_Bar, 127);
+
+
     return NULL;
 }
 
