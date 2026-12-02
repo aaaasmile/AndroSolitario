@@ -97,7 +97,7 @@ class InvidoGfx : public I_ALG_Player {
         return _p_InvidoCore->GetPlayer(playerIx);
     }
     // I_ALG_Player interface - start
-    void ALG_SetCoreInterface(I_CORE_Game* pCore) {}
+    void ALG_SetCoreInterface(I_CORE_Game* pCore) { _p_CoreGame = pCore; }
     void ALG_SetPlayerIndex(Uint8 playerIx) { _playerGuiIndex = playerIx; }
     void ALG_SetOpponentIndex(Uint8 playerIx) { _opponentIndex = playerIx; }
     void ALG_SetAssociateIndex(Uint8 playerIx) {}
@@ -170,6 +170,7 @@ class InvidoGfx : public I_ALG_Player {
     TTF_Font* _p_FontText;
     SDL_Surface* _p_Surf_Bar;
     InvidoCore* _p_InvidoCore;
+    I_CORE_Game* _p_CoreGame;
     PlayersOnTable _playersOnTable;
     Mazzo _mazzo;
     CardRegionGfx _regionPlayerCardsGfx;

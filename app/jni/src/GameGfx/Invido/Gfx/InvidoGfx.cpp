@@ -86,6 +86,7 @@ InvidoGfx::InvidoGfx()
     }
     _p_MatchStateWithScore = NULL;
     _p_InvidoCore = NULL;
+    _p_CoreGame = NULL;
     _isPlayerCanPlay = false;
     _playerThatHaveMarkup = 0;
     for (int j = 0; j < InvidoGfx::NUMOFBUTTON; j++) {
@@ -559,6 +560,7 @@ void InvidoGfx::cleanup() {
     if (_p_InvidoCore) {
         delete _p_InvidoCore;
         _p_InvidoCore = NULL;
+        _p_CoreGame = NULL;
     }
 }
 
@@ -1156,8 +1158,9 @@ void InvidoGfx::clickOnPlayerCard(int iIndex) {
         (pCard->State == CardGfx::CSW_ST_VISIBLE)) {
         CardSpec card;
         card.SetCardIndex(pCard->Index());
-        _p_InvidoCore->PlayCard(PLAYER_ME, card);
-        _isPlayerCanPlay = false;
+        if (_p_CoreGame && _p_CoreGame->PlayCard(_playerGuiIndex, card)) {
+            _isPlayerCanPlay = false;
+        }
     }
 }
 
@@ -1757,7 +1760,11 @@ void InvidoGfx::ALG_PlayerHasPlayed(Uint8 playerIx, const CardSpec& cardSpec) {
             if (pCard->Index() == cardSpec.GetCardIndex()) {
                 TRACE_DEBUG("card played %s\n", cardSpec.GetName().c_str());
 
-                drawPlayedCard(pCard);
+                CardGfx* pPlayedCard = _regionPlayerCardsGfx.RemoveCard(iIndex);
+                _regionPlayerCardsGfx.InitCardCoords();
+                _regionTableCardsGfx.PushCard(pPlayedCard);
+                _regionTableCardsGfx.InitCardCoords();
+                drawStaticScene();
                 bFound = true;
             }
         }
@@ -2015,8 +2022,8 @@ LPErrInApp InvidoGfx::ALG_HaveToPlay() {
         if (err != NULL) {
             return err;
         }
-        drawStaticScene();
     }
+    guiPlayerTurn(_playerGuiIndex);
     return NULL;
 }
 
