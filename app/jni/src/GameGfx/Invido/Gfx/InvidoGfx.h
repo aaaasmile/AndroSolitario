@@ -124,7 +124,7 @@ class InvidoGfx : public I_ALG_Player {
     void repositionRegions();
     LPErrInApp createDeckRemainCards();
     LPErrInApp drawCardStack(CardRegionGfx& cardRegion);
-    void drawPlayedCard(CardGfx* pCard);
+    bool moveCardToTable(CardRegionGfx& cardRegion, int cardIndex);
 
     LPErrInApp handleGameLoopMouseDownEvent(SDL_Event* pEvent,
                                              const SDL_Point& targetPos);

@@ -1182,23 +1182,28 @@ void InvidoGfx::drawVadoDentroCard(CardGfx* pCard) {
     drawStaticScene();
 }
 
-void InvidoGfx::drawPlayedCard(CardGfx* pCard) {
+bool InvidoGfx::moveCardToTable(CardRegionGfx& cardRegion, int cardIndex) {
     if (_regionTableCardsGfx.Size() >= NUM_CARDS_PLAYED) {
         SDL_assert(0);
-        return;
+        return false;
     }
 
-    CardGfx* pTableCard = new CardGfx();
-    LPErrInApp err = pTableCard->SetIdx(pCard->Index(), _deckType);
-    if (err != NULL) {
-        delete pTableCard;
+    if (cardIndex < 0 || cardIndex >= cardRegion.Size()) {
         SDL_assert(0);
-        return;
+        return false;
     }
-    pTableCard->Copy(pCard);
-    _regionTableCardsGfx.PushCard(pTableCard);
+
+    CardGfx* pPlayedCard = cardRegion.RemoveCard(cardIndex);
+    if (pPlayedCard == NULL) {
+        SDL_assert(0);
+        return false;
+    }
+
+    cardRegion.InitCardCoords();
+    _regionTableCardsGfx.PushCard(pPlayedCard);
     _regionTableCardsGfx.InitCardCoords();
     drawStaticScene();
+    return true;
 }
 
 void InvidoGfx::handleGameLoopMouseMoveEvent(
@@ -1707,6 +1712,7 @@ void InvidoGfx::opponentHasPlayedCard(const CardSpec& card, bool vadoDentro) {
             if (vadoDentro) {
                 TRACE_DEBUG("Opponent va dentro, draw it\n");
                 drawVadoDentroCard(pCard);
+                bFound = true;
             } else {
                 TRACE_DEBUG("card played %s\n", card.GetName().c_str());
                 pCard->State = CardGfx::CSW_ST_VISIBLE;
@@ -1715,9 +1721,8 @@ void InvidoGfx::opponentHasPlayedCard(const CardSpec& card, bool vadoDentro) {
                 if (err != NULL) {
                     return;
                 }
-                drawPlayedCard(pCard);
+                bFound = moveCardToTable(_regionOpponentCardsGfx, iIndex);
             }
-            bFound = true;
         }
     }
     SDL_assert(bFound);
@@ -1760,12 +1765,7 @@ void InvidoGfx::ALG_PlayerHasPlayed(Uint8 playerIx, const CardSpec& cardSpec) {
             if (pCard->Index() == cardSpec.GetCardIndex()) {
                 TRACE_DEBUG("card played %s\n", cardSpec.GetName().c_str());
 
-                CardGfx* pPlayedCard = _regionPlayerCardsGfx.RemoveCard(iIndex);
-                _regionPlayerCardsGfx.InitCardCoords();
-                _regionTableCardsGfx.PushCard(pPlayedCard);
-                _regionTableCardsGfx.InitCardCoords();
-                drawStaticScene();
-                bFound = true;
+                bFound = moveCardToTable(_regionPlayerCardsGfx, iIndex);
             }
         }
         // min dealy before cpu play
