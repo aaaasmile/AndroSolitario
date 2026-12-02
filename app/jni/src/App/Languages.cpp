@@ -88,6 +88,21 @@ Languages::Languages() {
     _mtxLangString[LANG_DIAL_BREDA][PLEASE_ENTER_NAME] = "Al to nom";
     _mtxLangString[LANG_DIAL_BREDA][WINS] = "Vinsidi";
     _mtxLangString[LANG_DIAL_BREDA][LOSTS] = "Persi";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_AMONTE] = "Munt";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_INVIDO] = "Invidu";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_TRASMAS] = "Tras mas";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_TRASMASNOEF] = "Nof";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_FUERAJEUQ] = "Fora J.";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_PARTIDA] = "Partida";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_VABENE] = "Va ben";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_VADOVIA] = "Vu via";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_CHIAMADIPIU] = "Ciama pusè";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_NO] = "No";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_GIOCA] = "Giöga";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_VADODENTRO] = "Denter";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_CHIAMA_BORTOLO] = "Bortolo";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_CANELA] = "Canela";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_PATA] = "Pata";
 
     // italiano
     _mtxLangString[LANG_ITA][ID_START] = "Inizia";
@@ -165,6 +180,21 @@ Languages::Languages() {
     _mtxLangString[LANG_ITA][PLEASE_ENTER_NAME] = "Nome del giocatore";
     _mtxLangString[LANG_ITA][WINS] = "Vinte";
     _mtxLangString[LANG_ITA][LOSTS] = "Perse";
+    _mtxLangString[LANG_ITA][ID_S_BT_AMONTE] = "Monte";
+    _mtxLangString[LANG_ITA][ID_S_BT_INVIDO] = "Invido";
+    _mtxLangString[LANG_ITA][ID_S_BT_TRASMAS] = "Tras mas";
+    _mtxLangString[LANG_ITA][ID_S_BT_TRASMASNOEF] = "Nof";
+    _mtxLangString[LANG_ITA][ID_S_BT_FUERAJEUQ] = "Fuori Gi.";
+    _mtxLangString[LANG_ITA][ID_S_BT_PARTIDA] = "Partita";
+    _mtxLangString[LANG_ITA][ID_S_BT_VABENE] = "Va bene";
+    _mtxLangString[LANG_ITA][ID_S_BT_VADOVIA] = "Vado via";
+    _mtxLangString[LANG_ITA][ID_S_BT_CHIAMADIPIU] = "Chiama di più";
+    _mtxLangString[LANG_ITA][ID_S_BT_NO] = "No";
+    _mtxLangString[LANG_ITA][ID_S_BT_GIOCA] = "Gioca";
+    _mtxLangString[LANG_ITA][ID_S_BT_VADODENTRO] = "Dentro";
+    _mtxLangString[LANG_ITA][ID_S_BT_CHIAMA_BORTOLO] = "Bortolo";
+    _mtxLangString[LANG_ITA][ID_S_CANELA] = "Stanga";
+    _mtxLangString[LANG_ITA][ID_S_PATA] = "Patta";
 
     // English
     _mtxLangString[LANG_ENG][ID_START] = "Start";
@@ -243,6 +273,21 @@ Languages::Languages() {
     _mtxLangString[LANG_ENG][PLEASE_ENTER_NAME] = "Please enter the name";
     _mtxLangString[LANG_ENG][WINS] = "Wins";
     _mtxLangString[LANG_ENG][LOSTS] = "Losts";
+    _mtxLangString[LANG_ENG][ID_S_BT_AMONTE] = "Fold";
+    _mtxLangString[LANG_ENG][ID_S_BT_INVIDO] = "Invido";
+    _mtxLangString[LANG_ENG][ID_S_BT_TRASMAS] = "Raise";
+    _mtxLangString[LANG_ENG][ID_S_BT_TRASMASNOEF] = "Noef";
+    _mtxLangString[LANG_ENG][ID_S_BT_FUERAJEUQ] = "Out of play";
+    _mtxLangString[LANG_ENG][ID_S_BT_PARTIDA] = "Game";
+    _mtxLangString[LANG_ENG][ID_S_BT_VABENE] = "Accept";
+    _mtxLangString[LANG_ENG][ID_S_BT_VADOVIA] = "Pass";
+    _mtxLangString[LANG_ENG][ID_S_BT_CHIAMADIPIU] = "Call more";
+    _mtxLangString[LANG_ENG][ID_S_BT_NO] = "No";
+    _mtxLangString[LANG_ENG][ID_S_BT_GIOCA] = "Play";
+    _mtxLangString[LANG_ENG][ID_S_BT_VADODENTRO] = "Go away";
+    _mtxLangString[LANG_ENG][ID_S_BT_CHIAMA_BORTOLO] = "Bortolo";
+    _mtxLangString[LANG_ENG][ID_S_CANELA] = "Canela";
+    _mtxLangString[LANG_ENG][ID_S_PATA] = "Pata";
 }
 
 std::string Languages::GetStringId(eStringID eId) {

@@ -21,6 +21,7 @@ ButtonGfx::ButtonGfx() {
     _buttonType = TEXT_BUTTON;
     _mouseState = MouseState::OUTSIDE;
     _p_GameSettings = GameSettings::GetSettings();
+    _normalTextColor = GFX_UTIL_COLOR::White;
 }
 
 ButtonGfx::~ButtonGfx() {
@@ -154,7 +155,7 @@ void ButtonGfx::DrawButton(SDL_Surface* pScreen) {
     if (_mouseState == MouseState::INSIDE) {
         colorText = GFX_UTIL_COLOR::Orange;
     } else {
-        colorText = GFX_UTIL_COLOR::White;
+        colorText = _normalTextColor;
     }
 
     GFX_UTIL::DrawStaticSpriteEx(pScreen, 0, 0, _rctButton.w, _rctButton.h,

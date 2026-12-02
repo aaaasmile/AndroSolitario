@@ -153,6 +153,7 @@ LPErrInApp InvidoGfx::Initialize(SDL_Surface* pScreen,
 
     _p_FontStatus = GameSettings::GetSettings()->GetFontDjvBoldBig();
     _p_FontText = pGameSettings->GetFontDjvSmall();
+    setMapValues();
 
     // load images for animation stuff
     for (int i = 0; i < NUM_ANIMAGES; i++) {
@@ -610,6 +611,7 @@ void InvidoGfx::initButtons() {
         }
         _p_btArrayCmd[i]->Initialize(&rctBt, _p_Screen, _p_FontStatus, i,
                                      cbBtClicked);
+        _p_btArrayCmd[i]->SetNormalTextColor(GFX_UTIL_COLOR::White);
     }
 
     const int buttonSpacing = 10;
@@ -1590,10 +1592,11 @@ void InvidoGfx::enableCmds() {
         STRING strTmp = _Map_bt_Say[eSay];
         setCmdButton(i, eSay, strTmp.c_str());
     }
+
+    drawStaticScene();
 }
 
 void InvidoGfx::enableOnlyCmdButtons(size_t iNumButt) {
-    // TODO rename enableOnlyCmdButtons
     int i, j;
     for (i = 0; i < (int)iNumButt; i++) {
         // enable buttons with commands
@@ -2024,6 +2027,7 @@ LPErrInApp InvidoGfx::ALG_HaveToPlay() {
         }
     }
     guiPlayerTurn(_playerGuiIndex);
+    enableCmds();
     return NULL;
 }
 

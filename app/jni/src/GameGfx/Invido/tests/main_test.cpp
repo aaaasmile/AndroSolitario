@@ -10,12 +10,14 @@ void testGameActionRecorder();
 void testGameActionReplayer();
 void testErrorInfo();
 void testSettingsPersistence();
+void testInvidoButtonTranslations();
 
 int main(int argc, char* argv[]) {
     std::cout << "=== Invido Unit Tests Runner ===" << std::endl;
 
     try {
         testErrorInfo();
+        testInvidoButtonTranslations();
         testSettingsPersistence();
         testJson();
         testGameActionRecorder();

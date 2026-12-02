@@ -26,6 +26,7 @@ class ButtonGfx {
                             TTF_Font* pFont, int iButID,
                             ClickCb& fncbClickEvent);
     void SetButtonText(LPCSTR text) { _buttonText = text; }
+    void SetNormalTextColor(SDL_Color color) { _normalTextColor = color; }
     bool MouseMove(SDL_Event* pEvent, const SDL_Point& targetPos);
     bool MouseUp(SDL_Event* pEvent, const SDL_Point& targetPos);
     bool MouseDown(SDL_Event* pEvent, const SDL_Point& targetPos);
@@ -46,6 +47,7 @@ class ButtonGfx {
     VisbleState _visibleState;
     SDL_Rect _rctButton;
     STRING _buttonText;
+    SDL_Color _normalTextColor;
     bool _enabled;
     ClickCb _fncbClickEvent;
 };
