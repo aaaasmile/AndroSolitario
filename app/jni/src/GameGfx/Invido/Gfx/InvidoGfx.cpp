@@ -19,7 +19,6 @@
 #include "Languages.h"
 #include "MesgBoxGfx.h"
 #include "MusicManager.h"
-#include "PopUpMenuGfx.h"
 
 using namespace invido;
 
@@ -1106,176 +1105,20 @@ LPErrInApp InvidoGfx::Show() {
     std::string strTextTmp;
     TRACE_DEBUG("Inizio partita loop \n");
 
-    // switch (event.type) {
-    //     case SDL_EVENT_QUIT:
-    //         // user want to exit the match
-    //         // show a messagebox for confirm
-    //         strTextTmp = _p_LangMgr->GetStringId(Languages::ASK_QUIT);
-    //         if (showYesNoMsgBox(strTextTmp.c_str()) == MesgBoxGfx::RES_YES) {
-    //             TRACE_DEBUG("Partita finita per scelta utente\n");
-    //             return;
-    //         }
-    //         break;
-
-    //     case SDL_EVENT_KEY_DOWN:
-    //         if (event.key.key == SDLK_ESCAPE) {
-    //             done = 1;
-    //         }
-    //         handleKeyDownEvent(event);
-    //         break;
-
-    //     case SDL_EVENT_MOUSE_BUTTON_DOWN:
-    //         handleMouseDownEvent(event);
-    //         break;
-
-    //     case SDL_EVENT_MOUSE_MOTION:
-    //         handleMouseMoveEvent(event);
-    //         break;
-
-    //     case SDL_EVENT_MOUSE_BUTTON_UP:
-    //         handleMouseUpEvent(event);
-    //         break;
-    // }
-    // bool hasAction = false;
-    // LPErrInApp error = _p_InvidoCore->NextAction(hasAction);
-    // if (error != NULL) {
-    //     return error;
-    // }
-
     return NULL;
 }
 
 LPErrInApp InvidoGfx::handleGameLoopMouseDownEvent(
     SDL_Event* pEvent, const SDL_Point& targetPos) {
-    int i;
     if (pEvent->button.button == SDL_BUTTON_LEFT) {
-        // check if the player have to play a card
-        for (i = 0; i < _regionPlayerCardsGfx.Size(); i++) {
+        for (int i = 0; i < _regionPlayerCardsGfx.Size(); i++) {
             CardGfx* pCard = _regionPlayerCardsGfx.Item(i);
-            // check if a card was clicked
             if (pCard->MouseInCard(targetPos.x, targetPos.y)) {
-                // click on player card
                 clickOnPlayerCard(i);
-            }
-        }
-    } else if (pEvent->button.button == SDL_BUTTON_RIGHT) {
-        // mouse right
-        // use the right button to show a popup menu
-        if (_isPlayerCanPlay) {
-            for (i = 0; i < _regionPlayerCardsGfx.Size(); i++) {
-                CardGfx* pCard = _regionPlayerCardsGfx.Item(i);
-                if (pCard->State == CardGfx::CSW_ST_VISIBLE &&
-                    pCard->MouseInCard(targetPos.x, targetPos.y)) {
-                    // take care of Zorder
-                    int iIndex_1 = i;
-                    int iIndex_2 = i + 1;
-                    int iZor_1 =
-                        _regionPlayerCardsGfx.Item(iIndex_1)->m_iZOrder;
-                    int iZor_2 = -1;
-                    if (iIndex_2 < _regionPlayerCardsGfx.Size()) {
-                        CardGfx* pNextCard =
-                            _regionPlayerCardsGfx.Item(iIndex_2);
-                        if (pNextCard->MouseInCard(targetPos.x,
-                                                   targetPos.y)) {
-                            // overlap the second card
-                            iZor_2 = pNextCard->m_iZOrder;
-                        }
-                    }
-                    int iIndexCardSelected = iIndex_1;
-                    if (iZor_2 > iZor_1) {
-                        iIndexCardSelected = iIndex_2;
-                    }
-
-                    eSayPlayer eSay = SP_NOTHING;
-                    showPopUpCallMenu(targetPos.x, targetPos.y, &eSay);
-                    if (eSay != SP_NOTHING) {
-                        if (eSay == SP_VADODENTRO) {
-                            vadoDentro(iIndexCardSelected);
-                        } else {
-                            INP_PlayerSay(eSay);
-                            if (GameSettings::GetSettings()
-                                    ->MusicEnabled) {  // Use MusicEnabled or
-                                                       // something? Wait, check
-                                                       // bMyCallEcho
-                                // if
-                                // (GameSettings::GetSettings()->All.bMyCallEcho)
-                                // // g_Options.All.bMyCallEcho
-                                int iMusId = _Map_id_EchoSay[eSay];
-                                if (_p_MusicMgr->PlayEffect(iMusId)) {
-                                    //_DelayAction.CheckPoint(
-                                    //    2260, DelayNextAction::CHANGE_AVAIL);
-                                }
-                            }
-                        }
-                        return NULL;
-                    }
-                    // stop search other cards
-                    break;
-                }
             }
         }
     }
     return NULL;
-}
-
-void InvidoGfx::showPopUpCallMenu(int iX, int iY, eSayPlayer* peSay) {
-    TRACE_DEBUG("show popup menu\n");
-    SDL_assert(peSay);
-    SDL_assert(_p_AlphaDisplay);
-    *peSay = SP_NOTHING;
-    VCT_COMMANDS vct_cmd;
-    SDL_assert(_p_InvidoCore);
-    _p_InvidoCore->GetMoreCommands(vct_cmd, _playerGuiIndex);
-    vct_cmd.push_back(SP_NOTHING);
-
-    size_t iNumCmdsAval = vct_cmd.size();
-
-    // prepare the size of the box
-    PopUpMenuGfx PopUpMenu;
-    SDL_Rect rctBox;
-    rctBox.w = _p_Screen->w;  // max value, width is autocalculated
-    rctBox.h = _p_Screen->h;  // max value hight is autocalculated
-    rctBox.y = iY;
-    rctBox.x = iX;
-
-    // show a mesage box
-    PopUpMenu.Show(&rctBox, _p_Screen, _p_FontText);
-    SDL_BlitSurface(_p_Screen, NULL, _p_AlphaDisplay, NULL);
-
-    for (size_t i = 0; i < iNumCmdsAval; i++) {
-        eSayPlayer eSay = vct_cmd[i];
-        std::string strTmp = _Map_bt_Say[eSay];
-
-        PopUpMenu.AddLineText(strTmp.c_str());
-    }
-
-    // Modal loop for the popup menu
-    // SDL_GetMouseState(&mx, &my);
-    // SDL_Point mousePos;
-    // mousePos.x = (int)mx;
-    // mousePos.y = (int)my;
-    // PopUpMenu.HandleEvent(&event, mousePos);
-    // if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN ||
-    //     (event.type == SDL_EVENT_KEY_DOWN &&
-    //      (event.key.key == SDLK_RETURN || event.key.key == SDLK_ESCAPE))) {
-    //     bDone = true;
-    // }
-    SDL_BlitSurface(_p_AlphaDisplay, NULL, _p_Screen, NULL);
-    PopUpMenu.DrawCtrl(_p_Screen);
-
-    // menu is terminated
-    if (PopUpMenu.MenuIsSelected()) {
-        // the user choice a menu
-        int iIndexSel = PopUpMenu.GetSlectedIndex();
-        if (iIndexSel >= 0 && (size_t)iIndexSel < vct_cmd.size()) {
-            *peSay = vct_cmd[iIndexSel];
-        }
-    } else {
-        *peSay = SP_NOTHING;
-    }
-
-    TRACE_DEBUG("END popup menu\n");
-    drawStaticScene();
 }
 
 void InvidoGfx::clickOnPlayerCard(int iIndex) {

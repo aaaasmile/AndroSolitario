@@ -155,7 +155,6 @@ class InvidoGfx : public I_ALG_Player {
     void showYesNoMsgBox(LPCSTR strText);
     LPErrInApp saveMatchHighScore(I_MatchScore* pScore);
     void animateManoEnd(Uint8 playerIx);
-    void showPopUpCallMenu(int iX, int iY, eSayPlayer* peSay);
     void opponentHasPlayedCard(const CardSpec& card, bool vadoDentro);
     ClickCb prepClickCb();
     void updateTextureAsFlipScreen();
