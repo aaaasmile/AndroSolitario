@@ -158,6 +158,23 @@ LPErrInApp InvidoGfx::Initialize(SDL_Surface* pScreen,
         _p_AnImages[i] = IMG_Load(lpszaImage_filenames[i]);
     }
 
+    SDL_Surface* pPlayerMarkup = _p_AnImages[IMG_TOCCA_PLAYER];
+    if (pPlayerMarkup == NULL) {
+        return ERR_UTIL::ErrorCreate("Cannot load player markup image: %s",
+                                     SDL_GetError());
+    }
+
+    Uint8 r, g, b, a;
+    if (!SDL_ReadSurfacePixel(pPlayerMarkup, 0, 0, &r, &g, &b, &a)) {
+        return ERR_UTIL::ErrorCreate("Cannot read player markup pixel: %s",
+                                     SDL_GetError());
+    }
+    SDL_SetSurfaceColorKey(
+        pPlayerMarkup, true,
+        SDL_MapRGB(SDL_GetPixelFormatDetails((pPlayerMarkup)->format),
+                   SDL_GetSurfacePalette(pPlayerMarkup), r, g,
+                   b));
+
     _p_MusicMgr = pGameSettings->GetMusicManager();
 
     initButtons();
