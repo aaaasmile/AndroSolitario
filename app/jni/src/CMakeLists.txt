@@ -50,7 +50,7 @@ list(APPEND SOURCES
         GameGfx/Invido/Gfx/CreditsInvidoView.cpp
         GameGfx/Invido/Gfx/OptionsInvidoGfx.cpp
         GameGfx/Invido/Gfx/HighScoreInvidoGfx.cpp
-        GameGfx/Invido/Gfx/GameSelectoInvido.cpp
+        GameGfx/Invido/Gfx/GameSelectorInvido.cpp
         GameGfx/Invido/Core/AlgPlayer.cpp
         GameGfx/Invido/Core/CardSpec.cpp
         GameGfx/Invido/Core/GameActionRecorder.cpp
