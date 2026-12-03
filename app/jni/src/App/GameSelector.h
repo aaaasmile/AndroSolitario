@@ -14,6 +14,7 @@ class GameSelector {
     virtual OptionsGfxCb PrepOptionsGfx() = 0;
     virtual HighScoreGfxCb PrepHighScoreGfx() = 0;
     virtual CreditsGfxCb PrepCreditsGfx() = 0;
+    virtual MusicManagerCb PrepareMusicManager() = 0;
     virtual GameHelpPagesCb PrepareGameHelpPages() = 0;
     virtual enum Languages::eStringID GetGameTitle() = 0;
     virtual const char* GetTitleImageFile() const = 0;

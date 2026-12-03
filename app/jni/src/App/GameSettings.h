@@ -10,6 +10,7 @@
 #include "DeckType.h"
 #include "ErrorInfo.h"
 #include "Languages.h"
+#include "Traits.h"
 
 enum BackgroundTypeEnum { Black = 0, Image = 1, Green = 3 };
 enum SceneBackgroundContext { MainScreen, GameScreen };
@@ -72,7 +73,7 @@ class GameSettings {
     void SetCurrentLang();
 
     MusicManager* GetMusicManager() { return _p_MusicManager; }
-    LPErrInApp InitMusicManager();
+    LPErrInApp InitMusicManager(traits::MusicManagerCb musicManagerCb);
     void TerminateMusicManager();
 
     void SetPortraitDevMode(bool val) {

@@ -5,37 +5,47 @@
 #include "Config.h"
 #include "GameSettings.h"
 
-static const char* lpszaSound_filenames[MusicManager::NUM_OF_SOUNDS] = {
-    DATA_PREFIX "music/wolmer-invido.ogg", DATA_PREFIX "music/watermusic.ogg",
-    DATA_PREFIX "music/wings-of-the-wind.ogg"};
-
-static const char* lpszaEffects_filenames[MusicManager::NUM_OF_WAV] = {
-    DATA_PREFIX "music/click_over.wav"};
-
-MusicManager::MusicManager() {
-    for (int i = 0; i < NUM_OF_SOUNDS; i++) {
-        _p_Musics[i] = NULL;
-    }
-    for (int j = 0; j < NUM_OF_WAV; j++) {
-        _p_MusicsWav[j] = NULL;
-    }
-    _currentMusicID = 0;
+MusicManager::MusicManager(traits::MusicManagerCb musicManagerCb) {
+    musicManagerCb.tc->RegisterFiles(musicManagerCb.self, this);
+    _musicHardwareAvail = false;
+    _currentMusicID = MUSIC_INIT_SND;
     _currentLoop = LOOP_ON;
     _musicDisabled = true;
     _musicPaused = false;
 }
 
+static void setFileName(std::vector<std::pair<int, std::string>>& fileNames,
+                        int id, const char* filename) {
+    for (std::pair<int, std::string>& entry : fileNames) {
+        if (entry.first == id) {
+            entry.second = filename;
+            return;
+        }
+    }
+    fileNames.emplace_back(id, filename);
+}
+
 MusicManager::~MusicManager() { TRACE_DEBUG("Destroy music manager\n"); }
+
+void MusicManager::AddSoundFileName(int id, const char* filename) {
+    setFileName(_map_SoundFileNames, id, filename);
+}
+
+void MusicManager::AddWavFileName(int id, const char* filename) {
+    setFileName(_map_WavFilenames, id, filename);
+}
 
 void MusicManager::Terminate() {
     TRACE_DEBUG("terminate Audio sub system\n");
     StopMusic(0);
-    for (int i = 0; i < NUM_OF_SOUNDS; i++) {
-        Mix_FreeMusic(_p_Musics[i]);
+    for (const std::pair<const int, Mix_Music*>& music : _map_Musics) {
+        Mix_FreeMusic(music.second);
     }
-    for (int j = 0; j < NUM_OF_WAV; j++) {
-        Mix_FreeChunk(_p_MusicsWav[j]);
+    _map_Musics.clear();
+    for (const std::pair<const int, Mix_Chunk*>& effect : _map_MusicsWav) {
+        Mix_FreeChunk(effect.second);
     }
+    _map_MusicsWav.clear();
     if (_musicHardwareAvail) {
         Mix_CloseAudio();
         Mix_Quit();
@@ -83,8 +93,9 @@ LPErrInApp MusicManager::LoadMusicRes() {
         TRACE_DEBUG("Avoid load music because Audio Hardware \n");
         return NULL;
     }
-    for (int i = 0; i < NUM_OF_SOUNDS; i++) {
-        STRING strFileTmp2 = lpszaSound_filenames[i];
+    for (const std::pair<int, std::string>& soundFile : _map_SoundFileNames) {
+        int id = soundFile.first;
+        STRING strFileTmp2 = soundFile.second;
 #ifdef WIN32
         STRING exeDirPath = GAMESET::GetExeAppFolder();
         STRING strFileFullPath = exeDirPath + '/' + strFileTmp2;
@@ -92,23 +103,24 @@ LPErrInApp MusicManager::LoadMusicRes() {
         STRING strFileFullPath = strFileTmp2;
 #endif
         TRACE_DEBUG("Loading music part %s\n", strFileFullPath.c_str());
-        _p_Musics[i] = Mix_LoadMUS(strFileFullPath.c_str());
-        if (_p_Musics[i] == NULL) {
+        Mix_Music* music = Mix_LoadMUS(strFileFullPath.c_str());
+        if (music == NULL) {
             return ERR_UTIL::ErrorCreate(
                 "Unable to load %s music resource, error: %s\n",
                 strFileFullPath.c_str(), SDL_GetError());
         }
+        _map_Musics[id] = music;
     }
 
-    for (int j = 0; j < NUM_OF_WAV; j++) {
-        if (lpszaEffects_filenames[j] != NULL) {
-            _p_MusicsWav[j] = Mix_LoadWAV(lpszaEffects_filenames[j]);
-            if (_p_MusicsWav[j] == NULL) {
-                return ERR_UTIL::ErrorCreate(
-                    "Unable to load %s wav resource, error: %s\n",
-                    lpszaEffects_filenames[j], SDL_GetError());
-            }
+    for (const std::pair<int, std::string>& wavFile : _map_WavFilenames) {
+        int id = wavFile.first;
+        Mix_Chunk* effect = Mix_LoadWAV(wavFile.second.c_str());
+        if (effect == NULL) {
+            return ERR_UTIL::ErrorCreate(
+                "Unable to load %s wav resource, error: %s\n",
+                wavFile.second.c_str(), SDL_GetError());
         }
+        _map_MusicsWav[id] = effect;
     }
     return NULL;
 }
@@ -153,10 +165,8 @@ bool MusicManager::PlayMusic(int iID, eLoopType eVal) {
         TRACE_DEBUG("Playing music id: %d, loop: %d\n", iID, eVal);
     }
 
-    if (iID < 0 || iID >= NUM_OF_SOUNDS) {
-        return false;
-    }
-    if (_p_Musics[iID] == 0) {
+    std::map<int, Mix_Music*>::const_iterator music = _map_Musics.find(iID);
+    if (music == _map_Musics.end() || music->second == NULL) {
         return false;
     }
     _currentMusicID = iID;
@@ -166,9 +176,9 @@ bool MusicManager::PlayMusic(int iID, eLoopType eVal) {
     }
 
     if (eVal == LOOP_OFF) {
-        Mix_PlayMusic(_p_Musics[iID], 0);
+        Mix_PlayMusic(music->second, 0);
     } else {
-        Mix_PlayMusic(_p_Musics[iID], -1);
+        Mix_PlayMusic(music->second, -1);
     }
 
     return true;
@@ -185,10 +195,11 @@ bool MusicManager::PlayEffect(int iID) {
     if (_musicDisabled) {
         return false;
     }
-    if (iID < 0 || iID >= NUM_OF_WAV) {
+    std::map<int, Mix_Chunk*>::const_iterator effect = _map_MusicsWav.find(iID);
+    if (effect == _map_MusicsWav.end() || effect->second == NULL) {
         return false;
     }
-    Mix_PlayChannel(-1, _p_MusicsWav[iID], 0);
+    Mix_PlayChannel(-1, effect->second, 0);
     return true;
 }
 

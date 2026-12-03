@@ -8,6 +8,8 @@
 
 #include "ErrorInfo.h"
 
+class MusicManager;
+
 enum MenuItemEnum {
     MENU_GAME = 0,
     MENU_OPTIONS = 1,
@@ -35,6 +37,15 @@ struct HelpPage {
 };
 
 namespace traits {
+typedef struct {
+    void (*const RegisterFiles)(void* self, ::MusicManager* pMusicManager);
+} VMusicManagerCb, *LPVMusicManagerCb;
+
+typedef struct {
+    VMusicManagerCb const* tc;
+    void* self;
+} MusicManagerCb, *LPMusicManagerCb;
+
 // trait for menu
 typedef struct {
     LPErrInApp (*const LeaveMenu)(void* self);

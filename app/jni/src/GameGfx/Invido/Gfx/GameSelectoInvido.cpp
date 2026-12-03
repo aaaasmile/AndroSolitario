@@ -1,7 +1,5 @@
 #include "GameSelector.h"
 
-#include "GameSelector.h"
-
 class GameSelectorInvido final : public GameSelector {
    public:
     GameSelectorInvido();
@@ -10,6 +8,7 @@ class GameSelectorInvido final : public GameSelector {
     OptionsGfxCb PrepOptionsGfx() override;
     HighScoreGfxCb PrepHighScoreGfx() override;
     CreditsGfxCb PrepCreditsGfx() override;
+    MusicManagerCb PrepareMusicManager() override;
     GameHelpPagesCb PrepareGameHelpPages() override;
     enum Languages::eStringID GetGameTitle() override;
     const char* GetTitleImageFile() const override;
@@ -30,6 +29,7 @@ class GameSelectorInvido final : public GameSelector {
 #include "GameSettings.h"
 #include "HighScoreInvidoGfx.h"
 #include "InvidoGfx.h"
+#include "MusicManager.h"
 #include "OptionsInvidoGfx.h"
 
 GameSelectorInvido::GameSelectorInvido() {
@@ -71,14 +71,11 @@ LPErrInApp fncBind_Initialize(void* self, SDL_Surface* pScreen,
 void fncBind_GetHelpPagesInvidoENG(void* self, std::vector<HelpPage>& pages) {
     TRACE_DEBUG("[fncBind_GetHelpPages] build pages for Invido ENG\n");
     pages.clear();
-
 }
 
 void fncBind_GetHelpPagesInvidoITA(void* self, std::vector<HelpPage>& pages) {
     TRACE_DEBUG("[fncBind_GetHelpPages] build pages for Invido ITA\n");
     pages.clear();
-
-    
 }
 
 LPErrInApp fncBind_Show(void* self) {
@@ -240,13 +237,13 @@ GameGfxCb GameSelectorInvido::PrepGameGfx() {
     _p_Gfx = new invido::InvidoGfx();
     ((invido::InvidoGfx*)_p_Gfx)
         ->SetHighScore((HighScoreInvidoGfx*)_p_HighScoreGfx);
-    static VGameGfxCb const tc = {.HandleEvent = (&fncBind_HandleEvent),
-                                  .HandleIterate = (&fncBind_HandleIterate),
-                                  .Initialize = (&fncBind_Initialize),
-                                  .SetSceneBackground =
-                                      (&fncBind_SetSceneBackground),
-                                  .Show = (&fncBind_Show),
-                                  .OnResize = (&fncBind_OnResize)};
+    static VGameGfxCb const tc = {
+        .HandleEvent = (&fncBind_HandleEvent),
+        .HandleIterate = (&fncBind_HandleIterate),
+        .Initialize = (&fncBind_Initialize),
+        .SetSceneBackground = (&fncBind_SetSceneBackground),
+        .Show = (&fncBind_Show),
+        .OnResize = (&fncBind_OnResize)};
     return (GameGfxCb){.tc = &tc, .self = _p_Gfx};
 }
 
@@ -261,6 +258,48 @@ GameHelpPagesCb GameSelectorInvido::PrepareGameHelpPages() {
             .GetHelpPages = (&fncBind_GetHelpPagesInvidoITA)};
         return (GameHelpPagesCb){.tc = &tc, .self = this};
     }
+}
+
+static void registerInvidoMusicFiles(void*, MusicManager* pMusicManager) {
+    // Oggs
+    pMusicManager->AddSoundFileName(MusicManager::MUSIC_INIT_SND,
+                                    DATA_PREFIX "music/wolmer-invido.ogg");
+    pMusicManager->AddSoundFileName(MusicManager::MUSIC_CREDITS_SND,
+                                    DATA_PREFIX "music/watermusic.ogg");
+    // Wav
+    pMusicManager->AddWavFileName(MusicManager::EFFECT_OVER,
+                                  DATA_PREFIX "music/click_over.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_IG_MONTE_NORM, DATA_PREFIX
+                                  "invido/music/voci/ig/monte_n_4bit.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_IG_INV_NORM, DATA_PREFIX
+                                  "invido/music/voci/ig/invido_secco_4bit.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_IG_TRASMAS, DATA_PREFIX
+                                  "invido/music/voci/ig/trasmas_n_4bit.wav");
+    pMusicManager->AddWavFileName(
+        MusicManager::SND_IG_TRASNOEF,
+        DATA_PREFIX "invido/music/voci/ig/trasmasnoef_n_4bit.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_IG_FUORIGIOCO, DATA_PREFIX
+                                  "invido/music/voci/ig/foerajeuq_n_4bit.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_IG_PARTIDA, DATA_PREFIX
+                                  "invido/music/voci/ig/partida_n_4bit.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_IG_VABENE, DATA_PREFIX
+                                  "invido/music/voci/ig/vabene_4bit.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_IG_VUVIA, DATA_PREFIX
+                                  "invido/music/voci/ig/vuvia_n_4bit.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_IG_CHIAMAPIU, DATA_PREFIX
+                                  "invido/music/voci/ig/chiamadipiu_4bit.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_IG_NO, DATA_PREFIX
+                                  "invido/music/voci/ig/no_n_4bit.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_IG_GIOCA, DATA_PREFIX
+                                  "invido/music/voci/ig/gioca_4bit.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_IG_BORTOLO, DATA_PREFIX
+                                  "invido/music/voci/ig/no_bortolo_4bit.wav");
+}
+
+MusicManagerCb GameSelectorInvido::PrepareMusicManager() {
+    static VMusicManagerCb const tc = {.RegisterFiles =
+                                           (&registerInvidoMusicFiles)};
+    return (MusicManagerCb){.tc = &tc, .self = this};
 }
 
 enum Languages::eStringID GameSelectorInvido::GetGameTitle() {
@@ -296,6 +335,4 @@ void GameSelectorInvido::ApplyLoadedSettings() {
     settings->GameOptions[GAMESET::SceneBackgroundOptionKey] = "Benz";
 }
 
-GameSelector* CreateGameSelector() {
-    return new GameSelectorInvido();
-}
+GameSelector* CreateGameSelector() { return new GameSelectorInvido(); }

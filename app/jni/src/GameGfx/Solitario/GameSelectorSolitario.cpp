@@ -10,6 +10,7 @@ class GameSelectorSolitario final : public GameSelector {
     OptionsGfxCb PrepOptionsGfx() override;
     HighScoreGfxCb PrepHighScoreGfx() override;
     CreditsGfxCb PrepCreditsGfx() override;
+    MusicManagerCb PrepareMusicManager() override;
     GameHelpPagesCb PrepareGameHelpPages() override;
     enum Languages::eStringID GetGameTitle() override;
     const char* GetTitleImageFile() const override;
@@ -28,6 +29,7 @@ class GameSelectorSolitario final : public GameSelector {
 #include "Config.h"
 #include "GameGfx/Solitario/SolitarioGfx.h"
 #include "GameSettings.h"
+#include "MusicManager.h"
 #include "CreditsSolitarioView.h"
 #include "HighScoreSolitarioGfx.h"
 #include "OptionsSolitarioGfx.h"
@@ -624,6 +626,24 @@ GameHelpPagesCb GameSelectorSolitario::PrepareGameHelpPages() {
             .GetHelpPages = (&fncBind_GetHelpPagesSolitarioITA)};
         return (GameHelpPagesCb){.tc = &tc, .self = this};
     }
+}
+
+static void registerSolitarioMusicFiles(void*, MusicManager* pMusicManager) {
+    pMusicManager->AddSoundFileName(
+        MusicManager::MUSIC_INIT_SND, DATA_PREFIX "music/wolmer-invido.ogg");
+    pMusicManager->AddSoundFileName(
+        MusicManager::MUSIC_CREDITS_SND, DATA_PREFIX "music/watermusic.ogg");
+    pMusicManager->AddSoundFileName(
+        MusicManager::MUSIC_PLAY_SND,
+        DATA_PREFIX "music/wings-of-the-wind.ogg");
+    pMusicManager->AddWavFileName(MusicManager::EFFECT_OVER,
+                                  DATA_PREFIX "music/click_over.wav");
+}
+
+MusicManagerCb GameSelectorSolitario::PrepareMusicManager() {
+    static VMusicManagerCb const tc = {
+        .RegisterFiles = (&registerSolitarioMusicFiles)};
+    return (MusicManagerCb){.tc = &tc, .self = this};
 }
 
 enum Languages::eStringID GameSelectorSolitario::GetGameTitle() {

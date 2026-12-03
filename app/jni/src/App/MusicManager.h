@@ -3,11 +3,17 @@
 
 #include <SDL3_mixer/SDL_mixer.h>
 
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
 #include "ErrorInfo.h"
+#include "Traits.h"
 
 class MusicManager {
    public:
-    enum { MUSIC_INIT_SND, MUSIC_CREDITS_SND, MUSIC_PLAY_SND, NUM_OF_SOUNDS };
+    enum { MUSIC_INIT_SND, MUSIC_CREDITS_SND, MUSIC_PLAY_SND };
     enum eLoopType { LOOP_ON, LOOP_OFF };
     enum {
         EFFECT_OVER,
@@ -35,11 +41,12 @@ class MusicManager {
         SND_IG_GIOCA,
         SND_IG_BORTOLO,
         SND_EFC_CLICK,
-        NUM_OF_WAV
     };
-    MusicManager();
+    explicit MusicManager(traits::MusicManagerCb musicManagerCb);
     virtual ~MusicManager();
 
+    void AddSoundFileName(int id, const char* filename);
+    void AddWavFileName(int id, const char* filename);
     LPErrInApp Initialize(bool musicEnabled);
     void Terminate();
     void StopMusic(int fadingMs);
@@ -61,8 +68,10 @@ class MusicManager {
     bool IsMusicPaused() { return _musicPaused; }
 
    private:
-    Mix_Chunk* _p_MusicsWav[NUM_OF_WAV];
-    Mix_Music* _p_Musics[NUM_OF_SOUNDS];
+    std::vector<std::pair<int, std::string>> _map_SoundFileNames;
+    std::vector<std::pair<int, std::string>> _map_WavFilenames;
+    std::map<int, Mix_Chunk*> _map_MusicsWav;
+    std::map<int, Mix_Music*> _map_Musics;
     bool _musicDisabled;
     bool _musicHardwareAvail;
     int _currentMusicID;

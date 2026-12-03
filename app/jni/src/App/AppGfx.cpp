@@ -251,7 +251,8 @@ LPErrInApp AppGfx::Init() {
 
     clearBackground();
 
-    err = _p_GameSettings->InitMusicManager();
+    err = _p_GameSettings->InitMusicManager(
+        _p_GameSelector->PrepareMusicManager());
     if (err != NULL) {
         return err;
     }

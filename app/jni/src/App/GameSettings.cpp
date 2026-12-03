@@ -155,9 +155,14 @@ Languages* GameSettings::GetLanguageMan() {
     return _p_Languages;
 }
 
-LPErrInApp GameSettings::InitMusicManager() {
+LPErrInApp GameSettings::InitMusicManager(
+    traits::MusicManagerCb musicManagerCb) {
     if (_p_MusicManager == NULL) {
-        _p_MusicManager = new MusicManager();
+        if (musicManagerCb.tc == NULL ||
+            musicManagerCb.tc->RegisterFiles == NULL) {
+            return ERR_UTIL::ErrorCreate("Music manager callback is not set");
+        }
+        _p_MusicManager = new MusicManager(musicManagerCb);
     } else {
         return ERR_UTIL::ErrorCreate("Sound manager already initialized");
     }
