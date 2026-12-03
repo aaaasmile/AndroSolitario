@@ -269,6 +269,33 @@ static void registerInvidoMusicFiles(void*, MusicManager* pMusicManager) {
     // Wav
     pMusicManager->AddWavFileName(MusicManager::EFFECT_OVER,
                                   DATA_PREFIX "music/click_over.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_EFC_CLICK, DATA_PREFIX
+                                  "invido/music/effects/click_4bit.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_WAV_SYF_MONTE, DATA_PREFIX
+                                  "invido/music/voci/synth_female/amonte.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_WAV_SYF_INVIDO, DATA_PREFIX
+                                  "invido/music/voci/synth_female/invido.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_WAV_SYF_TRASMAS, DATA_PREFIX
+                                  "invido/music/voci/synth_female/trasmas.wav");
+    pMusicManager->AddWavFileName(
+        MusicManager::SND_WAV_SYF_NOEF,
+        DATA_PREFIX "invido/music/voci/synth_female/trasmasnof.wav");
+    pMusicManager->AddWavFileName(
+        MusicManager::SND_WAV_SYF_FUORIGI,
+        DATA_PREFIX "invido/music/voci/synth_female/fuorigioco.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_WAV_SYF_PARTIDA, DATA_PREFIX
+                                  "invido/music/voci/synth_female/partida.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_WAV_SYF_VABENE, DATA_PREFIX
+                                  "invido/music/voci/synth_female/vabene.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_WAV_SYF_VUVIA, DATA_PREFIX
+                                  "invido/music/voci/synth_female/avuvia.wav");
+    pMusicManager->AddWavFileName(
+        MusicManager::SND_WAV_SYF_CHIADIPIU,
+        DATA_PREFIX "invido/music/voci/synth_female/chiamadipiu.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_WAV_SYF_NO, DATA_PREFIX
+                                  "invido/music/voci/synth_female/no.wav");
+    pMusicManager->AddWavFileName(MusicManager::SND_WAV_SYF_GIOCA, DATA_PREFIX
+                                  "invido/music/voci/synth_female/gioca.wav");
     pMusicManager->AddWavFileName(MusicManager::SND_IG_MONTE_NORM, DATA_PREFIX
                                   "invido/music/voci/ig/monte_n_4bit.wav");
     pMusicManager->AddWavFileName(MusicManager::SND_IG_INV_NORM, DATA_PREFIX
