@@ -105,6 +105,7 @@ Languages::Languages() {
     _mtxLangString[LANG_DIAL_BREDA][ID_S_PATA] = "Pata";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_AMONTE] = "A munt";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_GIOCATA_AMONTE] = "Jügada a munt";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_GIOCATA_PATTA] = "Jügada patàda";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_INVIDO] = "Invidu";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_TRASMAS] = "Tras mas";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_TRASMASNOEF] = "Tras mas nof";
@@ -210,6 +211,7 @@ Languages::Languages() {
     _mtxLangString[LANG_ITA][ID_S_PATA] = "Patta";
     _mtxLangString[LANG_ITA][ID_S_AMONTE] = "A monte";
     _mtxLangString[LANG_ITA][ID_S_GIOCATA_AMONTE] = "Giocata a monte";
+    _mtxLangString[LANG_ITA][ID_S_GIOCATA_PATTA] = "Giocata patta";
     _mtxLangString[LANG_ITA][ID_S_INVIDO] = "Invido";
     _mtxLangString[LANG_ITA][ID_S_TRASMAS] = "Tras mas";
     _mtxLangString[LANG_ITA][ID_S_TRASMASNOEF] = "Tras mas noef";
@@ -316,6 +318,7 @@ Languages::Languages() {
     _mtxLangString[LANG_ENG][ID_S_PATA] = "Pata";
     _mtxLangString[LANG_ENG][ID_S_AMONTE] = "Monte";
     _mtxLangString[LANG_ENG][ID_S_GIOCATA_AMONTE] = "Hand void";
+    _mtxLangString[LANG_ENG][ID_S_GIOCATA_PATTA] = "Hand drawn";
     _mtxLangString[LANG_ENG][ID_S_INVIDO] = "Invido";
     _mtxLangString[LANG_ENG][ID_S_TRASMAS] = "Tras mas";
     _mtxLangString[LANG_ENG][ID_S_TRASMASNOEF] = "Tras mas nof";

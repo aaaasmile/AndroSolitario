@@ -2007,8 +2007,8 @@ void InvidoGfx::ALG_GiocataEnd(I_MatchScore* pScore) {
     if (bIsPata) {
         // giocata patada
         TRACE_DEBUG("%s %s\n", lpszCST_INFO,
-                    pLang->GetStringId(Languages::ID_SCORE).c_str());
-        strMsgFinGiocata = pLang->GetStringId(Languages::ID_SCORE);
+                    pLang->GetStringId(Languages::ID_S_GIOCATA_PATTA).c_str());
+        strMsgFinGiocata = pLang->GetStringId(Languages::ID_S_GIOCATA_PATTA);
     } else if (pScore->IsGiocataMonte()) {
         // giocata a monte
         TRACE_DEBUG("%s %s\n", lpszCST_INFO,
