@@ -10,7 +10,7 @@ This file is the Claude Code entry point. The canonical guidance lives in `.gith
 - Do not modify vendored SDL sources unless the task requires it.
 - Open work items: [.github/todo_invido.md](../.github/todo_invido.md).
 
-## Key conventions (summary — details in the skill below)
+## Key conventions (summary — details in the `invido-cpp-sdl3` skill)
 
 - Follow `.clang-format` and the surrounding style.
 - Invido members: `_camelCase`; pointers `_p_Name`; `std::vector` members `_vctName`. No legacy `m_i`/`m_b` prefixes.
@@ -42,7 +42,8 @@ cmake --build buildinvido
 Always loaded:
 
 @../.github/copilot-instructions.md
-@../.github/skills/invido-cpp-sdl3/SKILL.md
+
+The detailed Invido workflow (naming, errors, traits, state machines, action queues) is the `invido-cpp-sdl3` skill in [.claude/skills/invido-cpp-sdl3/SKILL.md](skills/invido-cpp-sdl3/SKILL.md). Use it for any Invido implementation, debugging or testing task. It is a copy of [.github/skills/invido-cpp-sdl3/SKILL.md](../.github/skills/invido-cpp-sdl3/SKILL.md): keep the two in sync.
 
 ## Reference docs (read when the task touches the area)
 

@@ -5,7 +5,7 @@ description: 'Use when implementing, debugging, or testing the Invido game in th
 
 # Invido C++/SDL3 Development
 
-Use this workflow for Invido-specific implementation and debugging. For general workspace guidance, follow [the project instructions](../../copilot-instructions.md). Consult [`passaggi_invido.md`](../../../passaggi_invido.md) for the maintainer's detailed build and architecture notes.
+Use this workflow for Invido-specific implementation and debugging. For general workspace guidance, follow [the project instructions](../../../.github/copilot-instructions.md). Consult [`passaggi_invido.md`](../../../passaggi_invido.md) for the maintainer's detailed build and architecture notes.
 
 ## Member Naming
 
