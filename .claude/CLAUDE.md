@@ -51,3 +51,4 @@ The detailed Invido workflow (naming, errors, traits, state machines, action que
 - Feature plans under [.github/features/invido-cpp-sdl3/](../.github/features/invido-cpp-sdl3/):
   - [GameRecorder.md](../.github/features/invido-cpp-sdl3/GameRecorder.md) — `GameActionRecorder` and the bundled JSON library in `app/jni/src/Lib/Json`.
   - [GameActionReplayer.md](../.github/features/invido-cpp-sdl3/GameActionReplayer.md) — `GameActionReplayer` and `AlgPlayerAuto` replay of recorded matches (unit tests only, no UI).
+  - [delay-status.md](../.github/features/invido-cpp-sdl3/delay-status.md) — `DELAY_ACTION` state in `InvidoGfx` that pauses `NextAction()` for a set time or until a sound finishes, using a file-local `delayInfo` struct and a continuation callback.

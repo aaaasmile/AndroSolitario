@@ -203,6 +203,26 @@ bool MusicManager::PlayEffect(int iID) {
     return true;
 }
 
+// Plays an effect and returns the mixer channel used, or -1 when the effect
+// is not played (music disabled, unknown id or no free channel).
+int MusicManager::PlayEffectOnChannel(int iID) {
+    if (_musicDisabled) {
+        return -1;
+    }
+    std::map<int, Mix_Chunk*>::const_iterator effect = _map_MusicsWav.find(iID);
+    if (effect == _map_MusicsWav.end() || effect->second == NULL) {
+        return -1;
+    }
+    return Mix_PlayChannel(-1, effect->second, 0);
+}
+
+bool MusicManager::IsChannelPlaying(int channel) {
+    if (_musicDisabled || channel < 0) {
+        return false;
+    }
+    return Mix_Playing(channel) != 0;
+}
+
 void MusicManager::SetVolumeMusic(int iVal) {
     if (_musicDisabled) {
         return;

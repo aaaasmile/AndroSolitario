@@ -55,6 +55,8 @@ class MusicManager {
     bool PlayMusic(int iID, eLoopType eVal);
     void PlayCurrentMusic();
     bool PlayEffect(int iID);
+    int PlayEffectOnChannel(int iID);
+    bool IsChannelPlaying(int channel);
     LPErrInApp LoadMusicRes();
     bool IsPlayingMusic();
     void SetVolumeMusic(int iVal);

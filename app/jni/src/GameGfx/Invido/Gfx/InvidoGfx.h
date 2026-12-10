@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
 
+#include <functional>
 #include <map>
 
 #include "../Core/AlgCoreInterface.h"
@@ -41,6 +42,7 @@ class InvidoGfx : public I_ALG_Player {
         READY_TO_START,
         FIRST_SCENE,
         IN_GAME,
+        DELAY_ACTION,
         ASK_FOR_NEW_GAME,
         DO_NEWGAME,
         IN_MSGBOX,
@@ -160,6 +162,8 @@ class InvidoGfx : public I_ALG_Player {
     void updateTextureAsFlipScreen();
     void setDeckType(DeckType& dt) { _deckType.CopyFrom(dt); }
     void setMapValues();
+    void startDelay(Uint64 minMs, int soundChannel = -1,
+                    std::function<LPErrInApp()> continueCb = NULL);
 
    private:
     SDL_Surface* _p_Screen;

@@ -44,6 +44,39 @@ static const char* lpszCST_INFO = "[INFO]";
 static const char* lpszCST_SCORE = "[SCORE]";
 static const char* lpszCST_SU = "[SU]";
 
+// Delay between game actions (state DELAY_ACTION).
+// See .github/features/invido-cpp-sdl3/delay-status.md
+typedef struct delayInfo {
+    Uint64 startTicks = 0;
+    Uint64 minMs = 0;       // fixed wait (card on table, etc.)
+    Uint64 maxMs = 0;       // safety cap while waiting for a sound
+    int soundChannel = -1;  // -1 = no sound to wait for
+    std::function<LPErrInApp()> continueCb;
+}* LPdelayInfo;
+
+static const Uint64 DELAY_SOUND_CAP_MS = 4000;
+
+static delayInfo g_delayInfo;
+
+static void delayInfo_Reset(LPdelayInfo self) {
+    self->startTicks = 0;
+    self->minMs = 0;
+    self->maxMs = 0;
+    self->soundChannel = -1;
+    self->continueCb = NULL;
+}
+
+// true while the delay must keep blocking NextAction()
+static bool delayInfo_IsWaiting(LPdelayInfo self, MusicManager* pMusicMgr) {
+    Uint64 elapsed = SDL_GetTicks() - self->startTicks;
+    if (elapsed < self->minMs) {
+        return true;
+    }
+    bool soundBusy = self->soundChannel >= 0 && pMusicMgr != NULL &&
+                     pMusicMgr->IsChannelPlaying(self->soundChannel);
+    return soundBusy && elapsed < self->maxMs;
+}
+
 static void fncBind_ButtonClicked(void* self, int iVal) {
     InvidoGfx* pInvidoGfx = (InvidoGfx*)self;
     pInvidoGfx->ButCmdClicked(iVal);
@@ -480,6 +513,7 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
     }
 
     if (_state == eState::DO_NEWGAME) {
+        delayInfo_Reset(&g_delayInfo);
         InitInvidoVsCPU();
         _p_InvidoCore->NewMatch();
         _state = eState::FIRST_SCENE;
@@ -487,6 +521,7 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
     }
 
     if (_state == eState::FADING_OUT) {
+        delayInfo_Reset(&g_delayInfo);
         LPErrInApp error = _p_FadeAction->Fade(_p_Screen, _p_Screen, 1, true,
                                                _fnUpdateScreen, NULL);
         if (error != NULL) {
@@ -501,6 +536,7 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
     }
 
     if (_state == eState::TERMINATED) {
+        delayInfo_Reset(&g_delayInfo);
         if (_p_MusicMgr->IsPlayingMusic()) {
             _p_MusicMgr->StopMusic(0);
         }
@@ -534,6 +570,23 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
         return NULL;
     }
 
+    if (_state == eState::DELAY_ACTION) {
+        if (delayInfo_IsWaiting(&g_delayInfo, _p_MusicMgr)) {
+            return NULL;  // keep waiting, no NextAction
+        }
+        // copy: the continuation may start a new delay
+        std::function<LPErrInApp()> cb = g_delayInfo.continueCb;
+        delayInfo_Reset(&g_delayInfo);
+        _state = eState::IN_GAME;
+        if (cb) {
+            LPErrInApp err = cb();
+            if (err != NULL) {
+                return err;
+            }
+        }
+        return NULL;  // NextAction resumes on the next tick
+    }
+
     if (_state == eState::IN_GAME) {
         bool hasAction = false;
         return _p_InvidoCore->NextAction(hasAction);
@@ -541,9 +594,52 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
     return NULL;
 }
 
+void InvidoGfx::startDelay(Uint64 minMs, int soundChannel,
+                           std::function<LPErrInApp()> continueCb) {
+    if (_state != eState::IN_GAME && _state != eState::DELAY_ACTION) {
+        // never override IN_MSGBOX / FADING_OUT / ASK_FOR_NEW_GAME ...
+        return;
+    }
+    Uint64 now = SDL_GetTicks();
+    if (_state == eState::DELAY_ACTION) {
+        // a second delay requested before the first ended: keep the longest
+        Uint64 deadline = g_delayInfo.startTicks + g_delayInfo.minMs;
+        if (deadline > now && deadline - now > minMs) {
+            minMs = deadline - now;
+        }
+    } else {
+        delayInfo_Reset(&g_delayInfo);
+    }
+    g_delayInfo.startTicks = now;
+    g_delayInfo.minMs = minMs;
+    g_delayInfo.maxMs = minMs + DELAY_SOUND_CAP_MS;
+    if (soundChannel >= 0) {
+        g_delayInfo.soundChannel = soundChannel;
+    }
+    if (continueCb) {
+        if (g_delayInfo.continueCb) {
+            // chain both continuations, in request order
+            std::function<LPErrInApp()> prevCb = g_delayInfo.continueCb;
+            g_delayInfo.continueCb = [prevCb, continueCb]() -> LPErrInApp {
+                LPErrInApp err = prevCb();
+                if (err != NULL) {
+                    return err;
+                }
+                return continueCb();
+            };
+        } else {
+            g_delayInfo.continueCb = continueCb;
+        }
+    }
+    TRACE_DEBUG("[InvidoGfx] start delay %llu ms, sound channel %d\n",
+                (unsigned long long)minMs, g_delayInfo.soundChannel);
+    _state = eState::DELAY_ACTION;
+}
+
 void InvidoGfx::cleanup() {
     // AppGfx owns the shared game scene background surface.
     _p_Scene_background = NULL;
+    delayInfo_Reset(&g_delayInfo);
 
     _regionPlayerCardsGfx.CleanUp();
     _regionOpponentCardsGfx.CleanUp();
@@ -1163,6 +1259,10 @@ LPErrInApp InvidoGfx::handleGameLoopMouseDownEvent(SDL_Event* pEvent,
 
 void InvidoGfx::clickOnPlayerCard(int iIndex) {
     TRACE_DEBUG("card clicked %d\n", iIndex);
+    if (_state == eState::DELAY_ACTION) {
+        TRACE_DEBUG("card click ignored during delay\n");
+        return;
+    }
     CardGfx* pCard = _regionPlayerCardsGfx.Item(iIndex);
     if (_isPlayerCanPlay && pCard &&
         (pCard->State == CardGfx::CSW_ST_VISIBLE)) {
@@ -1176,6 +1276,10 @@ void InvidoGfx::clickOnPlayerCard(int iIndex) {
 
 void InvidoGfx::vadoDentro(int cardIx) {
     TRACE_DEBUG("Card vado dentro %d\n", cardIx);
+    if (_state == eState::DELAY_ACTION) {
+        TRACE_DEBUG("vado dentro ignored during delay\n");
+        return;
+    }
     CardGfx* pCard = _regionPlayerCardsGfx.Item(cardIx);
     if (_isPlayerCanPlay && pCard &&
         (pCard->State == CardGfx::CSW_ST_VISIBLE)) {
@@ -1631,6 +1735,10 @@ void InvidoGfx::setCmdButton(size_t iButtonIndex, eSayPlayer eSay,
 }
 
 void InvidoGfx::ButCmdClicked(int iButID) {
+    if (_state == eState::DELAY_ACTION) {
+        TRACE_DEBUG("command button ignored during delay\n");
+        return;
+    }
     if (iButID >= 0 && iButID < NUMOFBUTTON) {
         // first 6 ids are say commands buttons
         eSayPlayer eSay = _CmdDet[iButID];
@@ -1639,15 +1747,13 @@ void InvidoGfx::ButCmdClicked(int iButID) {
             // disable all buttons
             enableOnlyCmdButtons(0);
             drawStaticScene();
-            // play what i say (echo mode)
+            // play what i say (echo mode) and wait until it is over
+            int soundChannel = -1;
             if (GameSettings::GetSettings()->MusicEnabled) {
                 int iMusId = _Map_id_EchoSay[eSay];
-                if (_p_MusicMgr->PlayEffect(iMusId)) {
-                    // _DelayAction.CheckPoint(2260,
-                    //                         DelayNextAction::CHANGE_AVAIL);
-                    // TODO use a state
-                }
+                soundChannel = _p_MusicMgr->PlayEffectOnChannel(iMusId);
             }
+            startDelay(200, soundChannel);
         }
     }
 }
@@ -1679,12 +1785,14 @@ void InvidoGfx::ALG_PlayerHasSaid(Uint8 playerIx, eSayPlayer SaySomeThing) {
                     lpsNameSay.c_str());
 
         _p_balGfx->StartShow(lpsNameSay.c_str());
+        int soundChannel = -1;
         if (GameSettings::GetSettings()->MusicEnabled) {
             // say also with music
             int iMusId = _Map_idSynth_Say[SaySomeThing];
-            _p_MusicMgr->PlayEffect(iMusId);
-            //_DelayAction.CheckPoint(60, DelayNextAction::CHANGE_AVAIL);
+            soundChannel = _p_MusicMgr->PlayEffectOnChannel(iMusId);
         }
+        // wait for the opponent voice before the next action
+        startDelay(300, soundChannel);
     } else {
         enableCmds();
     }
@@ -1699,7 +1807,7 @@ void InvidoGfx::ALG_PlayerHasVadoDentro(Uint8 playerIx) {
 
             drawVadoDentroCard(pCard);
         }
-        //_DelayAction.CheckPoint(600, DelayNextAction::NOCHANGE);
+        startDelay(600);
     } else if (playerIx == _opponentIndex) {
         std::string lpsNameSay = _Map_fb_Say[SP_VADODENTRO];
         _p_balGfx->StartShow(lpsNameSay.c_str());
@@ -1739,13 +1847,12 @@ void InvidoGfx::opponentHasPlayedCard(const CardSpec& card, bool vadoDentro) {
                 pPlayer->GetName().c_str(), card.GetName().c_str());
     int iNumCardPlayed = _p_MatchStateWithScore->GetCurrNumCardPlayed();
     if (iNumCardPlayed == 1) {
-        // first card played from opponent, don't need a delay
-        //_DelayAction.CheckPoint(50, DelayNextAction::NOCHANGE);
-
+        // first card played from opponent, only a short delay
+        startDelay(50);
     } else {
         // opponent was not the first, delay action to show a little the current
         // table
-        //_DelayAction.CheckPoint(600, DelayNextAction::NOCHANGE);
+        startDelay(600);
     }
 }
 
@@ -1776,8 +1883,8 @@ void InvidoGfx::ALG_PlayerHasPlayed(Uint8 playerIx, const CardSpec& cardSpec) {
                 bFound = moveCardToTable(_regionPlayerCardsGfx, iIndex);
             }
         }
-        // min dealy before cpu play
-        //_DelayAction.CheckPoint(600, DelayNextAction::NOCHANGE);
+        // min delay before cpu play
+        startDelay(600);
 
         SDL_assert(bFound);
     } else {
