@@ -10,6 +10,8 @@ BalloonGfx::BalloonGfx() {
     m_pFontText = NULL;
     m_pImageArrow = NULL;
     m_alphaVal = -1;
+    _isVisible = false;
+    _needRedraw = false;
 }
 
 BalloonGfx::~BalloonGfx() {
@@ -51,7 +53,30 @@ void BalloonGfx::SetStyle(eStyle eVal, SDL_Surface* pImageArrow) {
     }
 }
 
+bool BalloonGfx::Iterate() {
+    if (_isVisible) {
+        Uint32 uiNowTime = SDL_GetTicks();
+        if ((uiNowTime - m_uiInitTick) > m_uiShowTick) {
+            _isVisible = false;
+            _needRedraw = true;
+        }
+    }
+    bool res = _needRedraw;
+    _needRedraw = false;
+    return res;
+}
+
+void BalloonGfx::Disable() {
+    if (_isVisible) {
+        _isVisible = false;
+        _needRedraw = true;
+    }
+}
+
 void BalloonGfx::Draw(SDL_Surface* pScreen) {
+    if (!_isVisible) {
+        return;
+    }
     Uint32 uiNowTime = SDL_GetTicks();
     if ((uiNowTime - m_uiInitTick) > m_uiShowTick) {
         return;
@@ -88,6 +113,12 @@ void BalloonGfx::StartShow(LPCSTR lpszText, Uint32 uiTick) {
 }
 
 void BalloonGfx::startshow(LPCSTR lpszText, Uint32 uiTick) {
+    if (uiTick == 0) {
+        Disable();
+        return;
+    }
+    _isVisible = true;
+    _needRedraw = true;
     m_strText2 = "";
     m_uiInitTick = SDL_GetTicks();
     m_uiShowTick = uiTick;

@@ -570,6 +570,13 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
         return NULL;
     }
 
+    if (_state == eState::IN_GAME || _state == eState::DELAY_ACTION) {
+        // balloon just started or its show time is elapsed: refresh the scene
+        if (_p_balGfx->Iterate()) {
+            drawStaticScene();
+        }
+    }
+
     if (_state == eState::DELAY_ACTION) {
         if (delayInfo_IsWaiting(&g_delayInfo, _p_MusicMgr)) {
             return NULL;  // keep waiting, no NextAction
@@ -1774,7 +1781,7 @@ LPErrInApp InvidoGfx::ALG_HaveToRespond() {
 }
 
 void InvidoGfx::ALG_PlayerHasSaid(Uint8 playerIx, eSayPlayer SaySomeThing) {
-    _p_balGfx->StartShow("", 0);
+    _p_balGfx->Disable();
 
     if (playerIx == _opponentIndex) {
         // viene solo ripetuta la voce dell'avversario. Quella del giocatore è
@@ -1858,7 +1865,7 @@ void InvidoGfx::opponentHasPlayedCard(const CardSpec& card, bool vadoDentro) {
 
 void InvidoGfx::ALG_PlayerHasPlayed(Uint8 playerIx, const CardSpec& cardSpec) {
     // disable ballon
-    _p_balGfx->StartShow("", 0);  // TODO use disable method
+    _p_balGfx->Disable();
 
     // markup player that have to play
     Player* pPlayer = _p_InvidoCore->GetPlayerInPlaying();

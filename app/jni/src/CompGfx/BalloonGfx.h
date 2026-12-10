@@ -23,6 +23,11 @@ public:
     void Draw(SDL_Surface* pScreen);
     void StartShow(LPCSTR lpszText);
     void StartShow(LPCSTR lpszText, Uint32 uiTick);
+    void Disable();
+    // Returns true when the balloon changed its visibility (it has just been
+    // started or its show time is elapsed) and the scene has to be redrawn.
+    bool Iterate();
+    bool IsVisible() const { return _isVisible; }
 
 private:
     void    startshow(LPCSTR lpszText, Uint32 uiTick);
@@ -40,6 +45,8 @@ private:
     SDL_Color     m_colCurrent;
     eStyle        m_eStyle;
 	int           m_alphaVal;
+    bool          _isVisible;
+    bool          _needRedraw;
 };
 
 #endif
