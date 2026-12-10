@@ -33,18 +33,18 @@ private:
     void    startshow(LPCSTR lpszText, Uint32 uiTick);
 
 private:
-    SDL_Rect      m_destWIN;
-    SDL_Rect      m_ArrWIN;
-    SDL_Surface*  m_pImageBall;
-    SDL_Surface*  m_pImageArrow;
-    STRING        m_strText;
-    STRING        m_strText2;
-    Uint32        m_uiInitTick;
-    Uint32        m_uiShowTick;
-    TTF_Font*	  m_pFontText;
-    SDL_Color     m_colCurrent;
-    eStyle        m_eStyle;
-	int           m_alphaVal;
+    SDL_Rect      _destWin;
+    SDL_Rect      _arrowWin;
+    SDL_Surface*  _p_ImageBall;
+    SDL_Surface*  _p_ImageArrow;
+    STRING        _text;
+    STRING        _text2;
+    Uint32        _initTick;
+    Uint32        _showTick;
+    TTF_Font*	  _p_FontText;
+    SDL_Color     _colorCurrent;
+    eStyle        _style;
+	int           _alphaVal;
     bool          _isVisible;
     bool          _needRedraw;
 };

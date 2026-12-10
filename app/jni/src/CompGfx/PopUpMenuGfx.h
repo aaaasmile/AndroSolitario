@@ -17,18 +17,18 @@ class PopUpMenuGfx {
     void HandleEvent(SDL_Event* pEvent, const SDL_Point& targetPos);
     void DrawCtrl(SDL_Surface* pScreen);
     void AddLineText(LPCSTR strLine);
-    int GetSlectedIndex() { return m_iCurrDataIndex; }
-    bool MenuIsSelected() { return m_bMenuSelected; }
+    int GetSlectedIndex() { return _currDataIndex; }
+    bool MenuIsSelected() { return _menuSelected; }
 
    private:
-    SDL_Rect m_rctMsgBox;
-    SDL_Surface* m_pSurf_Bar;
-    TTF_Font* m_pFontText;
-    SDL_Color m_colCurrent;
-    bool m_bTerminated;
-    VCT_STRING m_vctDataStrings;
-    int m_iCurrDataIndex;
-    bool m_bMenuSelected;
+    SDL_Rect _msgBox;
+    SDL_Surface* _p_SurfBar;
+    TTF_Font* _p_FontText;
+    SDL_Color _colorCurrent;
+    bool _terminated;
+    VCT_STRING _vctDataStrings;
+    int _currDataIndex;
+    bool _menuSelected;
 };
 
 #endif

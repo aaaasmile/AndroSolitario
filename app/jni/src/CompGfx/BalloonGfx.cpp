@@ -4,59 +4,59 @@
 #include "GfxUtil.h"
 
 BalloonGfx::BalloonGfx() {
-    m_uiInitTick = 0;
-    m_pImageBall = NULL;
-    m_uiShowTick = 0;
-    m_pFontText = NULL;
-    m_pImageArrow = NULL;
-    m_alphaVal = -1;
+    _initTick = 0;
+    _p_ImageBall = NULL;
+    _showTick = 0;
+    _p_FontText = NULL;
+    _p_ImageArrow = NULL;
+    _alphaVal = -1;
     _isVisible = false;
     _needRedraw = false;
 }
 
 BalloonGfx::~BalloonGfx() {
-    // m_pImageBall and m_pImageArrow are destroyed from callee
+    // _p_ImageBall and _p_ImageArrow are destroyed from callee
 }
 
 void BalloonGfx::Initialize(SDL_Rect* pRect, SDL_Surface* pImageBall, 
                             TTF_Font* pFont, int alphaVal) {
-    m_destWIN = *pRect;
-    m_alphaVal = alphaVal;
-    m_pImageBall = pImageBall;
+    _destWin = *pRect;
+    _alphaVal = alphaVal;
+    _p_ImageBall = pImageBall;
 
-    SDL_SetSurfaceBlendMode(m_pImageBall, SDL_BLENDMODE_BLEND);
-    SDL_SetSurfaceAlphaMod(m_pImageBall, alphaVal);
+    SDL_SetSurfaceBlendMode(_p_ImageBall, SDL_BLENDMODE_BLEND);
+    SDL_SetSurfaceAlphaMod(_p_ImageBall, alphaVal);
 
-    m_colCurrent = GFX_UTIL_COLOR::Black;
-    m_pFontText = pFont;
+    _colorCurrent = GFX_UTIL_COLOR::Black;
+    _p_FontText = pFont;
 }
 
 void BalloonGfx::SetStyle(eStyle eVal, SDL_Surface* pImageArrow) {
-    SDL_assert(m_alphaVal != -1);
+    SDL_assert(_alphaVal != -1);
     
-    m_eStyle = eVal;
-    m_pImageArrow = pImageArrow;
+    _style = eVal;
+    _p_ImageArrow = pImageArrow;
 
-    SDL_SetSurfaceBlendMode(m_pImageArrow, SDL_BLENDMODE_BLEND);
-    SDL_SetSurfaceAlphaMod(m_pImageArrow, m_alphaVal);
+    SDL_SetSurfaceBlendMode(_p_ImageArrow, SDL_BLENDMODE_BLEND);
+    SDL_SetSurfaceAlphaMod(_p_ImageArrow, _alphaVal);
 
-    int iXbody_middle = (m_destWIN.x + m_destWIN.w / 2);
+    int iXbody_middle = (_destWin.x + _destWin.w / 2);
 
-    m_ArrWIN.w = m_pImageArrow->w;
-    m_ArrWIN.h = m_pImageArrow->h;
-    if (m_eStyle == ARROW_DWN_LEFT || m_eStyle == ARROW_DWN_RIGHT) {
-        m_ArrWIN.x = iXbody_middle - m_pImageArrow->w / 2;
-        m_ArrWIN.y = m_destWIN.y + m_destWIN.h;
-    } else if (m_eStyle == ARROW_UP) {
-        m_ArrWIN.x = iXbody_middle - m_pImageArrow->w / 2;
-        m_ArrWIN.y = m_destWIN.y - m_pImageArrow->h;
+    _arrowWin.w = _p_ImageArrow->w;
+    _arrowWin.h = _p_ImageArrow->h;
+    if (_style == ARROW_DWN_LEFT || _style == ARROW_DWN_RIGHT) {
+        _arrowWin.x = iXbody_middle - _p_ImageArrow->w / 2;
+        _arrowWin.y = _destWin.y + _destWin.h;
+    } else if (_style == ARROW_UP) {
+        _arrowWin.x = iXbody_middle - _p_ImageArrow->w / 2;
+        _arrowWin.y = _destWin.y - _p_ImageArrow->h;
     }
 }
 
 bool BalloonGfx::Iterate() {
     if (_isVisible) {
         Uint32 uiNowTime = SDL_GetTicks();
-        if ((uiNowTime - m_uiInitTick) > m_uiShowTick) {
+        if ((uiNowTime - _initTick) > _showTick) {
             _isVisible = false;
             _needRedraw = true;
         }
@@ -78,31 +78,31 @@ void BalloonGfx::Draw(SDL_Surface* pScreen) {
         return;
     }
     Uint32 uiNowTime = SDL_GetTicks();
-    if ((uiNowTime - m_uiInitTick) > m_uiShowTick) {
+    if ((uiNowTime - _initTick) > _showTick) {
         return;
     }
     int tx, ty;
-    TTF_GetStringSize(m_pFontText, m_strText.c_str(), 0, &tx, &ty);
+    TTF_GetStringSize(_p_FontText, _text.c_str(), 0, &tx, &ty);
 
-    int iXOffSet = (m_destWIN.w - tx) / 2;
+    int iXOffSet = (_destWin.w - tx) / 2;
     if (iXOffSet < 0) {
         iXOffSet = 1;
     }
-    int iYOffset = (m_destWIN.h - ty) / 2 - 10;
+    int iYOffset = (_destWin.h - ty) / 2 - 10;
 
     // draw body
-    SDL_BlitSurface(m_pImageBall, NULL, pScreen, &m_destWIN);
+    SDL_BlitSurface(_p_ImageBall, NULL, pScreen, &_destWin);
     // draw arrow
-    SDL_BlitSurface(m_pImageArrow, NULL, pScreen, &m_ArrWIN);
+    SDL_BlitSurface(_p_ImageArrow, NULL, pScreen, &_arrowWin);
 
     // text
-    GFX_UTIL::DrawString(pScreen, m_strText.c_str(), m_destWIN.x + iXOffSet,
-                         m_destWIN.y + iYOffset, m_colCurrent, m_pFontText);
+    GFX_UTIL::DrawString(pScreen, _text.c_str(), _destWin.x + iXOffSet,
+                         _destWin.y + iYOffset, _colorCurrent, _p_FontText);
 
-    if (m_strText2.length() > 0) {
+    if (_text2.length() > 0) {
         GFX_UTIL::DrawString(
-            pScreen, m_strText2.c_str(), m_destWIN.x + iXOffSet,
-            m_destWIN.y + 2 * iYOffset + 10, m_colCurrent, m_pFontText);
+            pScreen, _text2.c_str(), _destWin.x + iXOffSet,
+            _destWin.y + 2 * iYOffset + 10, _colorCurrent, _p_FontText);
     }
 }
 
@@ -119,17 +119,17 @@ void BalloonGfx::startshow(LPCSTR lpszText, Uint32 uiTick) {
     }
     _isVisible = true;
     _needRedraw = true;
-    m_strText2 = "";
-    m_uiInitTick = SDL_GetTicks();
-    m_uiShowTick = uiTick;
-    m_strText = lpszText;
-    if (m_strText.length() > 12) {
+    _text2 = "";
+    _initTick = SDL_GetTicks();
+    _showTick = uiTick;
+    _text = lpszText;
+    if (_text.length() > 12) {
         // line too long split it in two
-        int iPosSpace = (int)m_strText.find_first_of(' ');
-        int iLenText = (int)m_strText.length();
-        STRING strL1 = m_strText.substr(0, iPosSpace);
-        STRING strL2 = m_strText.substr(iPosSpace + 1, iLenText - iPosSpace);
-        m_strText = strL1;
-        m_strText2 = strL2;
+        int iPosSpace = (int)_text.find_first_of(' ');
+        int iLenText = (int)_text.length();
+        STRING strL1 = _text.substr(0, iPosSpace);
+        STRING strL2 = _text.substr(iPosSpace + 1, iLenText - iPosSpace);
+        _text = strL1;
+        _text2 = strL2;
     }
 }
