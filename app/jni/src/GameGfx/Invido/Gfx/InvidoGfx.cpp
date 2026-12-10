@@ -525,6 +525,9 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
                     drawStaticScene();
                 }
             } else {
+                // the message box left its own frame on screen: restore the
+                // scene before continuing
+                drawStaticScene();
                 _state = _stateAfter;
             }
         }

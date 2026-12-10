@@ -125,7 +125,6 @@ static void resolutionMgr_SetLandscape(ResolutionMgr& rm, int w, int h) {
 }
 
 static ResolutionMgr g_ResolutionMgr;
-
 AppGfx::AppGfx() {
     _p_Window = NULL;
     _p_ScreenTexture = NULL;
@@ -135,6 +134,8 @@ AppGfx::AppGfx() {
     _p_GameSceneBackground = NULL;
     _p_Screen = NULL;
     _lastMainLoopticks = 0;
+    _isPresentPending = false;
+    _lastPresentTicks = 0;
     _Bpp = 0;
     _p_MusicManager = NULL;
     _p_CreditTitle = NULL;
@@ -510,6 +511,8 @@ LPErrInApp AppGfx::createScreenLayout() {
         return ERR_UTIL::ErrorCreate("Error SDL_CreateTexture: %s\n",
                                      SDL_GetError());
     }
+    // the new texture has no content yet: nothing to present again
+    _isPresentPending = false;
     LPErrInApp err = updateComponentsScreen();
     if (err != NULL) {
         return err;
@@ -542,7 +545,10 @@ void AppGfx::terminate() {
     }
     if (_p_ScreenTexture != NULL) {
         SDL_DestroyTexture(_p_ScreenTexture);
+        _p_ScreenTexture = NULL;
     }
+    _isPresentPending = false;
+    _lastPresentTicks = 0;
     if (_p_MenuMgr != NULL) {
         delete _p_MenuMgr;
         _p_MenuMgr = NULL;
@@ -838,6 +844,7 @@ LPErrInApp AppGfx::MainLoopIterate() {
     if (elapsed > 100) {
         TRACE_DEBUG("WARN elapsed over %d\n", elapsed);
     }
+    presentPendingScreen();
 
     LPErrInApp err;
     bool done = false;
@@ -1084,6 +1091,27 @@ void AppGfx::updateScreenTexture() {
     }
     SDL_UpdateTexture(_p_ScreenTexture, NULL, _p_Screen->pixels,
                       _p_Screen->pitch);
+    SDL_RenderClear(_p_sdlRenderer);
+    RenderTexture(_p_ScreenTexture);
+    SDL_RenderPresent(_p_sdlRenderer);
+    _isPresentPending = true;
+    _lastPresentTicks = SDL_GetTicks();
+}
+
+void AppGfx::presentPendingScreen() {
+    // Present the last screen texture once more, without updating it, when
+    // the screen has been idle for a short time. When several frames are
+    // presented in a fast burst (e.g. Invido draws the scene a few times
+    // during one game action) and nothing is drawn afterwards, the window
+    // (direct3d11 on Windows) may keep showing an older frame of the burst.
+    // A present on the next iteration is still too early.
+    if (!_isPresentPending || _p_ScreenTexture == NULL) {
+        return;
+    }
+    if (SDL_GetTicks() - _lastPresentTicks < 100) {
+        return;
+    }
+    _isPresentPending = false;
     SDL_RenderClear(_p_sdlRenderer);
     RenderTexture(_p_ScreenTexture);
     SDL_RenderPresent(_p_sdlRenderer);

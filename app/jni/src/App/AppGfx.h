@@ -52,6 +52,7 @@ class AppGfx {
     LPErrInApp loadProfile();
     void loadHighScore();
     void updateScreenTexture();
+    void presentPendingScreen();
     LPErrInApp showHelp();
     LPErrInApp showCredits();
     LPErrInApp showHighScore();
@@ -91,6 +92,11 @@ class AppGfx {
     bool _fullScreen;
     std::stack<MenuItemEnum> _histMenu;
     Uint64 _lastMainLoopticks;
+    // set when the screen texture was presented; once the screen has been
+    // idle for a short time, the main loop presents it once more, so that the
+    // last frame of a fast burst of presents reaches the window
+    bool _isPresentPending;
+    Uint64 _lastPresentTicks;
     GameGfxCb _fnGameGfxCb;
 };
 
