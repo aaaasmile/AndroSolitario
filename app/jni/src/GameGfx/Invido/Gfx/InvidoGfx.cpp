@@ -2012,8 +2012,8 @@ void InvidoGfx::ALG_GiocataEnd(I_MatchScore* pScore) {
     } else if (pScore->IsGiocataMonte()) {
         // giocata a monte
         TRACE_DEBUG("%s %s\n", lpszCST_INFO,
-                    pLang->GetStringId(Languages::ID_SCORE).c_str());
-        strMsgFinGiocata = pLang->GetStringId(Languages::ID_SCORE);
+                    pLang->GetStringId(Languages::ID_S_GIOCATA_AMONTE).c_str());
+        strMsgFinGiocata = pLang->GetStringId(Languages::ID_S_GIOCATA_AMONTE);
         bIsPata = true;
     } else {
         // giocata with a winner

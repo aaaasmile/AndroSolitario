@@ -94,6 +94,7 @@ class Languages {
         ID_S_BT_VADODENTRO,
         ID_S_BT_CHIAMA_BORTOLO,
         ID_S_AMONTE,
+        ID_S_GIOCATA_AMONTE,
         ID_S_VABENE,
         ID_S_VADOVIA,
         ID_S_CHIAMADIPIU,

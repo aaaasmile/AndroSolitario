@@ -91,19 +91,20 @@ Languages::Languages() {
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_AMONTE] = "Munt";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_INVIDO] = "Invidu";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_TRASMAS] = "Tras mas";
-    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_TRASMASNOEF] = "Nof";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_TRASMASNOEF] = "Nöf";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_FUERAJEUQ] = "Fora J.";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_PARTIDA] = "Partida";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_VABENE] = "Va ben";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_VADOVIA] = "Vu via";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_CHIAMADIPIU] = "Ciama pusè";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_NO] = "No";
-    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_GIOCA] = "Giöga";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_GIOCA] = "Jiöga";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_VADODENTRO] = "Denter";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_CHIAMA_BORTOLO] = "Bortolo";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_CANELA] = "Canela";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_PATA] = "Pata";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_AMONTE] = "A munt";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_GIOCATA_AMONTE] = "Jügada a munt";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_INVIDO] = "Invidu";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_TRASMAS] = "Tras mas";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_TRASMASNOEF] = "Tras mas nof";
@@ -113,7 +114,7 @@ Languages::Languages() {
     _mtxLangString[LANG_DIAL_BREDA][ID_S_VADOVIA] = "Vu via";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_CHIAMADIPIU] = "Ciama pusè";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_NO] = "In frunt";
-    _mtxLangString[LANG_DIAL_BREDA][ID_S_GIOCA] = "Gioga";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_GIOCA] = "Jiöga";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_VADODENTRO] = "Vu dentar";
 
     // italiano
@@ -208,6 +209,7 @@ Languages::Languages() {
     _mtxLangString[LANG_ITA][ID_S_CANELA] = "Stanga";
     _mtxLangString[LANG_ITA][ID_S_PATA] = "Patta";
     _mtxLangString[LANG_ITA][ID_S_AMONTE] = "A monte";
+    _mtxLangString[LANG_ITA][ID_S_GIOCATA_AMONTE] = "Giocata a monte";
     _mtxLangString[LANG_ITA][ID_S_INVIDO] = "Invido";
     _mtxLangString[LANG_ITA][ID_S_TRASMAS] = "Tras mas";
     _mtxLangString[LANG_ITA][ID_S_TRASMASNOEF] = "Tras mas noef";
@@ -313,6 +315,7 @@ Languages::Languages() {
     _mtxLangString[LANG_ENG][ID_S_CANELA] = "Canela";
     _mtxLangString[LANG_ENG][ID_S_PATA] = "Pata";
     _mtxLangString[LANG_ENG][ID_S_AMONTE] = "Monte";
+    _mtxLangString[LANG_ENG][ID_S_GIOCATA_AMONTE] = "Hand void";
     _mtxLangString[LANG_ENG][ID_S_INVIDO] = "Invido";
     _mtxLangString[LANG_ENG][ID_S_TRASMAS] = "Tras mas";
     _mtxLangString[LANG_ENG][ID_S_TRASMASNOEF] = "Tras mas nof";
