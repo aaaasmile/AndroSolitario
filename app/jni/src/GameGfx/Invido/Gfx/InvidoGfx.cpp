@@ -433,7 +433,7 @@ LPErrInApp InvidoGfx::HandleEvent(SDL_Event* pEvent,
                 if (flags & SDL_WINDOW_FULLSCREEN) {
                     BtToggleFullscreenClick();
                 } else {
-                    _state = eState::TERMINATED;
+                    BtQuitClick();
                 }
                 return NULL;
             }
