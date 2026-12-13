@@ -77,6 +77,27 @@ static bool delayInfo_IsWaiting(LPdelayInfo self, MusicManager* pMusicMgr) {
     return soundBusy && elapsed < self->maxMs;
 }
 
+// Deal animation at the start of a giocata (state ANIMATE_BEGIN_GIOCATA).
+// The cards fly one after the other from the top-left corner to their slot in
+// the player region. The positions are kept here across HandleIterate calls.
+typedef struct animBeginGiocataInfo {
+    CardGfx cards[NUM_CARDS_HAND];
+    int currCard = 0;      // card currently moving
+    int frameCount = 0;    // frames spent on currCard (safety cap)
+    Uint64 lastStepTicks = 0;
+}* LPanimBeginGiocataInfo;
+
+static const Uint64 ANIM_BEGIN_GIOCATA_FRAME_MS = 16;
+static const int ANIM_BEGIN_GIOCATA_MAX_FRAMES = 120;
+
+static animBeginGiocataInfo g_animBeginGiocataInfo;
+
+static void animBeginGiocataInfo_Reset(LPanimBeginGiocataInfo self) {
+    self->currCard = 0;
+    self->frameCount = 0;
+    self->lastStepTicks = 0;
+}
+
 static void fncBind_ButtonClicked(void* self, int iVal) {
     InvidoGfx* pInvidoGfx = (InvidoGfx*)self;
     pInvidoGfx->ButCmdClicked(iVal);
@@ -514,6 +535,7 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
 
     if (_state == eState::DO_NEWGAME) {
         delayInfo_Reset(&g_delayInfo);
+        animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
         InitInvidoVsCPU();
         _p_InvidoCore->NewMatch();
         _state = eState::FIRST_SCENE;
@@ -522,6 +544,7 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
 
     if (_state == eState::FADING_OUT) {
         delayInfo_Reset(&g_delayInfo);
+        animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
         LPErrInApp error = _p_FadeAction->Fade(_p_Screen, _p_Screen, 1, true,
                                                _fnUpdateScreen, NULL);
         if (error != NULL) {
@@ -537,6 +560,7 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
 
     if (_state == eState::TERMINATED) {
         delayInfo_Reset(&g_delayInfo);
+        animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
         if (_p_MusicMgr->IsPlayingMusic()) {
             _p_MusicMgr->StopMusic(0);
         }
@@ -568,6 +592,18 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
             }
         }
         return NULL;
+    }
+
+    if (_state == eState::ANIMATE_BEGIN_GIOCATA) {
+        if (!animateBeginGiocataStep()) {
+            return NULL;  // keep animating, no NextAction
+        }
+        TRACE_DEBUG("animateBeginGiocata - end\n");
+        animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
+        _state = eState::IN_GAME;
+        // restore the scene
+        drawStaticScene();
+        return NULL;  // NextAction resumes on the next tick
     }
 
     if (_state == eState::IN_GAME || _state == eState::DELAY_ACTION) {
@@ -647,6 +683,7 @@ void InvidoGfx::cleanup() {
     // AppGfx owns the shared game scene background surface.
     _p_Scene_background = NULL;
     delayInfo_Reset(&g_delayInfo);
+    animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
 
     _regionPlayerCardsGfx.CleanUp();
     _regionOpponentCardsGfx.CleanUp();
@@ -885,58 +922,80 @@ void InvidoGfx::repositionRegions() {
     _regionDeckRemainCardsGfx.InitCardCoords();
 }
 
+// Prepares the deal animation and switches to ANIMATE_BEGIN_GIOCATA.
+// The frames are drawn by animateBeginGiocataStep() from HandleIterate.
 void InvidoGfx::animateBeginGiocata() {
     TRACE_DEBUG("animateBeginGiocata - begin\n");
-    CardGfx cardTmp[NUM_CARDS_HAND];
+    if (_state != eState::IN_GAME) {
+        // never override IN_MSGBOX / FADING_OUT / DELAY_ACTION ...
+        drawStaticScene();
+        return;
+    }
+    animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
     for (int i = 0; i < NUM_CARDS_HAND; i++) {
         CardGfx* pCard = _regionPlayerCardsGfx.Item(i);
-        cardTmp[i].Copy(pCard);
-        LPErrInApp err = cardTmp[i].SetIdx(pCard->Index(), _deckType);
+        CardGfx& cardTmp = g_animBeginGiocataInfo.cards[i];
+        cardTmp.Copy(pCard);
+        LPErrInApp err = cardTmp.SetIdx(pCard->Index(), _deckType);
         if (err != NULL) {
             SDL_assert(0);
+            drawStaticScene();
             return;
         }
-        cardTmp[i]._y = 40;
+        cardTmp._x = 10;
+        cardTmp._y = 40;
+        cardTmp._vx = 0;
+        cardTmp._vy = 0;
     }
-    cardTmp[0]._x = 10;
-    cardTmp[1]._x = 10;
-    cardTmp[2]._x = 10;
-    int yspeed = 0;
-    int xspeed = 0;
-    int GRAVITY = 1;
-    // clear screen
+    _state = eState::ANIMATE_BEGIN_GIOCATA;
+}
+
+// One frame of the deal animation. Returns true when the animation is over.
+bool InvidoGfx::animateBeginGiocataStep() {
+    LPanimBeginGiocataInfo pInfo = &g_animBeginGiocataInfo;
+    if (pInfo->currCard >= NUM_CARDS_HAND) {
+        return true;
+    }
+    Uint64 now = SDL_GetTicks();
+    if (now - pInfo->lastStepTicks < ANIM_BEGIN_GIOCATA_FRAME_MS) {
+        return false;
+    }
+    pInfo->lastStepTicks = now;
+
+    const int GRAVITY = 1;
+    CardGfx* pLastSlot = _regionPlayerCardsGfx.Item(NUM_CARDS_HAND - 1);
+    CardGfx* pTarget = _regionPlayerCardsGfx.Item(pInfo->currCard);
+    CardGfx& card = pInfo->cards[pInfo->currCard];
+
+    if (card._x > pLastSlot->X() + pLastSlot->Width()) {
+        // go back on x
+        card._vx = -6;
+    }
+    card._vy += GRAVITY;
+    card._vx += GRAVITY;
+    card._x += card._vx;
+    card._y += card._vy;
+    pInfo->frameCount++;
+
+    if (card._y >= pTarget->Y() ||
+        pInfo->frameCount >= ANIM_BEGIN_GIOCATA_MAX_FRAMES) {
+        // ok the card reach the position
+        card._x = pTarget->X();
+        card._y = pTarget->Y();
+        pInfo->currCard++;
+        pInfo->frameCount = 0;
+    }
+
+    // clear screen and draw the cards dealt so far
     SDL_BlitSurface(_p_Scene_background, NULL, _p_Screen, NULL);
-
-    for (int iManoNum = 0; iManoNum < NUM_CARDS_HAND; iManoNum++) {
-        if (iManoNum == 0) {
-            if (cardTmp[iManoNum]._x >
-                _regionPlayerCardsGfx.Item(NUM_CARDS_HAND - 1)->X() +
-                    _regionPlayerCardsGfx.Item(NUM_CARDS_HAND - 1)->Width()) {
-                // go back on x
-                xspeed = -6;
-            }
-            yspeed = yspeed + GRAVITY;
-            xspeed = xspeed + GRAVITY;
-        }
-        cardTmp[iManoNum]._x += xspeed;
-        cardTmp[iManoNum]._y += yspeed;
-
-        if (cardTmp[iManoNum]._y >= _regionPlayerCardsGfx.Item(iManoNum)->Y()) {
-            // ok the card reach the position
-            cardTmp[iManoNum]._y = _regionPlayerCardsGfx.Item(iManoNum)->Y();
-            cardTmp[iManoNum]._x = _regionPlayerCardsGfx.Item(iManoNum)->X();
-            // uiTickTot
-        }
-
-        // update card position
-        cardTmp[iManoNum].DrawCard(_p_Screen);
+    int lastToDraw = pInfo->currCard < NUM_CARDS_HAND ? pInfo->currCard
+                                                      : NUM_CARDS_HAND - 1;
+    for (int i = 0; i <= lastToDraw; i++) {
+        pInfo->cards[i].DrawCard(_p_Screen);
     }
     updateTextureAsFlipScreen();
 
-    TRACE_DEBUG("animateBeginGiocata - end\n");
-
-    // restore previous scene
-    drawStaticScene();
+    return pInfo->currCard >= NUM_CARDS_HAND;
 }
 
 void InvidoGfx::animateManoEnd(Uint8 playerIx) {
@@ -1266,7 +1325,8 @@ LPErrInApp InvidoGfx::handleGameLoopMouseDownEvent(SDL_Event* pEvent,
 
 void InvidoGfx::clickOnPlayerCard(int iIndex) {
     TRACE_DEBUG("card clicked %d\n", iIndex);
-    if (_state == eState::DELAY_ACTION) {
+    if (_state == eState::DELAY_ACTION ||
+        _state == eState::ANIMATE_BEGIN_GIOCATA) {
         TRACE_DEBUG("card click ignored during delay\n");
         return;
     }
@@ -1283,7 +1343,8 @@ void InvidoGfx::clickOnPlayerCard(int iIndex) {
 
 void InvidoGfx::vadoDentro(int cardIx) {
     TRACE_DEBUG("Card vado dentro %d\n", cardIx);
-    if (_state == eState::DELAY_ACTION) {
+    if (_state == eState::DELAY_ACTION ||
+        _state == eState::ANIMATE_BEGIN_GIOCATA) {
         TRACE_DEBUG("vado dentro ignored during delay\n");
         return;
     }
@@ -1742,7 +1803,8 @@ void InvidoGfx::setCmdButton(size_t iButtonIndex, eSayPlayer eSay,
 }
 
 void InvidoGfx::ButCmdClicked(int iButID) {
-    if (_state == eState::DELAY_ACTION) {
+    if (_state == eState::DELAY_ACTION ||
+        _state == eState::ANIMATE_BEGIN_GIOCATA) {
         TRACE_DEBUG("command button ignored during delay\n");
         return;
     }

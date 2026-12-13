@@ -43,6 +43,7 @@ class InvidoGfx : public I_ALG_Player {
         FIRST_SCENE,
         IN_GAME,
         DELAY_ACTION,
+        ANIMATE_BEGIN_GIOCATA,
         ASK_FOR_NEW_GAME,
         DO_NEWGAME,
         IN_MSGBOX,
@@ -153,6 +154,7 @@ class InvidoGfx : public I_ALG_Player {
     ClickCb prepClickToggleFullscreenCb();
     void cleanup();
     void animateBeginGiocata();
+    bool animateBeginGiocataStep();
     void showOkMsgBox(LPCSTR strText);
     void showYesNoMsgBox(LPCSTR strText);
     LPErrInApp saveMatchHighScore(I_MatchScore* pScore);
