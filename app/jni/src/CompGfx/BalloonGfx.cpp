@@ -84,11 +84,22 @@ void BalloonGfx::Draw(SDL_Surface* pScreen) {
     int tx, ty;
     TTF_GetStringSize(_p_FontText, _text.c_str(), 0, &tx, &ty);
 
+    // each line is centered horizontally on its own width
     int iXOffSet = (_destWin.w - tx) / 2;
     if (iXOffSet < 0) {
         iXOffSet = 1;
     }
     int iYOffset = (_destWin.h - ty) / 2 - 10;
+
+    int iXOffSet2 = iXOffSet;
+    if (_text2.length() > 0) {
+        int tx2, ty2;
+        TTF_GetStringSize(_p_FontText, _text2.c_str(), 0, &tx2, &ty2);
+        iXOffSet2 = (_destWin.w - tx2) / 2;
+        if (iXOffSet2 < 0) {
+            iXOffSet2 = 1;
+        }
+    }
 
     // draw body
     SDL_BlitSurface(_p_ImageBall, NULL, pScreen, &_destWin);
@@ -101,7 +112,7 @@ void BalloonGfx::Draw(SDL_Surface* pScreen) {
 
     if (_text2.length() > 0) {
         GFX_UTIL::DrawString(
-            pScreen, _text2.c_str(), _destWin.x + iXOffSet,
+            pScreen, _text2.c_str(), _destWin.x + iXOffSet2,
             _destWin.y + 2 * iYOffset + 10, _colorCurrent, _p_FontText);
     }
 }
@@ -124,12 +135,23 @@ void BalloonGfx::startshow(LPCSTR lpszText, Uint32 uiTick) {
     _showTick = uiTick;
     _text = lpszText;
     if (_text.length() > 12) {
-        // line too long split it in two
-        int iPosSpace = (int)_text.find_first_of(' ');
-        int iLenText = (int)_text.length();
-        STRING strL1 = _text.substr(0, iPosSpace);
-        STRING strL2 = _text.substr(iPosSpace + 1, iLenText - iPosSpace);
-        _text = strL1;
-        _text2 = strL2;
+        // line too long: split it in two at the space nearest to the middle,
+        // so that both lines have a similar length
+        size_t middle = _text.length() / 2;
+        size_t posBefore = _text.rfind(' ', middle);
+        size_t posAfter = _text.find(' ', middle);
+        size_t posSpace = STRING::npos;
+        if (posBefore == STRING::npos) {
+            posSpace = posAfter;
+        } else if (posAfter == STRING::npos) {
+            posSpace = posBefore;
+        } else {
+            posSpace =
+                (middle - posBefore <= posAfter - middle) ? posBefore : posAfter;
+        }
+        if (posSpace != STRING::npos) {
+            _text2 = _text.substr(posSpace + 1);
+            _text = _text.substr(0, posSpace);
+        }
     }
 }
