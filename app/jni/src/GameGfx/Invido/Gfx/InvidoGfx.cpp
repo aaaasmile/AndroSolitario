@@ -830,19 +830,30 @@ LPErrInApp InvidoGfx::drawCardStack(CardRegionGfx& cardRegion) {
                                 _p_DeckLoader->GetSymbolWidth(),
                                 _p_DeckLoader->GetSymbolHeight()};
             SDL_Rect dest = {pCard->X(), pCard->Y(), 0, 0};
+            SDL_Surface* pSymbSurf = _p_DeckLoader->GetSymbolSurface();
+            // the played card symbol is drawn half transparent
+            SDL_BlendMode oldBlend = SDL_BLENDMODE_NONE;
+            Uint8 oldAlpha = 255;
+            if (symbolIx == 1) {
+                SDL_GetSurfaceBlendMode(pSymbSurf, &oldBlend);
+                SDL_GetSurfaceAlphaMod(pSymbSurf, &oldAlpha);
+                SDL_SetSurfaceBlendMode(pSymbSurf, SDL_BLENDMODE_BLEND);
+                SDL_SetSurfaceAlphaMod(pSymbSurf, 128);
+            }
+            bool blitOk;
             if (_scaleFactor > 0.0f) {
                 dest.w = (int)(srcBack.w * _scaleFactor);
                 dest.h = (int)(srcBack.h * _scaleFactor);
-                if (!SDL_BlitSurfaceScaled(_p_DeckLoader->GetSymbolSurface(),
-                                           &srcBack, _p_Screen, &dest,
-                                           SDL_SCALEMODE_NEAREST)) {
-                    return ERR_UTIL::ErrorCreate(
-                        "SDL_BlitSurfaceScaled in InvidoGfx::drawCardStack "
-                        "error: %s\n",
-                        SDL_GetError());
-                }
-            } else if (!SDL_BlitSurface(_p_DeckLoader->GetSymbolSurface(),
-                                        &srcBack, _p_Screen, &dest)) {
+                blitOk = SDL_BlitSurfaceScaled(pSymbSurf, &srcBack, _p_Screen,
+                                               &dest, SDL_SCALEMODE_NEAREST);
+            } else {
+                blitOk = SDL_BlitSurface(pSymbSurf, &srcBack, _p_Screen, &dest);
+            }
+            if (symbolIx == 1) {
+                SDL_SetSurfaceAlphaMod(pSymbSurf, oldAlpha);
+                SDL_SetSurfaceBlendMode(pSymbSurf, oldBlend);
+            }
+            if (!blitOk) {
                 return ERR_UTIL::ErrorCreate(
                     "SDL_BlitSurface in InvidoGfx::drawCardStack error: %s\n",
                     SDL_GetError());
