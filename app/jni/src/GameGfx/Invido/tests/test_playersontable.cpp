@@ -104,9 +104,41 @@ void testPlayersOnTableCalcCircleIndex() {
     std::cout << "PlayersOnTable calc circle index tests PASSED" << std::endl;
 }
 
+void testPlayersOnTablePeekNextPlayer() {
+    std::cout << "Running PlayersOnTable peek next player tests..."
+              << std::endl;
+
+    invido::PlayersOnTable playersOnTable;
+    invido::Player playerOne;
+    invido::Player playerTwo;
+    playerOne.Init(NULL, invido::PT_LOCAL, "Guido", 0);
+    playerTwo.Init(NULL, invido::PT_MACHINE, "Spatasa", 1);
+    playersOnTable.AddPlayer(playerOne);
+    playersOnTable.AddPlayer(playerTwo);
+
+    // Player 0 has to play: SwitchToNextPlayer returns player 0 and moves
+    // _current to player 1. The next player after 0 must still be player 1
+    // (e.g. the giocata winner when player 0 says "Vado via").
+    playersOnTable.SetFirstOnGiocata(0);
+    invido::Player* haveToPlay = playersOnTable.SwitchToNextPlayer();
+    assert(haveToPlay->GetIndex() == 0);
+    assert(playersOnTable.PeekNextPlayerToIx(0)->GetIndex() == 1);
+    assert(playersOnTable.PeekNextPlayerToIx(1)->GetIndex() == 0);
+
+    // Player 1 has to play.
+    playersOnTable.SetFirstOnGiocata(1);
+    haveToPlay = playersOnTable.SwitchToNextPlayer();
+    assert(haveToPlay->GetIndex() == 1);
+    assert(playersOnTable.PeekNextPlayerToIx(1)->GetIndex() == 0);
+    assert(playersOnTable.PeekNextPlayerToIx(0)->GetIndex() == 1);
+
+    std::cout << "PlayersOnTable peek next player tests PASSED" << std::endl;
+}
+
 void testPlayersOnTable() {
     testPlayersOnTableCreation();
     testPlayersOnTableSetFirst();
     testPlayersOnTableCreatePlayers();
     testPlayersOnTableCalcCircleIndex();
+    testPlayersOnTablePeekNextPlayer();
 }

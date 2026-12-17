@@ -19,7 +19,11 @@ void PlayersOnTable::SetCurrentAndFirstOnTrick(Uint8 index) {
 }
 
 Player* PlayersOnTable::PeekNextPlayerToIx(Uint8 index) {
-    Uint8 next = _current + 1;
+    // The next player after the given index, independent of _current.
+    // _current is already advanced past the player that has to play (see
+    // SwitchToNextPlayer), so it can't be used to find the opponent.
+    SDL_assert(index < _vctPlayers.size());
+    Uint8 next = index + 1;
     if (next >= _vctPlayers.size()) {
         next = 0;
     }
