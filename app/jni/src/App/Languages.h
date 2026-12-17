@@ -107,6 +107,8 @@ class Languages {
         ID_BENZ,
         ID_GREEN,
         ID_CHOOSEGAMEBACKGROUND,
+        ID_INV_MATCHEND,
+        ID_INV_WINNER,
         TOT_STRINGS
     };
 

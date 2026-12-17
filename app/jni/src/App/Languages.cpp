@@ -117,6 +117,8 @@ Languages::Languages() {
     _mtxLangString[LANG_DIAL_BREDA][ID_S_NO] = "In frunt";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_GIOCA] = "Jiöga";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_VADODENTRO] = "Vu dentar";
+    _mtxLangString[LANG_DIAL_BREDA][ID_INV_MATCHEND] = "Partida fnida";
+    _mtxLangString[LANG_DIAL_BREDA][ID_INV_WINNER] = "al vins";
 
     // italiano
     _mtxLangString[LANG_ITA][ID_START] = "Inizia";
@@ -223,6 +225,8 @@ Languages::Languages() {
     _mtxLangString[LANG_ITA][ID_S_NO] = "No";
     _mtxLangString[LANG_ITA][ID_S_GIOCA] = "Gioca";
     _mtxLangString[LANG_ITA][ID_S_VADODENTRO] = "Vado dentro";
+    _mtxLangString[LANG_ITA][ID_INV_MATCHEND] = "Partita finita";
+    _mtxLangString[LANG_ITA][ID_INV_WINNER] = "vince";
 
     // English
     _mtxLangString[LANG_ENG][ID_START] = "Start";
@@ -330,6 +334,8 @@ Languages::Languages() {
     _mtxLangString[LANG_ENG][ID_S_NO] = "No";
     _mtxLangString[LANG_ENG][ID_S_GIOCA] = "Play";
     _mtxLangString[LANG_ENG][ID_S_VADODENTRO] = "Go inside";
+    _mtxLangString[LANG_ENG][ID_INV_MATCHEND] = "Match over";
+    _mtxLangString[LANG_ENG][ID_INV_WINNER] = "wins";
 }
 
 std::string Languages::GetStringId(eStringID eId) {

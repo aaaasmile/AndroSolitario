@@ -2184,10 +2184,10 @@ void InvidoGfx::ALG_MatchEnd(I_MatchScore* pScore) {
 
     // partita finita. player vince x:x
     char buff[256];
-    sprintf(buff, "%s. %s %s  %d : %d.",
-            pLang->GetStringId(Languages::ID_SCORE).c_str(),
+    snprintf(buff, sizeof(buff), "%s. \"%s\" %s  %d : %d.",
+            pLang->GetStringId(Languages::ID_INV_MATCHEND).c_str(),
             pPlayer->GetName().c_str(),
-            pLang->GetStringId(Languages::ID_SCORE).c_str(),
+            pLang->GetStringId(Languages::ID_INV_WINNER).c_str(),
             pScore->GetPointsPlayer(playerIx),
             pScore->GetPointsPlayer(iPlayLoser));
 
