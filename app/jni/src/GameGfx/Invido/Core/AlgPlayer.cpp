@@ -778,7 +778,7 @@ LPErrInApp AlgPlayer::ALG_HaveToRespond() {
 
     if (_opponentSay >= eSayPlayer::SP_INVIDO &&
         _opponentSay <= eSayPlayer::SP_PARTIDA) {
-        handleSayPopints(curr_mano, pointsFirstCard, lastNumChiamate, maxpoints,
+        handleSayPoints(curr_mano, pointsFirstCard, lastNumChiamate, maxpoints,
                          sum_points);
     } else if (_opponentSay == SP_AMONTE) {
         handleSayAmonte(curr_mano, pointsFirstCard, lastNumChiamate, maxpoints,
@@ -791,22 +791,22 @@ LPErrInApp AlgPlayer::ALG_HaveToRespond() {
     return NULL;
 }
 
-void AlgPlayer::handleSayPopints(int curr_mano, int pointsFirstCard,
+void AlgPlayer::handleSayPoints(int curr_mano, int pointsFirstCard,
                                  int lastNumChiamate, int maxpoints,
                                  int sum_points) {
     if (maxpoints == 13 && _lastManoPatada) {
         if (!ChiamaDiPiu(lastNumChiamate)) {
             Chiama(eSayPlayer::SP_GIOCA, lastNumChiamate);
-            TRACE_DEBUG("[handleSayPopints] Say Pt R000");
+            TRACE_DEBUG("[handleSayPoints] Say Pt R000");
         } else {
-            TRACE_DEBUG("[handleSayPopints] Say Pt R001");
+            TRACE_DEBUG("[handleSayPoints] Say Pt R001");
         }
     } else if ((curr_mano == 1 && sum_points > 22 && maxpoints >= 12) ||
                (maxpoints >= 12 && _numManiWon == 1)) {
         if (SDL_rand(40) > 32) {
             if (!ChiamaDiPiu(lastNumChiamate)) {
                 Chiama(eSayPlayer::SP_GIOCA, lastNumChiamate);
-                TRACE_DEBUG("[handleSayPopints] Say Pt R002");
+                TRACE_DEBUG("[handleSayPoints] Say Pt R002");
             } else {
                 TRACE_DEBUG("[handleSayPopints] Say Pt R003");
             }

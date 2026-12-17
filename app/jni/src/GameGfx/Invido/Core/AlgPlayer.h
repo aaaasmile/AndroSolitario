@@ -44,7 +44,7 @@ class AlgPlayer : public I_ALG_Player {
     void doVadoDentro(int cardPos);
     void handleSayAmonte(int curr_mano, int pointsFirstCard,
                          int lastNumChiamate, int maxpoints, int sum_points);
-    void handleSayPopints(int curr_mano, int pointsFirstCard,
+    void handleSayPoints(int curr_mano, int pointsFirstCard,
                           int lastNumChiamate, int maxpoints, int sum_points);
 
    private:
