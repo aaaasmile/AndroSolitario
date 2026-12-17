@@ -823,7 +823,11 @@ LPErrInApp InvidoGfx::drawCardStack(CardRegionGfx& cardRegion) {
         CardGfx* pCard = cardRegion.Item(i);
         if (pCard->State == CardGfx::CSW_ST_SYMBOL ||
             pCard->State == CardGfx::CSW_ST_BACK) {
-            SDL_Rect srcBack = {0, 0, _p_DeckLoader->GetSymbolWidth(),
+            // symbol surface has 4 images of equal width: index 0 is the card
+            // back, index 1 the symbol of a played card
+            int symbolIx = (pCard->State == CardGfx::CSW_ST_SYMBOL) ? 1 : 0;
+            SDL_Rect srcBack = {symbolIx * _p_DeckLoader->GetSymbolWidth(), 0,
+                                _p_DeckLoader->GetSymbolWidth(),
                                 _p_DeckLoader->GetSymbolHeight()};
             SDL_Rect dest = {pCard->X(), pCard->Y(), 0, 0};
             if (_scaleFactor > 0.0f) {
@@ -1375,14 +1379,26 @@ bool InvidoGfx::moveCardToTable(CardRegionGfx& cardRegion, int cardIndex) {
         return false;
     }
 
-    CardGfx* pPlayedCard = cardRegion.RemoveCard(cardIndex);
+    CardGfx* pPlayedCard = cardRegion.Item(cardIndex);
     if (pPlayedCard == NULL) {
         SDL_assert(0);
         return false;
     }
 
-    cardRegion.InitCardCoords();
-    _regionTableCardsGfx.PushCard(pPlayedCard);
+    // The card stays in the hand as a symbol placeholder; the table gets its
+    // own copy (each region owns and deletes its cards).
+    CardGfx* pTableCard = new CardGfx();
+    pTableCard->Copy(pPlayedCard);
+    LPErrInApp err = pTableCard->SetIdx(pPlayedCard->Index(), _deckType);
+    if (err != NULL) {
+        delete pTableCard;
+        SDL_assert(0);
+        return false;
+    }
+    pTableCard->State = CardGfx::CSW_ST_VISIBLE;
+    pPlayedCard->State = CardGfx::CSW_ST_SYMBOL;
+
+    _regionTableCardsGfx.PushCard(pTableCard);
     _regionTableCardsGfx.InitCardCoords();
     drawStaticScene();
     return true;
