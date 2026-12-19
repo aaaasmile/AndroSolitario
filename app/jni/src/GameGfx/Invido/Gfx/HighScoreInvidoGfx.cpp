@@ -1,7 +1,10 @@
 #include "HighScoreInvidoGfx.h"
 
 #include <memory.h>
+#include <stdint.h>
 #include <stdlib.h>
+
+#include <algorithm>
 
 #include "Config.h"
 #include "Fading.h"
@@ -32,29 +35,9 @@ HighScoreInvidoGfx::HighScoreInvidoGfx() {
     _lastUpTimestamp = 0;
     _state = HighScoreInvidoGfx::READY_TO_START;
 
-    for (uint16_t k = 0; k < 10; k++) {
-        _scoreInfo[k].Wins = 16 - k;
+    for (uint16_t k = 0; k < NUMOFSCORE; k++) {
+        _scoreInfo[k].Wins = 0;
         _scoreInfo[k].Losts = 0;
-        if (k > 0) {
-            _scoreInfo[k].Wins = 14 - k;
-            _scoreInfo[k].Losts = 1;
-        }
-        if (k > 1) {
-            _scoreInfo[k].Wins = 12 - k;
-            _scoreInfo[k].Losts = k + 2;
-        }
-        if (k > 2) {
-            _scoreInfo[k].Wins -= 1;
-            _scoreInfo[k].Losts = k + 1;
-        }
-        if (k > 5) {
-            _scoreInfo[k].Wins -= 1;
-            _scoreInfo[k].Losts = k + 2;
-        }
-        if (k > 8) {
-            _scoreInfo[k].Wins = 0;
-            _scoreInfo[k].Losts = k + 5;
-        }
         _scoreInfo[k].Name = "Re Invido";
     }
 }
@@ -146,36 +129,83 @@ LPErrInApp HighScoreInvidoGfx::Save() {
     return NULL;
 }
 
-LPErrInApp HighScoreInvidoGfx::SaveScoreWinLost(uint16_t wins, uint16_t losts) {
-    if (wins < 0 || losts < 0) {
-        return NULL;
+// Ranking: more wins first, then fewer losts.
+static bool isBetterScore(uint16_t winsA, uint16_t lostsA, uint16_t winsB,
+                          uint16_t lostsB) {
+    if (winsA != winsB) {
+        return winsA > winsB;
     }
-    int j = -1;
+    return lostsA < lostsB;
+}
+
+void HighScoreInvidoGfx::sortScores() {
+    std::stable_sort(_scoreInfo, _scoreInfo + NUMOFSCORE,
+                     [](const ScoreInfo& a, const ScoreInfo& b) {
+                         return isBetterScore(a.Wins, a.Losts, b.Wins, b.Losts);
+                     });
+}
+
+// Returns the index of the entry for name. An existing entry is reused; a new
+// one takes a free slot (Wins == 0 and Losts == 0) or replaces the last ranked
+// entry when the new score is better. Returns -1 if the name does not fit.
+int HighScoreInvidoGfx::findOrAddPlayer(const std::string& name, bool isWin) {
+    // The file format stores at most 15 characters of the name
+    std::string storedName = name.substr(0, 15);
     for (int i = 0; i < NUMOFSCORE; i++) {
-        if (wins > _scoreInfo[i].Wins) {
-            j = i;
+        if (_scoreInfo[i].Name == storedName) {
+            return i;
+        }
+    }
+    int ix = -1;
+    for (int i = 0; i < NUMOFSCORE; i++) {
+        if (_scoreInfo[i].Wins == 0 && _scoreInfo[i].Losts == 0) {
+            ix = i;
             break;
         }
     }
-    if (j > -1) {
-        LPGameSettings pGameSettings = GameSettings::GetSettings();
-        TRACE("Saving score for user %s\n", pGameSettings->PlayerName.c_str());
-        ScoreInfo prev;
-        for (int i = j; i < NUMOFSCORE; i++) {
-            if (i == j) {
-                prev = _scoreInfo[i];
-                _scoreInfo[i].Name = pGameSettings->PlayerName;
-                _scoreInfo[i].Wins = wins;
-                _scoreInfo[i].Losts = losts;
-            } else {
-                ScoreInfo temp = _scoreInfo[i];
-                _scoreInfo[i] = prev;
-                prev = temp;
-            }
+    if (ix == -1) {
+        sortScores();
+        int last = NUMOFSCORE - 1;
+        uint16_t newWins = isWin ? 1 : 0;
+        uint16_t newLosts = isWin ? 0 : 1;
+        if (!isBetterScore(newWins, newLosts, _scoreInfo[last].Wins,
+                           _scoreInfo[last].Losts)) {
+            return -1;
         }
-        return Save();
+        ix = last;
     }
-    return NULL;
+    _scoreInfo[ix].Name = storedName;
+    _scoreInfo[ix].Wins = 0;
+    _scoreInfo[ix].Losts = 0;
+    return ix;
+}
+
+LPErrInApp HighScoreInvidoGfx::SaveScoreWin(const std::string& playerName) {
+    int ix = findOrAddPlayer(playerName, true);
+    if (ix == -1) {
+        TRACE("No high score slot for winner %s\n", playerName.c_str());
+        return NULL;
+    }
+    TRACE("Saving win for player %s\n", playerName.c_str());
+    if (_scoreInfo[ix].Wins < UINT16_MAX) {
+        _scoreInfo[ix].Wins++;
+    }
+    sortScores();
+    return Save();
+}
+
+LPErrInApp HighScoreInvidoGfx::SaveScoreLost(const std::string& playerName) {
+    int ix = findOrAddPlayer(playerName, false);
+    if (ix == -1) {
+        TRACE("No high score slot for loser %s\n", playerName.c_str());
+        return NULL;
+    }
+    TRACE("Saving lost for player %s\n", playerName.c_str());
+    if (_scoreInfo[ix].Losts < UINT16_MAX) {
+        _scoreInfo[ix].Losts++;
+    }
+    sortScores();
+    return Save();
 }
 
 LPErrInApp HighScoreInvidoGfx::Load() {

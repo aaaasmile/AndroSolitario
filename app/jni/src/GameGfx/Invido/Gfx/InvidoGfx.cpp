@@ -2153,13 +2153,19 @@ LPErrInApp InvidoGfx::saveMatchHighScore(I_MatchScore* pScore) {
             "High score or match score not initialized");
     }
 
-    const Uint8 matchWinner = pScore->GetMatchWinner();
-    const bool playerWon = matchWinner == _playerGuiIndex;
-    const uint16_t wins = static_cast<uint16_t>(
-        pScore->GetPointsPlayer(playerWon ? _playerGuiIndex : _opponentIndex));
-    const uint16_t losts = static_cast<uint16_t>(
-        pScore->GetPointsPlayer(playerWon ? _opponentIndex : _playerGuiIndex));
-    return _p_HighScoreGfx->SaveScoreWinLost(wins, losts);
+    const int winnerIx = pScore->GetMatchWinner();
+    const int loserIx =
+        (winnerIx == _playerGuiIndex) ? _opponentIndex : _playerGuiIndex;
+    Player* pWinner = _p_InvidoCore->GetPlayer(winnerIx);
+    Player* pLoser = _p_InvidoCore->GetPlayer(loserIx);
+    if (pWinner == NULL || pLoser == NULL) {
+        return ERR_UTIL::ErrorCreate("Match winner or loser player not found");
+    }
+    LPErrInApp err = _p_HighScoreGfx->SaveScoreWin(pWinner->GetName());
+    if (err != NULL) {
+        return err;
+    }
+    return _p_HighScoreGfx->SaveScoreLost(pLoser->GetName());
 }
 
 void InvidoGfx::ALG_MatchEnd(I_MatchScore* pScore) {

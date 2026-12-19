@@ -40,7 +40,8 @@ class HighScoreInvidoGfx {
     ~HighScoreInvidoGfx();
     LPErrInApp Load();
     LPErrInApp Save();
-    LPErrInApp SaveScoreWinLost(uint16_t wins, uint16_t losts);
+    LPErrInApp SaveScoreWin(const std::string& playerName);
+    LPErrInApp SaveScoreLost(const std::string& playerName);
     LPErrInApp Show(SDL_Surface* screen, SDL_Surface* pSurfTitle,
                     UpdateScreenCb& fnUpdateScreen);
     LPErrInApp HandleEvent(SDL_Event* pEvent);
@@ -48,6 +49,10 @@ class HighScoreInvidoGfx {
     bool IsOngoing() { return (_state != READY_TO_START); }
     void Reset() { _state = READY_TO_START; }
     void UpdateScreen(SDL_Surface* pScreen);
+
+   private:
+    int findOrAddPlayer(const std::string& name, bool isWin);
+    void sortScores();
 
    private:
     ScoreInfo _scoreInfo[NUMOFSCORE];
