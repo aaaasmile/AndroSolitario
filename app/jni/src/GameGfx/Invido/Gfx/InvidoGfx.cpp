@@ -1465,6 +1465,9 @@ LPErrInApp InvidoGfx::handleGameLoopMouseDownEvent(SDL_Event* pEvent,
     if (pEvent->button.button == SDL_BUTTON_LEFT) {
         // a single click only arms the drag, a double click plays the card
         pointerDownOnCards(targetPos, pEvent->button.clicks >= 2);
+    } else if (pEvent->button.button == SDL_BUTTON_RIGHT) {
+        // right click plays the card like a double click
+        pointerDownOnCards(targetPos, true);
     }
     return NULL;
 }
