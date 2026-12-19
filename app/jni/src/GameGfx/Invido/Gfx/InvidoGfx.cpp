@@ -176,7 +176,7 @@ InvidoGfx::InvidoGfx()
     _p_MusicMgr = NULL;
     _p_balGfx = NULL;
     _p_balGfxPlayer = NULL;
-    _p_BallArrowDown = NULL;
+    _playerNameBarY = 0;
     _isMatchTerminated = false;
     _p_AlphaDisplay = NULL;
     _scaleFactor = 0.0f;
@@ -294,20 +294,10 @@ LPErrInApp InvidoGfx::Initialize(SDL_Surface* pScreen,
                           200);
     _p_balGfx->SetStyle(BalloonGfx::ARROW_UP, _p_AnImages[IMG_BALL_ARROW_UP]);
 
-    // balloon of the gui player: same images, the arrow points down
-    _p_BallArrowDown = SDL_DuplicateSurface(_p_AnImages[IMG_BALL_ARROW_UP]);
-    if (_p_BallArrowDown == NULL) {
-        return ERR_UTIL::ErrorCreate("Cannot duplicate balloon arrow: %s",
-                                     SDL_GetError());
-    }
-    if (!SDL_FlipSurface(_p_BallArrowDown, SDL_FLIP_VERTICAL)) {
-        return ERR_UTIL::ErrorCreate("Cannot flip balloon arrow: %s",
-                                     SDL_GetError());
-    }
+    // balloon of the gui player, placed by repositionRegions()
     if (_p_balGfxPlayer == NULL) {
         _p_balGfxPlayer = new BalloonGfx();
     }
-    initPlayerBalloon();
 
     // messagebox background surface
     _p_AlphaDisplay =
@@ -472,7 +462,6 @@ LPErrInApp InvidoGfx::OnResize(SDL_Surface* pScreen) {
     }
 
     initButtons();
-    initPlayerBalloon();
     repositionRegions();
     if (_p_InvidoCore != NULL) {
         drawStaticScene();
@@ -820,10 +809,6 @@ void InvidoGfx::cleanup() {
         SDL_DestroySurface(_p_AlphaDisplay);
         _p_AlphaDisplay = NULL;
     }
-    if (_p_BallArrowDown) {
-        SDL_DestroySurface(_p_BallArrowDown);
-        _p_BallArrowDown = NULL;
-    }
     for (int i = 0; i < InvidoGfx::NUM_ANIMAGES; i++) {
         if (_p_AnImages[i] != NULL) {
             SDL_DestroySurface(_p_AnImages[i]);
@@ -1011,33 +996,40 @@ void InvidoGfx::renderPlayerName(Uint8 playerIx) {
                              GFX_UTIL_COLOR::White, _p_FontText);
     } else if (playerIx == PLAYER1) {
         GFX_UTIL::DrawStaticSpriteEx(_p_Screen, 0, 0, 150, 25, 310,
-                                     _p_Screen->h - 35, _p_Surf_Bar);
+                                     _playerNameBarY, _p_Surf_Bar);
         GFX_UTIL::DrawString(_p_Screen, pPlayer->GetName().c_str(), 315,
-                             _p_Screen->h - 31, GFX_UTIL_COLOR::White,
+                             _playerNameBarY + 4, GFX_UTIL_COLOR::White,
                              _p_FontText);
     } else {
         SDL_assert(0);
     }
 }
 
-// Places the gui player balloon at the bottom, above the player name bar
-// (see renderPlayerName), with the arrow pointing down to it. Called again on
-// resize because it depends on the screen height.
+// Places the gui player balloon below the player name bar (see
+// renderPlayerName), with the arrow pointing up to it, as the opponent one.
+// Called from repositionRegions() because it depends on the layout.
 void InvidoGfx::initPlayerBalloon() {
-    if (_p_balGfxPlayer == NULL || _p_BallArrowDown == NULL) {
+    if (_p_balGfxPlayer == NULL || _p_AnImages[IMG_BALLOON] == NULL ||
+        _p_AnImages[IMG_BALL_ARROW_UP] == NULL) {
         return;
     }
     const int nameBarX = 310;
     const int nameBarW = 150;
-    const int nameBarY = _p_Screen->h - 35;
+    const int nameBarH = 25;
     SDL_Rect rctBall;
     rctBall.w = _p_AnImages[IMG_BALLOON]->w;
     rctBall.h = _p_AnImages[IMG_BALLOON]->h;
     rctBall.x = nameBarX + nameBarW / 2 - rctBall.w / 2;
-    rctBall.y = nameBarY - 2 - _p_BallArrowDown->h - rctBall.h;
+    rctBall.y = _playerNameBarY + nameBarH + 5 +
+                _p_AnImages[IMG_BALL_ARROW_UP]->h;
+    if (rctBall.y + rctBall.h > _p_Screen->h) {
+        // not enough room below the name: keep the balloon on screen
+        rctBall.y = _p_Screen->h - rctBall.h;
+    }
     _p_balGfxPlayer->Initialize(&rctBall, _p_AnImages[IMG_BALLOON],
                                 _p_FontStatus, 200);
-    _p_balGfxPlayer->SetStyle(BalloonGfx::ARROW_DWN_LEFT, _p_BallArrowDown);
+    _p_balGfxPlayer->SetStyle(BalloonGfx::ARROW_UP,
+                              _p_AnImages[IMG_BALL_ARROW_UP]);
 }
 
 void InvidoGfx::createRegionsInit() { repositionRegions(); }
@@ -1086,6 +1078,10 @@ void InvidoGfx::repositionRegions() {
     _regionPlayerCardsGfx.InitCardCoords();
     _regionTableCardsGfx.InitCardCoords();
     _regionDeckRemainCardsGfx.InitCardCoords();
+
+    // gui player name bar just below its cards, then its balloon
+    _playerNameBarY = _regionPlayerCardsGfx.Y() + cardHeight + 10;
+    initPlayerBalloon();
 }
 
 // Prepares the deal animation and switches to ANIMATE_BEGIN_GIOCATA.
@@ -1250,7 +1246,7 @@ void InvidoGfx::animGiocataEnd(Uint8 playerIx, bool bIsPata) {
     SDL_Rect destWIN;
     SDL_Rect destLOS;
     bool bFlash = true;
-    int iCooYA = _p_Screen->h - 30;
+    int iCooYA = _playerNameBarY + 5;
     int iCooYB = 20;
 
     if (playerIx == PLAYER1) {
@@ -2033,7 +2029,7 @@ void InvidoGfx::showManoScore(bool bIsPlayed, Uint8 playerIx, bool bIsPata,
     SDL_Rect destOff;
     dest.x = 400 + 16 * iManoNum;
     destOff.x = dest.x;
-    int iCooYA = _p_Screen->h - 30;
+    int iCooYA = _playerNameBarY + 5;
     int iCooYB = 20;
 
     if (playerIx == PLAYER1 || !bIsPlayed || bIsPata) {

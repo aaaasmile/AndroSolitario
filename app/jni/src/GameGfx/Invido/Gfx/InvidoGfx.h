@@ -226,10 +226,10 @@ class InvidoGfx : public I_ALG_Player {
     ButtonGfx* _p_BtToggleFullscreen;
     eSayPlayer _CmdDet[NUMOFBUTTON];
     BalloonGfx* _p_balGfx;
-    // balloon of the gui player, at the bottom above its name
+    // balloon of the gui player, below its name bar
     BalloonGfx* _p_balGfxPlayer;
-    // vertically flipped copy of IMG_BALL_ARROW_UP, owned here
-    SDL_Surface* _p_BallArrowDown;
+    // y of the gui player name bar, below _regionPlayerCardsGfx
+    int _playerNameBarY;
     MusicManager* _p_MusicMgr;
     bool _isMatchTerminated;
     eState _state;
