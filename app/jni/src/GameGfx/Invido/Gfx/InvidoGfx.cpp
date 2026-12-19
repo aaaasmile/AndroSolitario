@@ -139,7 +139,11 @@ static void animEndManoInfo_Reset(LPanimEndManoInfo self) {
 // Animation at the end of a giocata (state ANIMATE_END_GIOCATA).
 // The leds of the winner flash (green, or blue for a patada) for a while, then
 // the end giocata message box is shown.
+// ALG_GiocataEnd can arrive in the same NextAction() call as ALG_ManoEnd,
+// while the mano end delay/animation is still running: the animation is then
+// pending and starts as soon as the state is back to IN_GAME.
 typedef struct animEndGiocataInfo {
+    bool pending = false;
     Uint8 playerIx = 0;
     bool isPata = false;
     bool flash = true;
@@ -154,6 +158,7 @@ static const Uint64 ANIM_END_GIOCATA_FLASH_MS = 90;
 static animEndGiocataInfo g_animEndGiocataInfo;
 
 static void animEndGiocataInfo_Reset(LPanimEndGiocataInfo self) {
+    self->pending = false;
     self->playerIx = 0;
     self->isPata = false;
     self->flash = true;
@@ -820,6 +825,12 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
         return NULL;  // NextAction resumes on the next tick
     }
 
+    if (_state == eState::IN_GAME && g_animEndGiocataInfo.pending) {
+        // the mano end is over: now the giocata end, before any NextAction
+        startAnimGiocataEnd();
+        return NULL;
+    }
+
     if (_state == eState::IN_GAME) {
         bool hasAction = false;
         return _p_InvidoCore->NextAction(hasAction);
@@ -1363,24 +1374,44 @@ bool InvidoGfx::animateManoEndStep() {
     return isEnd;
 }
 
-// Prepares the giocata end animation and switches to ANIMATE_END_GIOCATA.
-// The frames are drawn by animGiocataEndStep() from HandleIterate, which shows
-// the message box strMsg when the animation is over.
+// Prepares the giocata end animation. The frames are drawn by
+// animGiocataEndStep() from HandleIterate, which shows the message box strMsg
+// when the animation is over.
+// If the mano end delay/animation is still running (the core sends ManoEnd
+// and GiocataEnd in the same NextAction call), the animation is kept pending
+// and HandleIterate starts it when the state is back to IN_GAME.
 void InvidoGfx::animGiocataEnd(Uint8 playerIx, bool bIsPata,
                                const STRING& strMsg) {
     TRACE_DEBUG("animGiocataEnd - begin\n");
-    if (_state != eState::IN_GAME) {
-        // never override FADING_OUT / DELAY_ACTION ...: no animation, only
-        // the message box
-        _stateAfter = eState::IN_GAME;
-        _state = eState::IN_MSGBOX;
-        showOkMsgBox(strMsg.c_str());
-        return;
-    }
     animEndGiocataInfo_Reset(&g_animEndGiocataInfo);
     g_animEndGiocataInfo.playerIx = playerIx;
     g_animEndGiocataInfo.isPata = bIsPata;
     g_animEndGiocataInfo.strMsg = strMsg;
+
+    if (_state == eState::IN_GAME) {
+        startAnimGiocataEnd();
+        return;
+    }
+    if (_state == eState::DELAY_ACTION || _state == eState::ANIMATE_END_MANO ||
+        _state == eState::ANIMATE_BEGIN_GIOCATA) {
+        TRACE_DEBUG("animGiocataEnd - pending, state %d\n", _state);
+        g_animEndGiocataInfo.pending = true;
+        return;
+    }
+    // never override IN_MSGBOX / FADING_OUT ...: no animation, only the
+    // message box
+    animEndGiocataInfo_Reset(&g_animEndGiocataInfo);
+    _stateAfter = eState::IN_GAME;
+    _state = eState::IN_MSGBOX;
+    showOkMsgBox(strMsg.c_str());
+}
+
+// Switches to ANIMATE_END_GIOCATA with the data set by animGiocataEnd().
+void InvidoGfx::startAnimGiocataEnd() {
+    g_animEndGiocataInfo.pending = false;
+    // the scene after the mano end (table cleaned) is the background
+    drawStaticScene();
+    g_animEndGiocataInfo.flash = true;
     g_animEndGiocataInfo.startTicks = SDL_GetTicks();
     g_animEndGiocataInfo.lastFlashTicks = g_animEndGiocataInfo.startTicks;
     _state = eState::ANIMATE_END_GIOCATA;
@@ -2638,6 +2669,8 @@ void InvidoGfx::ALG_PlayerHasPlayed(Uint8 playerIx, const CardSpec& cardSpec) {
 void InvidoGfx::ALG_NewGiocata(const VCT_CARDSPEC& vctCards, Uint8 playerIx) {
     TRACE_DEBUG("ALG_NewGiocata\n");
     _isPlayerCanPlay = false;
+    // no giocata end animation must survive the new giocata
+    animEndGiocataInfo_Reset(&g_animEndGiocataInfo);
 
     SDL_assert(vctCards.size() == NUM_CARDS_HAND);
 
@@ -2850,6 +2883,9 @@ void InvidoGfx::ALG_MatchEnd(I_MatchScore* pScore) {
 
     TRACE_DEBUG("%s %s\n", lpszCST_INFO, buff);
 
+    // sent in the same NextAction call as GiocataEnd: the match end message
+    // replaces the giocata end, drop it if still pending
+    animEndGiocataInfo_Reset(&g_animEndGiocataInfo);
     drawStaticScene();
 
     if (playerIx == _playerGuiIndex) {
