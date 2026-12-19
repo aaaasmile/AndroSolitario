@@ -42,6 +42,8 @@ LPErrInApp Partita::NextAction(bool& hasAction) {
             break;
 
         case ACT_PARTITA_END:
+            // the match is over only now, when the queued end is executed
+            _PartitaState = ePartitaStatus::PARTITA_END;
             _partitaCb.tc->PartitaEnded(_partitaCb.self);
             break;
 
@@ -70,8 +72,9 @@ LPErrInApp Partita::NewPartita(Uint8 playerStartIx) {
     return NULL;
 }
 
+// Enqueues the match end. The state changes to PARTITA_END when the action is
+// executed by NextAction(), so the match is still ongoing until then.
 void Partita::PartitaEnd() {
-    _PartitaState = ePartitaStatus::PARTITA_END;
     ActionItemPartita action = {._eNextAction = ACT_PARTITA_END};
     _deqNextAction.push_back(action);
 }

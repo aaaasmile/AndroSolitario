@@ -2883,8 +2883,8 @@ void InvidoGfx::ALG_MatchEnd(I_MatchScore* pScore) {
 
     TRACE_DEBUG("%s %s\n", lpszCST_INFO, buff);
 
-    // sent in the same NextAction call as GiocataEnd: the match end message
-    // replaces the giocata end, drop it if still pending
+    // the core sends the match end in a NextAction call after the giocata end,
+    // so its animation and message box are already over: only a safety reset
     animEndGiocataInfo_Reset(&g_animEndGiocataInfo);
     drawStaticScene();
 

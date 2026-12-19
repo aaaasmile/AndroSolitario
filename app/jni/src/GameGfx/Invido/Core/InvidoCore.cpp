@@ -290,9 +290,14 @@ LPErrInApp InvidoCore::NextAction(bool& hasAction) {
     if (err != NULL) {
         return err;
     }
-    err = _partita.NextAction(partitaActionTaken);
-    if (err != NULL) {
-        return err;
+    if (!giocataActionTaken) {
+        // a giocata action (e.g. Giocata_End -> PartitaEnd) may enqueue a
+        // partita action: it runs in the next call, so the players see the
+        // giocata end (ALG_GiocataEnd) before the match end (ALG_MatchEnd)
+        err = _partita.NextAction(partitaActionTaken);
+        if (err != NULL) {
+            return err;
+        }
     }
 
     hasAction = manoActionTaken || giocataActionTaken || partitaActionTaken;
