@@ -2420,6 +2420,10 @@ void InvidoGfx::opponentHasPlayedCard(const CardSpec& card, bool vadoDentro) {
     if (iNumCardPlayed == 1) {
         // first card played from opponent, only a short delay
         startDelay(50);
+    } else if (!vadoDentro && _regionTableCardsGfx.Size() == 1) {
+        // player went "vado dentro" first (its card is not on the table):
+        // only the opponent card is visible, show it longer
+        startDelay(1600);
     } else {
         // opponent was not the first, delay action to show a little the current
         // table
