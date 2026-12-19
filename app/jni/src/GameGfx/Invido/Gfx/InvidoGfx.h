@@ -141,6 +141,22 @@ class InvidoGfx : public I_ALG_Player {
                                       const SDL_Point& targetPos);
     LPErrInApp handleGameLoopMouseUpEvent(SDL_Event* pEvent,
                                            const SDL_Point& targetPos);
+#if HASTOUCH
+    void handleGameLoopFingerDownEvent(SDL_Event* pEvent);
+    void handleGameLoopFingerMotionEvent(SDL_Event* pEvent);
+    void handleGameLoopFingerUpEvent(SDL_Event* pEvent);
+#endif
+    // card drag and drop from the player hand
+    enum eDropTarget { DROP_NONE, DROP_TABLE, DROP_DECK };
+    int playerCardIxOnPoint(const SDL_Point& pt);
+    bool canDragPlayerCard(int cardIx);
+    void pointerDownOnCards(const SDL_Point& pt, bool isDoubleClick);
+    void pointerMoveOnCards(const SDL_Point& pt);
+    void pointerUpOnCards();
+    void startDrag();
+    void cancelDrag();
+    void drawDragCard();
+    eDropTarget findDropTarget();
     void clickOnPlayerCard(int iIndex);
     void vadoDentro(int cardIx);
     void drawVadoDentroCard(CardGfx* pCard);
@@ -223,6 +239,15 @@ class InvidoGfx : public I_ALG_Player {
     MesgBoxGfx* _p_MsgBox;
     FadeAction* _p_FadeAction;
     float _scaleFactor;
+    // drag and drop of a player card
+    int _dragCardIx;  // -1 when no card is pressed
+    bool _isDragging;
+    SDL_Point _dragStartPt;
+    SDL_Point _dragGrabOffset;
+    CardGfx _dragCardGfx;
+    SDL_Surface* _p_ScreenBackbufferDrag;
+    Uint64 _lastTapTimestamp;
+    int _lastTapCardIx;
 };
 
 }  // namespace invido

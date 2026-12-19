@@ -44,6 +44,11 @@ static const char* lpszCST_INFO = "[INFO]";
 static const char* lpszCST_SCORE = "[SCORE]";
 static const char* lpszCST_SU = "[SU]";
 
+// card drag: pixels the pointer must move before a press becomes a drag
+static const int DRAG_START_THRESHOLD = 6;
+// touch: max time between two taps on the same card to play it
+static const Uint64 DOUBLE_TAP_MS = 300;
+
 // Delay between game actions (state DELAY_ACTION).
 // See .github/features/invido-cpp-sdl3/delay-status.md
 typedef struct delayInfo {
@@ -182,6 +187,14 @@ InvidoGfx::InvidoGfx()
     _stateAfterVictory = eState::IN_GAME;
     _fnUpdateScreen.tc = NULL;
     _fnUpdateScreen.self = NULL;
+    _cardVadoDentroIndex = -1;
+    _dragCardIx = -1;
+    _isDragging = false;
+    _dragStartPt = {0, 0};
+    _dragGrabOffset = {0, 0};
+    _p_ScreenBackbufferDrag = NULL;
+    _lastTapTimestamp = 0;
+    _lastTapCardIx = -1;
 }
 
 InvidoGfx::~InvidoGfx() {
@@ -419,6 +432,12 @@ LPErrInApp InvidoGfx::OnResize(SDL_Surface* pScreen) {
         return ERR_UTIL::ErrorCreate("Invalid screen in InvidoGfx::OnResize");
     }
     _p_Screen = pScreen;
+    // card coordinates change with the layout: drop any pending drag
+    cancelDrag();
+    if (_p_ScreenBackbufferDrag != NULL) {
+        SDL_DestroySurface(_p_ScreenBackbufferDrag);
+        _p_ScreenBackbufferDrag = NULL;
+    }
 
     if (_p_AlphaDisplay != NULL) {
         SDL_DestroySurface(_p_AlphaDisplay);
@@ -524,6 +543,13 @@ LPErrInApp InvidoGfx::HandleEvent(SDL_Event* pEvent,
             _p_BtQuit->FingerDown(pEvent);
             _p_BtNewGame->FingerDown(pEvent);
             _p_BtToggleFullscreen->FingerDown(pEvent);
+            handleGameLoopFingerDownEvent(pEvent);
+            break;
+        case SDL_EVENT_FINGER_MOTION:
+            handleGameLoopFingerMotionEvent(pEvent);
+            break;
+        case SDL_EVENT_FINGER_UP:
+            handleGameLoopFingerUpEvent(pEvent);
             break;
 #endif
 #if HASMOUSE
@@ -552,6 +578,12 @@ LPErrInApp InvidoGfx::HandleEvent(SDL_Event* pEvent,
     return NULL;
 }
 LPErrInApp InvidoGfx::HandleIterate(bool& done) {
+    if (_dragCardIx >= 0 && _state != eState::IN_GAME &&
+        _state != eState::DELAY_ACTION) {
+        // message box, new game, fading...: the pending drag is no longer
+        // valid
+        cancelDrag();
+    }
     if (_state == eState::WAIT_FOR_FADING) {
         if (_p_FadeAction->IsInProgress()) {
             _p_FadeAction->Iterate();
@@ -739,6 +771,14 @@ void InvidoGfx::cleanup() {
     animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
     victoryInfo_Reset(&g_victoryInfo);
 
+    _dragCardIx = -1;
+    _isDragging = false;
+    _lastTapCardIx = -1;
+    if (_p_ScreenBackbufferDrag != NULL) {
+        SDL_DestroySurface(_p_ScreenBackbufferDrag);
+        _p_ScreenBackbufferDrag = NULL;
+    }
+
     _regionPlayerCardsGfx.CleanUp();
     _regionOpponentCardsGfx.CleanUp();
     _regionTableCardsGfx.CleanUp();
@@ -794,6 +834,14 @@ void InvidoGfx::drawStaticScene() {
     _p_BtToggleFullscreen->DrawButton(_p_Screen);
 
     _p_balGfx->Draw(_p_Screen);
+
+    if (_isDragging) {
+        // keep the scene without the dragged card, then draw it on top
+        if (_p_ScreenBackbufferDrag != NULL) {
+            SDL_BlitSurface(_p_Screen, NULL, _p_ScreenBackbufferDrag, NULL);
+        }
+        _dragCardGfx.DrawCardPac(_p_Screen);
+    }
 
     updateTextureAsFlipScreen();
 }
@@ -1415,14 +1463,252 @@ LPErrInApp InvidoGfx::Show() {
 LPErrInApp InvidoGfx::handleGameLoopMouseDownEvent(SDL_Event* pEvent,
                                                    const SDL_Point& targetPos) {
     if (pEvent->button.button == SDL_BUTTON_LEFT) {
-        for (int i = 0; i < _regionPlayerCardsGfx.Size(); i++) {
-            CardGfx* pCard = _regionPlayerCardsGfx.Item(i);
-            if (pCard->MouseInCard(targetPos.x, targetPos.y)) {
-                clickOnPlayerCard(i);
-            }
-        }
+        // a single click only arms the drag, a double click plays the card
+        pointerDownOnCards(targetPos, pEvent->button.clicks >= 2);
     }
     return NULL;
+}
+
+#if HASTOUCH
+void InvidoGfx::handleGameLoopFingerDownEvent(SDL_Event* pEvent) {
+    SDL_Point pt;
+    GameSettings::GetSettings()->GetTouchPoint(pEvent->tfinger, &pt);
+    Uint64 now = SDL_GetTicks();
+    int cardIx = playerCardIxOnPoint(pt);
+    bool isDoubleTap = (cardIx >= 0 && cardIx == _lastTapCardIx &&
+                        now < _lastTapTimestamp + DOUBLE_TAP_MS);
+    if (isDoubleTap) {
+        // a third tap starts a new sequence
+        _lastTapTimestamp = 0;
+        _lastTapCardIx = -1;
+    } else {
+        _lastTapTimestamp = now;
+        _lastTapCardIx = cardIx;
+    }
+    pointerDownOnCards(pt, isDoubleTap);
+}
+
+void InvidoGfx::handleGameLoopFingerMotionEvent(SDL_Event* pEvent) {
+    SDL_Point pt;
+    GameSettings::GetSettings()->GetTouchPoint(pEvent->tfinger, &pt);
+    pointerMoveOnCards(pt);
+}
+
+void InvidoGfx::handleGameLoopFingerUpEvent(SDL_Event* pEvent) {
+    pointerUpOnCards();
+}
+#endif
+
+int InvidoGfx::playerCardIxOnPoint(const SDL_Point& pt) {
+    for (int i = 0; i < _regionPlayerCardsGfx.Size(); i++) {
+        CardGfx* pCard = _regionPlayerCardsGfx.Item(i);
+        if (pCard->MouseInCard(pt.x, pt.y)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+bool InvidoGfx::canDragPlayerCard(int cardIx) {
+    if (_state != eState::IN_GAME || !_isPlayerCanPlay) {
+        return false;
+    }
+    if (cardIx < 0 || cardIx >= _regionPlayerCardsGfx.Size()) {
+        return false;
+    }
+    CardGfx* pCard = _regionPlayerCardsGfx.Item(cardIx);
+    return pCard != NULL && pCard->State == CardGfx::CSW_ST_VISIBLE;
+}
+
+void InvidoGfx::pointerDownOnCards(const SDL_Point& pt, bool isDoubleClick) {
+    if (_isDragging) {
+        return;  // wait for the drop
+    }
+    _dragCardIx = -1;
+    int cardIx = playerCardIxOnPoint(pt);
+    if (cardIx < 0) {
+        return;
+    }
+    if (isDoubleClick) {
+        clickOnPlayerCard(cardIx);
+        return;
+    }
+    if (!canDragPlayerCard(cardIx)) {
+        return;
+    }
+    CardGfx* pCard = _regionPlayerCardsGfx.Item(cardIx);
+    _dragCardIx = cardIx;
+    _dragStartPt = pt;
+    _dragGrabOffset.x = pt.x - pCard->X();
+    _dragGrabOffset.y = pt.y - pCard->Y();
+}
+
+void InvidoGfx::pointerMoveOnCards(const SDL_Point& pt) {
+    if (_dragCardIx < 0) {
+        return;
+    }
+    if (!_isDragging) {
+        if (SDL_abs(pt.x - _dragStartPt.x) < DRAG_START_THRESHOLD &&
+            SDL_abs(pt.y - _dragStartPt.y) < DRAG_START_THRESHOLD) {
+            return;  // still a click
+        }
+        if (!canDragPlayerCard(_dragCardIx)) {
+            _dragCardIx = -1;
+            return;
+        }
+        startDrag();
+        if (!_isDragging) {
+            return;
+        }
+    }
+    _dragCardGfx.SetCardLoc(pt.x - _dragGrabOffset.x,
+                            pt.y - _dragGrabOffset.y);
+    drawDragCard();
+}
+
+void InvidoGfx::startDrag() {
+    CardGfx* pCard = _regionPlayerCardsGfx.Item(_dragCardIx);
+    _dragCardGfx.Copy(pCard);
+    LPErrInApp err = _dragCardGfx.SetIdx(pCard->Index(), _deckType);
+    if (err != NULL) {
+        TRACE_DEBUG("startDrag: %s\n", err->ErrorText.c_str());
+        _dragCardIx = -1;
+        return;
+    }
+    _dragCardGfx.State = CardGfx::CSW_ST_VISIBLE;
+
+    if (_p_ScreenBackbufferDrag != NULL &&
+        (_p_ScreenBackbufferDrag->w != _p_Screen->w ||
+         _p_ScreenBackbufferDrag->h != _p_Screen->h ||
+         _p_ScreenBackbufferDrag->format != _p_Screen->format)) {
+        SDL_DestroySurface(_p_ScreenBackbufferDrag);
+        _p_ScreenBackbufferDrag = NULL;
+    }
+    if (_p_ScreenBackbufferDrag == NULL) {
+        _p_ScreenBackbufferDrag =
+            SDL_CreateSurface(_p_Screen->w, _p_Screen->h, _p_Screen->format);
+        if (_p_ScreenBackbufferDrag == NULL) {
+            TRACE_DEBUG("startDrag: cannot create back buffer: %s\n",
+                        SDL_GetError());
+            _dragCardIx = -1;
+            return;
+        }
+    }
+
+    TRACE_DEBUG("start drag card %s\n", pCard->Name());
+    // the card leaves the hand while it is dragged
+    pCard->State = CardGfx::CSW_ST_INVISIBLE;
+    _isDragging = true;
+#if HASMOUSE
+    // keep receiving the button up also outside the window
+    SDL_CaptureMouse(true);
+#endif
+    // draws the scene into the back buffer and the dragged card on top
+    drawStaticScene();
+}
+
+void InvidoGfx::drawDragCard() {
+    if (_p_ScreenBackbufferDrag != NULL) {
+        SDL_BlitSurface(_p_ScreenBackbufferDrag, NULL, _p_Screen, NULL);
+    }
+    _dragCardGfx.DrawCardPac(_p_Screen);
+    updateTextureAsFlipScreen();
+}
+
+// Ends the drag without any action and puts the card back in the hand.
+void InvidoGfx::cancelDrag() {
+    bool wasDragging = _isDragging;
+    if (_isDragging) {
+        if (_dragCardIx >= 0 && _dragCardIx < _regionPlayerCardsGfx.Size()) {
+            CardGfx* pCard = _regionPlayerCardsGfx.Item(_dragCardIx);
+            if (pCard->State == CardGfx::CSW_ST_INVISIBLE) {
+                pCard->State = CardGfx::CSW_ST_VISIBLE;
+            }
+        }
+#if HASMOUSE
+        SDL_CaptureMouse(false);
+#endif
+    }
+    _isDragging = false;
+    _dragCardIx = -1;
+    if (wasDragging) {
+        drawStaticScene();
+    }
+}
+
+static int rectOverlapArea(const SDL_Rect& r1, const SDL_Rect& r2) {
+    SDL_Rect rcRes;
+    if (!SDL_GetRectIntersection(&r1, &r2, &rcRes)) {
+        return 0;
+    }
+    return rcRes.w * rcRes.h;
+}
+
+InvidoGfx::eDropTarget InvidoGfx::findDropTarget() {
+    int w = _dragCardGfx.Width();
+    int h = _dragCardGfx.Height();
+    SDL_Rect rcDrag = {_dragCardGfx.X(), _dragCardGfx.Y(), w, h};
+    // the table holds the played cards side by side, also when it is empty
+    SDL_Rect rcTable = {
+        _regionTableCardsGfx.X(), _regionTableCardsGfx.Y(),
+        w + (NUM_CARDS_PLAYED - 1) * _regionTableCardsGfx.GetxOffset(), h};
+    SDL_Rect rcDeck = {_regionDeckRemainCardsGfx.X(),
+                       _regionDeckRemainCardsGfx.Y(), w, h};
+    for (int i = 0; i < _regionDeckRemainCardsGfx.Size(); i++) {
+        CardGfx* pCard = _regionDeckRemainCardsGfx.Item(i);
+        SDL_Rect rcCard = {pCard->X(), pCard->Y(), w, h};
+        SDL_GetRectUnion(&rcDeck, &rcCard, &rcDeck);
+    }
+
+    int areaTable = rectOverlapArea(rcDrag, rcTable);
+    int areaDeck = rectOverlapArea(rcDrag, rcDeck);
+    // at least a quarter of the card must cover the target
+    int minArea = (w * h) / 4;
+    if (areaTable >= areaDeck && areaTable >= minArea) {
+        return DROP_TABLE;
+    }
+    if (areaDeck > areaTable && areaDeck >= minArea) {
+        return DROP_DECK;
+    }
+    return DROP_NONE;
+}
+
+void InvidoGfx::pointerUpOnCards() {
+    if (_dragCardIx < 0) {
+        return;
+    }
+    int cardIx = _dragCardIx;
+    if (!_isDragging) {
+        // a simple click does nothing
+        _dragCardIx = -1;
+        return;
+    }
+    eDropTarget dropTarget = findDropTarget();
+    TRACE_DEBUG("drop card %d on target %d\n", cardIx, dropTarget);
+
+    // put the card back in the hand without redrawing: when the core accepts
+    // it, the played card callbacks redraw the scene
+    CardGfx* pCard = _regionPlayerCardsGfx.Item(cardIx);
+    if (pCard->State == CardGfx::CSW_ST_INVISIBLE) {
+        pCard->State = CardGfx::CSW_ST_VISIBLE;
+    }
+    _isDragging = false;
+    _dragCardIx = -1;
+#if HASMOUSE
+    SDL_CaptureMouse(false);
+#endif
+
+    if (dropTarget == DROP_TABLE) {
+        clickOnPlayerCard(cardIx);
+    } else if (dropTarget == DROP_DECK) {
+        vadoDentro(cardIx);
+    }
+    if (cardIx < _regionPlayerCardsGfx.Size() &&
+        _regionPlayerCardsGfx.Item(cardIx)->State ==
+            CardGfx::CSW_ST_VISIBLE) {
+        // no drop target or move refused: the card is back in the hand
+        drawStaticScene();
+    }
 }
 
 void InvidoGfx::clickOnPlayerCard(int iIndex) {
@@ -1453,11 +1739,16 @@ void InvidoGfx::vadoDentro(int cardIx) {
     CardGfx* pCard = _regionPlayerCardsGfx.Item(cardIx);
     if (_isPlayerCanPlay && pCard &&
         (pCard->State == CardGfx::CSW_ST_VISIBLE)) {
+        // set before the call: the core notifies ALG_PlayerHasVadoDentro
+        // synchronously
         _cardVadoDentroIndex = cardIx;
         CardSpec card;
         card.SetCardIndex(pCard->Index());
-        _p_InvidoCore->VaDentro(PLAYER_ME, card);
-        _isPlayerCanPlay = false;
+        if (_p_CoreGame && _p_CoreGame->VaDentro(_playerGuiIndex, card)) {
+            _isPlayerCanPlay = false;
+        } else {
+            _cardVadoDentroIndex = -1;
+        }
     }
 }
 
@@ -1504,6 +1795,10 @@ bool InvidoGfx::moveCardToTable(CardRegionGfx& cardRegion, int cardIndex) {
 
 void InvidoGfx::handleGameLoopMouseMoveEvent(SDL_Event* pEvent,
                                              const SDL_Point& targetPos) {
+    pointerMoveOnCards(targetPos);
+    if (_isDragging) {
+        return;  // the dragged card owns the screen updates
+    }
     bool statusChanged = false;
     for (int i = 0; i < NUMOFBUTTON; i++) {
         statusChanged =
@@ -1526,6 +1821,9 @@ LPErrInApp InvidoGfx::handleGameLoopMouseUpEvent(SDL_Event* pEvent,
     _p_BtQuit->MouseUp(pEvent, targetPos);
     _p_BtNewGame->MouseUp(pEvent, targetPos);
     _p_BtToggleFullscreen->MouseUp(pEvent, targetPos);
+    if (pEvent->button.button == SDL_BUTTON_LEFT) {
+        pointerUpOnCards();
+    }
     return NULL;
 }
 
@@ -2125,6 +2423,8 @@ void InvidoGfx::ALG_NewGiocata(const VCT_CARDSPEC& vctCards, Uint8 playerIx) {
 
     SDL_assert(vctCards.size() == NUM_CARDS_HAND);
 
+    cancelDrag();
+    _lastTapCardIx = -1;
     _regionPlayerCardsGfx.CleanUp();
     _regionOpponentCardsGfx.CleanUp();
     _regionTableCardsGfx.CleanUp();
