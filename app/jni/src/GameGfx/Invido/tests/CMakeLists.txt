@@ -84,9 +84,16 @@ get_filename_component(
     ABSOLUTE
 )
 file(TO_CMAKE_PATH "${INVIDO_TEST_MATCH_FIXTURE}" INVIDO_TEST_MATCH_FIXTURE)
+get_filename_component(
+    INVIDO_TEST_SCORE_FIXTURE
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../../matches/Invido-match-issue_score.json_ref"
+    ABSOLUTE
+)
+file(TO_CMAKE_PATH "${INVIDO_TEST_SCORE_FIXTURE}" INVIDO_TEST_SCORE_FIXTURE)
 target_compile_definitions(${PROJECT_NAME} PRIVATE
     DATA_PREFIX="data/"
     "INVIDO_TEST_MATCH_FIXTURE=\"${INVIDO_TEST_MATCH_FIXTURE}\""
+    "INVIDO_TEST_SCORE_FIXTURE=\"${INVIDO_TEST_SCORE_FIXTURE}\""
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

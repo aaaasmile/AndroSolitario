@@ -142,18 +142,18 @@ void MatchStateWithScore::ManoEnd() {
             _playerWonsHand = player_2;
             _vctManoInfo[manoTerminatedIndex]._playerIndex = player_2;
         }
-        if (_manoRound >= NUM_CARDS_HAND) {
-            // giocata is terminated
-            if (_isManoPatatda && (_playerFirstHand == NOT_VALID_INDEX)) {
-                // strange case all hands was patada. Giocata is also patada.
-                _eIsGiocataEnd = GES_PATADA;
-                _playerGiocataWin = NOT_VALID_INDEX;
-                GiocataPatada();
-            } else {
-                // giocata winner must be already defined
-                SDL_assert(_playerGiocataWin != NOT_VALID_INDEX);
-                GiocataEndWithWinner(_playerGiocataWin);
-            }
+        if (_eIsGiocataEnd == GES_HAVE_WINNER) {
+            // giocata is terminated with a winner, also before the last mano
+            // (e.g. two mani won): assign the points now
+            SDL_assert(_playerGiocataWin != NOT_VALID_INDEX);
+            GiocataEndWithWinner(_playerGiocataWin);
+        } else if (_manoRound >= NUM_CARDS_HAND) {
+            // giocata is terminated without a winner: all hands was patada.
+            // Giocata is also patada.
+            SDL_assert(_isManoPatatda && _playerFirstHand == NOT_VALID_INDEX);
+            _eIsGiocataEnd = GES_PATADA;
+            _playerGiocataWin = NOT_VALID_INDEX;
+            GiocataPatada();
         }
     } else {
         SDL_assert(0);
