@@ -103,7 +103,7 @@ static void animBeginGiocataInfo_Reset(LPanimBeginGiocataInfo self) {
     self->lastStepTicks = 0;
 }
 
-// Animation at the end of a mano (state ANIMATE_END_GIOCATA).
+// Animation at the end of a mano (state ANIMATE_END_MANO).
 // Phase 1: the cards played move on x towards each other.
 // Phase 2: the joined cards fly to the trick winner (down for player 0, up
 // for player 1, left for a patada) until they leave the screen.
@@ -134,6 +134,32 @@ static void animEndManoInfo_Reset(LPanimEndManoInfo self) {
     self->sceneSaved = false;
     self->frameCount = 0;
     self->lastStepTicks = 0;
+}
+
+// Animation at the end of a giocata (state ANIMATE_END_GIOCATA).
+// The leds of the winner flash (green, or blue for a patada) for a while, then
+// the end giocata message box is shown.
+typedef struct animEndGiocataInfo {
+    Uint8 playerIx = 0;
+    bool isPata = false;
+    bool flash = true;
+    Uint64 startTicks = 0;
+    Uint64 lastFlashTicks = 0;
+    STRING strMsg;  // message box text shown when the animation is over
+}* LPanimEndGiocataInfo;
+
+static const Uint64 ANIM_END_GIOCATA_DURATION_MS = 1000;
+static const Uint64 ANIM_END_GIOCATA_FLASH_MS = 90;
+
+static animEndGiocataInfo g_animEndGiocataInfo;
+
+static void animEndGiocataInfo_Reset(LPanimEndGiocataInfo self) {
+    self->playerIx = 0;
+    self->isPata = false;
+    self->flash = true;
+    self->startTicks = 0;
+    self->lastFlashTicks = 0;
+    self->strMsg = "";
 }
 
 // Victory animation (states START_VICTORY, NEW_CARD_VICTORY, IN_CARD_VICTORY),
@@ -742,7 +768,7 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
         return NULL;  // NextAction resumes on the next tick
     }
 
-    if (_state == eState::ANIMATE_END_GIOCATA) {
+    if (_state == eState::ANIMATE_END_MANO) {
         if (!animateManoEndStep()) {
             return NULL;  // keep animating, no NextAction
         }
@@ -752,6 +778,21 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
         // restore the scene
         drawStaticScene();
         return NULL;  // NextAction resumes on the next tick
+    }
+
+    if (_state == eState::ANIMATE_END_GIOCATA) {
+        if (!animGiocataEndStep()) {
+            return NULL;  // keep animating, no NextAction
+        }
+        TRACE_DEBUG("animGiocataEnd - end\n");
+        // copy: the reset clears the message
+        STRING strMsg = g_animEndGiocataInfo.strMsg;
+        animEndGiocataInfo_Reset(&g_animEndGiocataInfo);
+        // the message box is shown over the leds of the last frame
+        _stateAfter = eState::IN_GAME;
+        _state = eState::IN_MSGBOX;
+        showOkMsgBox(strMsg.c_str());
+        return NULL;  // NextAction resumes after the message box
     }
 
     if (_state == eState::IN_GAME || _state == eState::DELAY_ACTION) {
@@ -1212,7 +1253,7 @@ bool InvidoGfx::animateBeginGiocataStep() {
     return pInfo->currCard >= NUM_CARDS_HAND;
 }
 
-// Prepares the mano end animation and switches to ANIMATE_END_GIOCATA.
+// Prepares the mano end animation and switches to ANIMATE_END_MANO.
 // The frames are drawn by animateManoEndStep() from HandleIterate.
 // playerIx is the trick winner, any index outside the table means patada.
 void InvidoGfx::animateManoEnd(Uint8 playerIx) {
@@ -1249,7 +1290,7 @@ void InvidoGfx::animateManoEnd(Uint8 playerIx) {
     g_animEndManoInfo.cards[1]._vy = 0;
     g_animEndManoInfo.cards[1]._vx = -ANIM_END_MANO_PHASE1_SPEED;
     g_animEndManoInfo.playerIx = playerIx;
-    _state = eState::ANIMATE_END_GIOCATA;
+    _state = eState::ANIMATE_END_MANO;
 }
 
 // One frame of the mano end animation. Returns true when the animation is
@@ -1322,10 +1363,38 @@ bool InvidoGfx::animateManoEndStep() {
     return isEnd;
 }
 
-void InvidoGfx::animGiocataEnd(Uint8 playerIx, bool bIsPata) {
+// Prepares the giocata end animation and switches to ANIMATE_END_GIOCATA.
+// The frames are drawn by animGiocataEndStep() from HandleIterate, which shows
+// the message box strMsg when the animation is over.
+void InvidoGfx::animGiocataEnd(Uint8 playerIx, bool bIsPata,
+                               const STRING& strMsg) {
+    TRACE_DEBUG("animGiocataEnd - begin\n");
+    if (_state != eState::IN_GAME) {
+        // never override FADING_OUT / DELAY_ACTION ...: no animation, only
+        // the message box
+        _stateAfter = eState::IN_GAME;
+        _state = eState::IN_MSGBOX;
+        showOkMsgBox(strMsg.c_str());
+        return;
+    }
+    animEndGiocataInfo_Reset(&g_animEndGiocataInfo);
+    g_animEndGiocataInfo.playerIx = playerIx;
+    g_animEndGiocataInfo.isPata = bIsPata;
+    g_animEndGiocataInfo.strMsg = strMsg;
+    g_animEndGiocataInfo.startTicks = SDL_GetTicks();
+    g_animEndGiocataInfo.lastFlashTicks = g_animEndGiocataInfo.startTicks;
+    _state = eState::ANIMATE_END_GIOCATA;
+}
+
+// One frame of the giocata end animation. Returns true when the animation is
+// over.
+bool InvidoGfx::animGiocataEndStep() {
+    LPanimEndGiocataInfo pInfo = &g_animEndGiocataInfo;
+    Uint8 playerIx = pInfo->playerIx;
+    bool bIsPata = pInfo->isPata;
+    bool bFlash = pInfo->flash;
     SDL_Rect destWIN;
     SDL_Rect destLOS;
-    bool bFlash = true;
     int iCooYA = _playerNameBarY + 5;
     int iCooYB = 20;
 
@@ -1387,6 +1456,13 @@ void InvidoGfx::animGiocataEnd(Uint8 playerIx, bool bIsPata) {
         }
     }
     updateTextureAsFlipScreen();
+
+    Uint64 now = SDL_GetTicks();
+    if (now - pInfo->lastFlashTicks > ANIM_END_GIOCATA_FLASH_MS) {
+        pInfo->flash = !pInfo->flash;
+        pInfo->lastFlashTicks = now;
+    }
+    return now - pInfo->startTicks >= ANIM_END_GIOCATA_DURATION_MS;
 }
 
 bool InvidoGfx::isInVictoryState() {
@@ -1843,6 +1919,7 @@ void InvidoGfx::clickOnPlayerCard(int iIndex) {
     TRACE_DEBUG("card clicked %d\n", iIndex);
     if (_state == eState::DELAY_ACTION ||
         _state == eState::ANIMATE_BEGIN_GIOCATA ||
+        _state == eState::ANIMATE_END_MANO ||
         _state == eState::ANIMATE_END_GIOCATA) {
         TRACE_DEBUG("card click ignored during delay\n");
         return;
@@ -1862,6 +1939,7 @@ void InvidoGfx::vadoDentro(int cardIx) {
     TRACE_DEBUG("Card vado dentro %d\n", cardIx);
     if (_state == eState::DELAY_ACTION ||
         _state == eState::ANIMATE_BEGIN_GIOCATA ||
+        _state == eState::ANIMATE_END_MANO ||
         _state == eState::ANIMATE_END_GIOCATA) {
         TRACE_DEBUG("vado dentro ignored during delay\n");
         return;
@@ -2386,6 +2464,7 @@ void InvidoGfx::setCmdButton(size_t iButtonIndex, eSayPlayer eSay,
 void InvidoGfx::ButCmdClicked(int iButID) {
     if (_state == eState::DELAY_ACTION ||
         _state == eState::ANIMATE_BEGIN_GIOCATA ||
+        _state == eState::ANIMATE_END_MANO ||
         _state == eState::ANIMATE_END_GIOCATA) {
         TRACE_DEBUG("command button ignored during delay\n");
         return;
@@ -2715,10 +2794,8 @@ void InvidoGfx::ALG_GiocataEnd(I_MatchScore* pScore) {
     }
     _isPlayerCanPlay = false;
     drawStaticScene();
-    animGiocataEnd(playerWinnerIx, bIsPata);
-    _stateAfter = eState::IN_GAME;
-    _state = eState::IN_MSGBOX;
-    showOkMsgBox(strMsgFinGiocata.c_str());
+    // the message box is shown at the end of the animation
+    animGiocataEnd(playerWinnerIx, bIsPata, strMsgFinGiocata);
 }
 
 LPErrInApp InvidoGfx::saveMatchHighScore(I_MatchScore* pScore) {

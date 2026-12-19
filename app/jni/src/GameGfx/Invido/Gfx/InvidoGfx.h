@@ -44,6 +44,7 @@ class InvidoGfx : public I_ALG_Player {
         IN_GAME,
         DELAY_ACTION,
         ANIMATE_BEGIN_GIOCATA,
+        ANIMATE_END_MANO,
         ANIMATE_END_GIOCATA,
         START_VICTORY,
         NEW_CARD_VICTORY,
@@ -167,7 +168,8 @@ class InvidoGfx : public I_ALG_Player {
     void guiPlayerTurn(int iPlayer);
     void showCurrentScore();
     void showPointsPlayer(Uint8 playerIx, VCT_INT& vct_Points, int iX_grid);
-    void animGiocataEnd(Uint8 playerIx, bool bIsPata);
+    void animGiocataEnd(Uint8 playerIx, bool bIsPata, const STRING& strMsg);
+    bool animGiocataEndStep();
     void enableCmds();
     void setCmdButton(size_t iButtonIndex, eSayPlayer eSay, LPCSTR strCaption);
     void enableOnlyCmdButtons(size_t iNumButt);
