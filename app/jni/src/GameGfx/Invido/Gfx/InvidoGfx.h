@@ -44,6 +44,9 @@ class InvidoGfx : public I_ALG_Player {
         IN_GAME,
         DELAY_ACTION,
         ANIMATE_BEGIN_GIOCATA,
+        START_VICTORY,
+        NEW_CARD_VICTORY,
+        IN_CARD_VICTORY,
         ASK_FOR_NEW_GAME,
         DO_NEWGAME,
         IN_MSGBOX,
@@ -92,6 +95,7 @@ class InvidoGfx : public I_ALG_Player {
     void BtQuitClick();
     void BtNewGameClick();
     void BtToggleFullscreenClick();
+    LPErrInApp VictoryAnimationIterate();
 
     void InitInvidoVsCPU();
     void INP_PlayerSay(eSayPlayer eSay);
@@ -120,7 +124,9 @@ class InvidoGfx : public I_ALG_Player {
     // I_ALG_Player interface - end
 
    private:
-    int animateCards();
+    bool isInVictoryState();
+    void startVictoryAnimation(eState stateAfterVictory);
+    void endVictoryAnimation();
     void drawStaticScene();
     void initButtons();
     void createRegionsInit();
@@ -209,6 +215,7 @@ class InvidoGfx : public I_ALG_Player {
     eState _stateAfter;
     eState _stateAfterYes;
     eState _stateAfterNo;
+    eState _stateAfterVictory;
     UpdateScreenCb _fnUpdateScreen;
     SDL_Window* _p_Window;
     HighScoreInvidoGfx* _p_HighScoreGfx;

@@ -98,6 +98,25 @@ static void animBeginGiocataInfo_Reset(LPanimBeginGiocataInfo self) {
     self->lastStepTicks = 0;
 }
 
+// Victory animation (states START_VICTORY, NEW_CARD_VICTORY, IN_CARD_VICTORY),
+// same as in SolitarioGfx: random cards fall and bounce across the screen
+// until the user presses a key or clicks.
+typedef struct victoryInfo {
+    int rotation = 0;
+    int id = 0;
+    int x = 0;
+    int y = 0;
+    int xspeed = 0;
+    int yspeed = 0;
+    int gravity = 1;
+    float bounce = 0.8f;
+    int max_y = 0;
+}* LPvictoryInfo;
+
+static victoryInfo g_victoryInfo;
+
+static void victoryInfo_Reset(LPvictoryInfo self) { *self = victoryInfo(); }
+
 static void fncBind_ButtonClicked(void* self, int iVal) {
     InvidoGfx* pInvidoGfx = (InvidoGfx*)self;
     pInvidoGfx->ButCmdClicked(iVal);
@@ -160,6 +179,7 @@ InvidoGfx::InvidoGfx()
     _stateAfter = eState::IN_GAME;
     _stateAfterYes = eState::IN_GAME;
     _stateAfterNo = eState::IN_GAME;
+    _stateAfterVictory = eState::IN_GAME;
     _fnUpdateScreen.tc = NULL;
     _fnUpdateScreen.self = NULL;
 }
@@ -428,6 +448,30 @@ LPErrInApp InvidoGfx::HandleEvent(SDL_Event* pEvent,
         return ERR_UTIL::ErrorCreate("Invido core is not initialized");
     }
 
+    if (isInVictoryState()) {
+        switch (pEvent->type) {
+            case SDL_EVENT_QUIT:
+                endVictoryAnimation();
+                _state = eState::FADING_OUT;
+                return NULL;
+            case SDL_EVENT_KEY_DOWN:
+                if (pEvent->key.key == SDLK_ESCAPE ||
+                    pEvent->key.key == SDLK_SPACE ||
+                    pEvent->key.key == SDLK_RETURN) {
+                    endVictoryAnimation();
+                    return NULL;
+                }
+                break;
+            case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            case SDL_EVENT_FINGER_DOWN:
+                endVictoryAnimation();
+                return NULL;
+            default:
+                break;
+        }
+        return NULL;
+    }
+
     if (_state == eState::IN_MSGBOX) {
         return _p_MsgBox->HandleEvent(pEvent, targetPos);
     }
@@ -459,8 +503,12 @@ LPErrInApp InvidoGfx::HandleEvent(SDL_Event* pEvent,
                 return NULL;
             }
             if (pEvent->key.key == SDLK_A) {
-                TRACE_DEBUG("[InvidoGfx - event] animation cards\n");
-                animateCards();
+                TRACE_DEBUG("[InvidoGfx - event] animation victory\n");
+                if (_state == eState::IN_GAME ||
+                    _state == eState::DELAY_ACTION) {
+                    startVictoryAnimation(_state);
+                }
+                return NULL;
             }
             if (pEvent->key.key == SDLK_N) {
                 TRACE_DEBUG("[InvidoGfx - event] ask for a new game\n");
@@ -536,6 +584,7 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
     if (_state == eState::DO_NEWGAME) {
         delayInfo_Reset(&g_delayInfo);
         animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
+        victoryInfo_Reset(&g_victoryInfo);
         InitInvidoVsCPU();
         _p_InvidoCore->NewMatch();
         _state = eState::FIRST_SCENE;
@@ -592,6 +641,10 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
             }
         }
         return NULL;
+    }
+
+    if (isInVictoryState()) {
+        return VictoryAnimationIterate();
     }
 
     if (_state == eState::ANIMATE_BEGIN_GIOCATA) {
@@ -684,6 +737,7 @@ void InvidoGfx::cleanup() {
     _p_Scene_background = NULL;
     delayInfo_Reset(&g_delayInfo);
     animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
+    victoryInfo_Reset(&g_victoryInfo);
 
     _regionPlayerCardsGfx.CleanUp();
     _regionOpponentCardsGfx.CleanUp();
@@ -1162,56 +1216,89 @@ void InvidoGfx::animGiocataEnd(Uint8 playerIx, bool bIsPata) {
     updateTextureAsFlipScreen();
 }
 
-int InvidoGfx::animateCards() {
-    // TODO animation with state
-    int rot;
-    int xspeed;
-    int yspeed;
+bool InvidoGfx::isInVictoryState() {
+    return (_state == eState::IN_CARD_VICTORY ||
+            _state == eState::START_VICTORY ||
+            _state == eState::NEW_CARD_VICTORY);
+}
 
-    int GRAVITY = 1;
-    int MAXY = _p_Screen->h;
-    float BOUNCE = 0.8f;
-    CardGfx cardGfx;
+void InvidoGfx::startVictoryAnimation(eState stateAfterVictory) {
+    _stateAfterVictory = stateAfterVictory;
+    _state = eState::START_VICTORY;
+}
 
-    rot = (int)SDL_rand(2);
-    LPErrInApp err =
-        cardGfx.SetIdx((int)SDL_rand(_deckType.GetNumCards()), _deckType);
-    if (err != NULL) {
-        SDL_assert(0);
-        return -1;
+void InvidoGfx::endVictoryAnimation() {
+    victoryInfo_Reset(&g_victoryInfo);
+    _state = _stateAfterVictory;
+    _stateAfterVictory = eState::IN_GAME;
+    // restore the scene covered by the falling cards
+    drawStaticScene();
+}
+
+LPErrInApp InvidoGfx::VictoryAnimationIterate() {
+    if (!isInVictoryState()) {
+        return ERR_UTIL::ErrorCreate(
+            "[VictoryAnimation] called in wrong state");
     }
-    cardGfx.SetWidth(_p_DeckLoader->GetCardWidth());
-    cardGfx.SetHeight(_p_DeckLoader->GetCardHeight());
-    cardGfx.SetScaleFactor(_scaleFactor);
-    cardGfx.SetDeckSurface(_p_DeckLoader->GetDeckSurface());
+    LPvictoryInfo pVict = &g_victoryInfo;
 
-    cardGfx._x = (int)SDL_rand(_p_Screen->w);
-    cardGfx._y = (int)SDL_rand(_p_Screen->h / 2);
-
-    if (rot) {
-        xspeed = -4;
-    } else {
-        xspeed = 4;
-    }
-
-    yspeed = 0;
-
-    yspeed = yspeed + GRAVITY;
-    cardGfx._x += xspeed;
-    cardGfx._y += yspeed;
-
-    if (cardGfx._y + _p_DeckLoader->GetCardHeight() > MAXY) {
-        cardGfx._y = MAXY - _p_DeckLoader->GetCardHeight();
-        yspeed = (int)(-yspeed * BOUNCE);
+    if (_state == eState::START_VICTORY) {
+        TRACE("Victory animation - Start \n");
+        victoryInfo_Reset(pVict);
+        pVict->max_y = _p_Screen->h;
+        drawStaticScene();
+        _state = eState::NEW_CARD_VICTORY;
+        return NULL;
     }
 
-    cardGfx.DrawCard(_p_Screen);
+    if (_state == eState::NEW_CARD_VICTORY) {
+        pVict->rotation = (int)SDL_rand(2);
+        pVict->id = (int)SDL_rand(_deckType.GetNumCards());
+        pVict->x = (int)SDL_rand(_p_Screen->w);
+        pVict->y = (int)SDL_rand(_p_Screen->h / 2);
 
-    if ((cardGfx._x + 73 > 0) && (cardGfx._x < _p_Screen->w)) {
-        // TODO set animateCards state end
+        if (pVict->rotation) {
+            pVict->xspeed = -4;
+        } else {
+            pVict->xspeed = 4;
+        }
+        pVict->yspeed = 0;
+        _state = eState::IN_CARD_VICTORY;
     }
 
-    return 0;
+    if (_state == eState::IN_CARD_VICTORY) {
+        pVict->yspeed = pVict->yspeed + pVict->gravity;
+        pVict->x += pVict->xspeed;
+        pVict->y += pVict->yspeed;
+
+        if (pVict->y + _p_DeckLoader->GetCardHeight() > pVict->max_y) {
+            pVict->y = pVict->max_y - _p_DeckLoader->GetCardHeight();
+            pVict->yspeed = int(-pVict->yspeed * pVict->bounce);
+        }
+
+        CardGfx cardGfx;
+        LPErrInApp err = cardGfx.SetIdx(pVict->id, _deckType);
+        if (err != NULL) {
+            return err;
+        }
+        cardGfx.SetWidth(_p_DeckLoader->GetCardWidth());
+        cardGfx.SetHeight(_p_DeckLoader->GetCardHeight());
+        cardGfx.SetScaleFactor(_scaleFactor);
+        cardGfx.SetDeckSurface(_p_DeckLoader->GetDeckSurface());
+        cardGfx._x = pVict->x;
+        cardGfx._y = pVict->y;
+        err = cardGfx.DrawCardPac(_p_Screen);
+        if (err != NULL) {
+            return err;
+        }
+        updateTextureAsFlipScreen();
+
+        if ((pVict->x + _p_DeckLoader->GetCardWidth() <= 0) ||
+            (pVict->x >= _p_Screen->w)) {
+            _state = eState::NEW_CARD_VICTORY;
+        }
+    }
+    return NULL;
 }
 
 void InvidoGfx::showOkMsgBox(LPCSTR strText) {
@@ -2201,7 +2288,14 @@ void InvidoGfx::ALG_MatchEnd(I_MatchScore* pScore) {
 
     drawStaticScene();
 
-    _stateAfter = eState::ASK_FOR_NEW_GAME;
+    if (playerIx == _playerGuiIndex) {
+        // the player has won: victory animation after the message box, then
+        // ask for a new game
+        _stateAfter = eState::START_VICTORY;
+        _stateAfterVictory = eState::ASK_FOR_NEW_GAME;
+    } else {
+        _stateAfter = eState::ASK_FOR_NEW_GAME;
+    }
     _state = eState::IN_MSGBOX;
     showOkMsgBox(buff);
 
