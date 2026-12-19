@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <time.h>
 
+#include <algorithm>
+
 #include "../Core/InvidoCore.h"
 #include "../Core/InvidoCoreDef.h"
 #include "../Core/Mazzo.h"
@@ -2161,10 +2163,15 @@ void InvidoGfx::showPointsPlayer(Uint8 playerIx, VCT_INT& vct_Points,
                 dest.h = _p_AnImages[IMG_CANELA_OBL]->h;
                 SDL_BlitSurface(_p_AnImages[IMG_CANELA_OBL], NULL, _p_Screen,
                                 &dest);
-                if (iEggOnLine != 1) {
-                    iY_NextCanela += dest.h + 3;
+                // always move below the completed bundle; with a half-filled
+                // egg line, also stay below that line (never overlap)
+                int iBelowBundle = iY_NextCanela + dest.h + 3;
+                if (iEggOnLine == 1) {
+                    int iBelowEgg =
+                        iY_NextEgg + _p_AnImages[IMG_UOVO]->h + 3;
+                    iY_NextCanela = std::max(iBelowBundle, iBelowEgg);
                 } else {
-                    iY_NextCanela = iY_NextEgg + _p_AnImages[IMG_UOVO]->h + 3;
+                    iY_NextCanela = iBelowBundle;
                 }
                 iCaneliOnLine = 0;
             } else {

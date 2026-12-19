@@ -1,0 +1,4867 @@
+{
+  "Actions": [
+    {
+      "Action": "Started",
+      "Player": 1,
+      "Sequence": 0,
+      "Source": "Partita"
+    },
+    {
+      "Action": "MatchStarted",
+      "Player": 1,
+      "Sequence": 1,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Started",
+      "Player": 1,
+      "Sequence": 2,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        22,
+        16,
+        21,
+        2,
+        17,
+        9,
+        28,
+        31,
+        5,
+        30,
+        32,
+        10,
+        19,
+        36,
+        29,
+        11,
+        12,
+        7,
+        26,
+        25,
+        0,
+        35,
+        6,
+        38,
+        39,
+        37,
+        8,
+        18,
+        27,
+        15,
+        1,
+        20
+      ],
+      "Sequence": 3,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        20,
+        1,
+        15
+      ],
+      "Player": 1,
+      "Sequence": 4,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        27,
+        18,
+        8
+      ],
+      "Player": 0,
+      "Sequence": 5,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 6,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 1,
+      "CardName": "Due di bastoni",
+      "Player": 1,
+      "Sequence": 7,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 8,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 9,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 0,
+      "Sequence": 10,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 1,
+      "Sequence": 11,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 1,
+      "Sequence": 12,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        11,
+        18,
+        5,
+        36,
+        8,
+        9,
+        37,
+        1,
+        28,
+        26,
+        27,
+        10,
+        6,
+        30,
+        35,
+        25,
+        29,
+        38,
+        0,
+        17,
+        15,
+        31,
+        21,
+        2,
+        32,
+        16,
+        19,
+        20,
+        22,
+        7,
+        39,
+        12
+      ],
+      "Sequence": 13,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        12,
+        39,
+        7
+      ],
+      "Player": 1,
+      "Sequence": 14,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        22,
+        20,
+        19
+      ],
+      "Player": 0,
+      "Sequence": 15,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 16,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 17,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 18,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 19,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 20,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 12,
+      "CardName": "Tre di  coppe",
+      "Player": 1,
+      "Sequence": 21,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 22,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 19,
+      "CardName": " Re di  coppe",
+      "Player": 0,
+      "Sequence": 23,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 24,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 25,
+      "Source": "Engine"
+    },
+    {
+      "Action": "VaDentro",
+      "Card": 7,
+      "Player": 1,
+      "Sequence": 26,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 27,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 20,
+      "CardName": "Asso di  denari",
+      "Player": 0,
+      "Sequence": 28,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 29,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 30,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 31,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 32,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 11,
+      "SayWhat": "SP_GIOCA",
+      "Sequence": 33,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_CHANGESCORE",
+      "Parameter": 3,
+      "Sequence": 34,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 35,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 22,
+      "CardName": "Tre di  denari",
+      "Player": 0,
+      "Sequence": 36,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 37,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 38,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 39,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 40,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 41,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 42,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 43,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 44,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 45,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 46,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 47,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 48,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 49,
+      "Source": "Engine"
+    },
+    {
+      "Action": "VaDentro",
+      "Card": 39,
+      "Player": 1,
+      "Sequence": 50,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 51,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 0,
+      "Sequence": 52,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 53,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        21,
+        38,
+        2,
+        17,
+        29,
+        15,
+        35,
+        19,
+        22,
+        6,
+        5,
+        11,
+        10,
+        27,
+        12,
+        9,
+        37,
+        25,
+        30,
+        1,
+        20,
+        7,
+        8,
+        36,
+        26,
+        16,
+        32,
+        18,
+        0,
+        39,
+        28,
+        31
+      ],
+      "Sequence": 54,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        31,
+        28,
+        39
+      ],
+      "Player": 0,
+      "Sequence": 55,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        0,
+        18,
+        32
+      ],
+      "Player": 1,
+      "Sequence": 56,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 57,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 39,
+      "CardName": " Re di  spade",
+      "Player": 0,
+      "Sequence": 58,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 59,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 60,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 61,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 62,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 0,
+      "Sequence": 63,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 1,
+      "Sequence": 64,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 1,
+      "Sequence": 65,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        2,
+        8,
+        39,
+        26,
+        22,
+        16,
+        10,
+        17,
+        11,
+        5,
+        18,
+        1,
+        36,
+        30,
+        15,
+        20,
+        0,
+        7,
+        27,
+        32,
+        29,
+        37,
+        31,
+        9,
+        38,
+        28,
+        21,
+        6,
+        12,
+        35,
+        19,
+        25
+      ],
+      "Sequence": 66,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        25,
+        19,
+        35
+      ],
+      "Player": 1,
+      "Sequence": 67,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        12,
+        6,
+        21
+      ],
+      "Player": 0,
+      "Sequence": 68,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 69,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 19,
+      "CardName": " Re di  coppe",
+      "Player": 1,
+      "Sequence": 70,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 71,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 72,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 73,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 74,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 75,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 6,
+      "CardName": "Sette di bastoni",
+      "Player": 0,
+      "Sequence": 76,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 77,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 78,
+      "Source": "Engine"
+    },
+    {
+      "Action": "VaDentro",
+      "Card": 25,
+      "Player": 1,
+      "Sequence": 79,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 80,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 21,
+      "CardName": "Due di  denari",
+      "Player": 0,
+      "Sequence": 81,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 82,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 83,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 84,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 85,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 11,
+      "SayWhat": "SP_GIOCA",
+      "Sequence": 86,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_CHANGESCORE",
+      "Parameter": 3,
+      "Sequence": 87,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 88,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 12,
+      "CardName": "Tre di  coppe",
+      "Player": 0,
+      "Sequence": 89,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 90,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 91,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 92,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 93,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 94,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 95,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 96,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 97,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 98,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 99,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 100,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 101,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 102,
+      "Source": "Engine"
+    },
+    {
+      "Action": "VaDentro",
+      "Card": 35,
+      "Player": 1,
+      "Sequence": 103,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 104,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 0,
+      "Sequence": 105,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 106,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        37,
+        30,
+        20,
+        39,
+        6,
+        29,
+        9,
+        31,
+        25,
+        38,
+        8,
+        15,
+        35,
+        28,
+        26,
+        1,
+        16,
+        27,
+        32,
+        18,
+        19,
+        10,
+        7,
+        12,
+        0,
+        22,
+        21,
+        11,
+        5,
+        36,
+        17,
+        2
+      ],
+      "Sequence": 107,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        2,
+        17,
+        36
+      ],
+      "Player": 0,
+      "Sequence": 108,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        5,
+        11,
+        21
+      ],
+      "Player": 1,
+      "Sequence": 109,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 110,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 2,
+      "CardName": "Tre di bastoni",
+      "Player": 0,
+      "Sequence": 111,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 112,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 5,
+      "CardName": "Sei di bastoni",
+      "Player": 1,
+      "Sequence": 113,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 114,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 115,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 36,
+      "CardName": "Sette di  spade",
+      "Player": 0,
+      "Sequence": 116,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 117,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 11,
+      "CardName": "Due di  coppe",
+      "Player": 1,
+      "Sequence": 118,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 119,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 120,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 121,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 122,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 123,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 124,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 125,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 126,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 127,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 128,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 129,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 130,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 2,
+      "SayWhat": "SP_TRASMAS",
+      "Sequence": 131,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_CHANGESCORE",
+      "Parameter": 3,
+      "Sequence": 132,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 133,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 11,
+      "SayWhat": "SP_GIOCA",
+      "Sequence": 134,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_CHANGESCORE",
+      "Parameter": 6,
+      "Sequence": 135,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 136,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 21,
+      "CardName": "Due di  denari",
+      "Player": 1,
+      "Sequence": 137,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 138,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 17,
+      "CardName": "Fante di  coppe",
+      "Player": 0,
+      "Sequence": 139,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 140,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 1,
+      "Sequence": 141,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 1,
+      "Sequence": 142,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        37,
+        21,
+        36,
+        10,
+        28,
+        27,
+        1,
+        7,
+        9,
+        16,
+        18,
+        22,
+        38,
+        20,
+        35,
+        12,
+        11,
+        39,
+        5,
+        8,
+        2,
+        15,
+        30,
+        6,
+        32,
+        17,
+        25,
+        29,
+        26,
+        19,
+        0,
+        31
+      ],
+      "Sequence": 143,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        31,
+        0,
+        19
+      ],
+      "Player": 1,
+      "Sequence": 144,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        26,
+        29,
+        25
+      ],
+      "Player": 0,
+      "Sequence": 145,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 146,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 31,
+      "CardName": "Due di  spade",
+      "Player": 1,
+      "Sequence": 147,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 148,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 25,
+      "CardName": "Sei di  denari",
+      "Player": 0,
+      "Sequence": 149,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 150,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 151,
+      "Source": "Engine"
+    },
+    {
+      "Action": "VaDentro",
+      "Card": 19,
+      "Player": 1,
+      "Sequence": 152,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 153,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 154,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 0,
+      "Sequence": 155,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 1,
+      "Sequence": 156,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 1,
+      "Sequence": 157,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        22,
+        11,
+        8,
+        18,
+        38,
+        15,
+        6,
+        12,
+        2,
+        28,
+        20,
+        31,
+        30,
+        25,
+        16,
+        26,
+        0,
+        9,
+        36,
+        10,
+        17,
+        5,
+        27,
+        29,
+        39,
+        37,
+        19,
+        32,
+        35,
+        21,
+        7,
+        1
+      ],
+      "Sequence": 158,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        1,
+        7,
+        21
+      ],
+      "Player": 1,
+      "Sequence": 159,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        35,
+        32,
+        19
+      ],
+      "Player": 0,
+      "Sequence": 160,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 161,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 1,
+      "CardName": "Due di bastoni",
+      "Player": 1,
+      "Sequence": 162,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 163,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 164,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 165,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 166,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 167,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 35,
+      "CardName": "Sei di  spade",
+      "Player": 0,
+      "Sequence": 168,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 169,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 170,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 7,
+      "CardName": "Fante di bastoni",
+      "Player": 1,
+      "Sequence": 171,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 172,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 173,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 174,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 2,
+      "SayWhat": "SP_TRASMAS",
+      "Sequence": 175,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_CHANGESCORE",
+      "Parameter": 3,
+      "Sequence": 176,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 177,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_TRASMASNOEF",
+      "Sequence": 178,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_CHANGESCORE",
+      "Parameter": 6,
+      "Sequence": 179,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 180,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 11,
+      "SayWhat": "SP_GIOCA",
+      "Sequence": 181,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_CHANGESCORE",
+      "Parameter": 9,
+      "Sequence": 182,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 183,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 19,
+      "CardName": " Re di  coppe",
+      "Player": 0,
+      "Sequence": 184,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 185,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 186,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 32,
+      "CardName": "Tre di  spade",
+      "Player": 0,
+      "Sequence": 187,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 188,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 189,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 190,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 191,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 192,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 193,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 194,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 195,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 196,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 197,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 198,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 199,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 200,
+      "Source": "Engine"
+    },
+    {
+      "Action": "VaDentro",
+      "Card": 21,
+      "Player": 1,
+      "Sequence": 201,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 202,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 0,
+      "Sequence": 203,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 204,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        38,
+        15,
+        30,
+        39,
+        8,
+        19,
+        22,
+        2,
+        26,
+        37,
+        28,
+        10,
+        5,
+        9,
+        35,
+        36,
+        17,
+        18,
+        16,
+        27,
+        11,
+        32,
+        0,
+        12,
+        20,
+        1,
+        29,
+        21,
+        31,
+        7,
+        25,
+        6
+      ],
+      "Sequence": 205,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        6,
+        25,
+        7
+      ],
+      "Player": 0,
+      "Sequence": 206,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        31,
+        21,
+        29
+      ],
+      "Player": 1,
+      "Sequence": 207,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 208,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 209,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 0,
+      "Sequence": 210,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 1,
+      "Sequence": 211,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 1,
+      "Sequence": 212,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        2,
+        37,
+        27,
+        35,
+        7,
+        31,
+        11,
+        16,
+        5,
+        20,
+        18,
+        29,
+        22,
+        15,
+        28,
+        1,
+        25,
+        39,
+        6,
+        36,
+        9,
+        12,
+        30,
+        32,
+        0,
+        26,
+        21,
+        38,
+        19,
+        8,
+        10,
+        17
+      ],
+      "Sequence": 213,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        17,
+        10,
+        8
+      ],
+      "Player": 1,
+      "Sequence": 214,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        19,
+        38,
+        21
+      ],
+      "Player": 0,
+      "Sequence": 215,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 216,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 8,
+      "CardName": "Cavallo di bastoni",
+      "Player": 1,
+      "Sequence": 217,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 218,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 219,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 220,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 221,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 222,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 223,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 224,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 225,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 226,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 227,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 228,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 229,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 230,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 231,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 232,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 233,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 1,
+      "Sequence": 234,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 0,
+      "Sequence": 235,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 236,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        17,
+        10,
+        6,
+        29,
+        26,
+        5,
+        11,
+        2,
+        25,
+        18,
+        28,
+        30,
+        21,
+        36,
+        35,
+        1,
+        37,
+        19,
+        32,
+        12,
+        8,
+        9,
+        16,
+        31,
+        27,
+        22,
+        0,
+        38,
+        39,
+        15,
+        7,
+        20
+      ],
+      "Sequence": 237,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        20,
+        7,
+        15
+      ],
+      "Player": 0,
+      "Sequence": 238,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        39,
+        38,
+        0
+      ],
+      "Player": 1,
+      "Sequence": 239,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 240,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 20,
+      "CardName": "Asso di  denari",
+      "Player": 0,
+      "Sequence": 241,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 242,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 0,
+      "CardName": "Asso di bastoni",
+      "Player": 1,
+      "Sequence": 243,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 244,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 245,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 246,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 0,
+      "Sequence": 247,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 1,
+      "Sequence": 248,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 1,
+      "Sequence": 249,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        0,
+        6,
+        5,
+        27,
+        2,
+        36,
+        7,
+        21,
+        19,
+        32,
+        9,
+        12,
+        25,
+        15,
+        22,
+        28,
+        38,
+        8,
+        39,
+        29,
+        10,
+        35,
+        1,
+        16,
+        26,
+        31,
+        17,
+        11,
+        30,
+        20,
+        18,
+        37
+      ],
+      "Sequence": 250,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        37,
+        18,
+        20
+      ],
+      "Player": 1,
+      "Sequence": 251,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        30,
+        11,
+        17
+      ],
+      "Player": 0,
+      "Sequence": 252,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 253,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 20,
+      "CardName": "Asso di  denari",
+      "Player": 1,
+      "Sequence": 254,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 255,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 30,
+      "CardName": "Asso di  spade",
+      "Player": 0,
+      "Sequence": 256,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 257,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 258,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 259,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 260,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 261,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 262,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 263,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 264,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 265,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 266,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 267,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 268,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 269,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 270,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 18,
+      "CardName": "Cavallo di  coppe",
+      "Player": 1,
+      "Sequence": 271,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 272,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 273,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 274,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 275,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 276,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 277,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 278,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 279,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 280,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 281,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 282,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 283,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 284,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 285,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 286,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 287,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 1,
+      "Sequence": 288,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 0,
+      "Sequence": 289,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 290,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        11,
+        29,
+        15,
+        35,
+        27,
+        19,
+        18,
+        21,
+        39,
+        16,
+        1,
+        38,
+        10,
+        8,
+        7,
+        9,
+        22,
+        0,
+        28,
+        17,
+        36,
+        2,
+        31,
+        32,
+        5,
+        25,
+        30,
+        20,
+        37,
+        12,
+        6,
+        26
+      ],
+      "Sequence": 291,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        26,
+        6,
+        12
+      ],
+      "Player": 0,
+      "Sequence": 292,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        37,
+        20,
+        30
+      ],
+      "Player": 1,
+      "Sequence": 293,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 294,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 12,
+      "CardName": "Tre di  coppe",
+      "Player": 0,
+      "Sequence": 295,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 296,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 297,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 298,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 299,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 300,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 37,
+      "CardName": "Fante di  spade",
+      "Player": 1,
+      "Sequence": 301,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 302,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 303,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 304,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 305,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 306,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 307,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 308,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 309,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 310,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 311,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 312,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 313,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 314,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 315,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 316,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 317,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 318,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 1,
+      "Sequence": 319,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 0,
+      "Sequence": 320,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 321,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        26,
+        0,
+        11,
+        35,
+        29,
+        6,
+        20,
+        15,
+        36,
+        8,
+        32,
+        39,
+        2,
+        1,
+        22,
+        21,
+        17,
+        12,
+        7,
+        19,
+        31,
+        30,
+        38,
+        9,
+        18,
+        37,
+        28,
+        5,
+        16,
+        27,
+        10,
+        25
+      ],
+      "Sequence": 322,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        25,
+        10,
+        27
+      ],
+      "Player": 0,
+      "Sequence": 323,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        16,
+        5,
+        28
+      ],
+      "Player": 1,
+      "Sequence": 324,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 325,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 10,
+      "CardName": "Asso di  coppe",
+      "Player": 0,
+      "Sequence": 326,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 327,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 5,
+      "CardName": "Sei di bastoni",
+      "Player": 1,
+      "Sequence": 328,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 329,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 330,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 25,
+      "CardName": "Sei di  denari",
+      "Player": 0,
+      "Sequence": 331,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 332,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 16,
+      "CardName": "Sette di  coppe",
+      "Player": 1,
+      "Sequence": 333,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 334,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 335,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 336,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 337,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 338,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 339,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 340,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 341,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 342,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 343,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 344,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 345,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 346,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 347,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 28,
+      "CardName": "Cavallo di  denari",
+      "Player": 1,
+      "Sequence": 348,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 349,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 350,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 351,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 352,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 353,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 354,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 355,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 356,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 1,
+      "Sequence": 357,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 0,
+      "Sequence": 358,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 359,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        32,
+        26,
+        2,
+        36,
+        0,
+        25,
+        31,
+        30,
+        37,
+        10,
+        9,
+        12,
+        16,
+        6,
+        5,
+        39,
+        28,
+        38,
+        19,
+        29,
+        21,
+        11,
+        18,
+        35,
+        8,
+        15,
+        17,
+        20,
+        27,
+        1,
+        22,
+        7
+      ],
+      "Sequence": 360,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        7,
+        22,
+        1
+      ],
+      "Player": 0,
+      "Sequence": 361,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        27,
+        20,
+        17
+      ],
+      "Player": 1,
+      "Sequence": 362,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 363,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 1,
+      "CardName": "Due di bastoni",
+      "Player": 0,
+      "Sequence": 364,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 365,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 27,
+      "CardName": "Fante di  denari",
+      "Player": 1,
+      "Sequence": 366,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 367,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 368,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 7,
+      "CardName": "Fante di bastoni",
+      "Player": 0,
+      "Sequence": 369,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 370,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 20,
+      "CardName": "Asso di  denari",
+      "Player": 1,
+      "Sequence": 371,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 372,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 373,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 374,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 375,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 376,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 377,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 17,
+      "CardName": "Fante di  coppe",
+      "Player": 1,
+      "Sequence": 378,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 379,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 380,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 381,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 382,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 383,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 384,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 385,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 386,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 1,
+      "Sequence": 387,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 0,
+      "Sequence": 388,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 389,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        31,
+        38,
+        39,
+        17,
+        9,
+        15,
+        11,
+        36,
+        32,
+        2,
+        28,
+        20,
+        26,
+        21,
+        0,
+        22,
+        29,
+        18,
+        1,
+        27,
+        5,
+        12,
+        19,
+        37,
+        6,
+        35,
+        25,
+        7,
+        16,
+        30,
+        8,
+        10
+      ],
+      "Sequence": 390,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        10,
+        8,
+        30
+      ],
+      "Player": 0,
+      "Sequence": 391,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        16,
+        7,
+        25
+      ],
+      "Player": 1,
+      "Sequence": 392,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 393,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 30,
+      "CardName": "Asso di  spade",
+      "Player": 0,
+      "Sequence": 394,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 395,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 396,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 397,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 398,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 399,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 400,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 401,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 402,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 403,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 25,
+      "CardName": "Sei di  denari",
+      "Player": 1,
+      "Sequence": 404,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 405,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 406,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 8,
+      "CardName": "Cavallo di bastoni",
+      "Player": 0,
+      "Sequence": 407,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 408,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 409,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 410,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 411,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 412,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 413,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 414,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 415,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 416,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 16,
+      "CardName": "Sette di  coppe",
+      "Player": 1,
+      "Sequence": 417,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 418,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 0,
+      "Sequence": 419,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 420,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        0,
+        11,
+        26,
+        29,
+        8,
+        18,
+        10,
+        9,
+        16,
+        39,
+        27,
+        15,
+        12,
+        6,
+        37,
+        19,
+        36,
+        22,
+        1,
+        20,
+        25,
+        32,
+        28,
+        35,
+        30,
+        5,
+        21,
+        2,
+        38,
+        17,
+        31,
+        7
+      ],
+      "Sequence": 421,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        7,
+        31,
+        17
+      ],
+      "Player": 0,
+      "Sequence": 422,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        38,
+        2,
+        21
+      ],
+      "Player": 1,
+      "Sequence": 423,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 424,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 425,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 426,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 11,
+      "SayWhat": "SP_GIOCA",
+      "Sequence": 427,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_CHANGESCORE",
+      "Parameter": 3,
+      "Sequence": 428,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 429,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 7,
+      "CardName": "Fante di bastoni",
+      "Player": 0,
+      "Sequence": 430,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 431,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 2,
+      "SayWhat": "SP_TRASMAS",
+      "Sequence": 432,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 433,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 434,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 0,
+      "Sequence": 435,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 1,
+      "Sequence": 436,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 1,
+      "Sequence": 437,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        25,
+        38,
+        32,
+        39,
+        20,
+        0,
+        1,
+        19,
+        7,
+        10,
+        15,
+        22,
+        31,
+        9,
+        5,
+        29,
+        11,
+        28,
+        27,
+        37,
+        30,
+        8,
+        17,
+        12,
+        21,
+        16,
+        36,
+        18,
+        2,
+        26,
+        35,
+        6
+      ],
+      "Sequence": 438,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        6,
+        35,
+        26
+      ],
+      "Player": 1,
+      "Sequence": 439,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        2,
+        18,
+        36
+      ],
+      "Player": 0,
+      "Sequence": 440,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 441,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 6,
+      "CardName": "Sette di bastoni",
+      "Player": 1,
+      "Sequence": 442,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 443,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 444,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 445,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 446,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 447,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 448,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 449,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 450,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 451,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 452,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 453,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 454,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 455,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 456,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 457,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 458,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 1,
+      "Sequence": 459,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 0,
+      "Sequence": 460,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 461,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        20,
+        35,
+        30,
+        21,
+        28,
+        2,
+        37,
+        7,
+        32,
+        27,
+        18,
+        8,
+        36,
+        6,
+        26,
+        1,
+        38,
+        16,
+        17,
+        12,
+        22,
+        9,
+        39,
+        25,
+        5,
+        29,
+        31,
+        0,
+        19,
+        15,
+        10,
+        11
+      ],
+      "Sequence": 462,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        11,
+        10,
+        15
+      ],
+      "Player": 0,
+      "Sequence": 463,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        19,
+        0,
+        31
+      ],
+      "Player": 1,
+      "Sequence": 464,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 465,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 11,
+      "CardName": "Due di  coppe",
+      "Player": 0,
+      "Sequence": 466,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 467,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 468,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 469,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 11,
+      "SayWhat": "SP_GIOCA",
+      "Sequence": 470,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_CHANGESCORE",
+      "Parameter": 3,
+      "Sequence": 471,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 472,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 31,
+      "CardName": "Due di  spade",
+      "Player": 1,
+      "Sequence": 473,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 474,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 475,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 10,
+      "CardName": "Asso di  coppe",
+      "Player": 0,
+      "Sequence": 476,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 477,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 478,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 479,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 480,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 481,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 482,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 483,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 484,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 485,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 486,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 487,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 488,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 489,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 0,
+      "CardName": "Asso di bastoni",
+      "Player": 1,
+      "Sequence": 490,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 491,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 492,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 493,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 494,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 6,
+      "SayWhat": "SP_VABENE",
+      "Sequence": 495,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_AMONTE",
+      "Parameter": 1,
+      "Sequence": 496,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithoutWinner",
+      "Player": 0,
+      "Sequence": 497,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 1,
+      "Sequence": 498,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        28,
+        29,
+        11,
+        22,
+        31,
+        17,
+        30,
+        36,
+        15,
+        6,
+        18,
+        10,
+        1,
+        26,
+        5,
+        2,
+        39,
+        21,
+        35,
+        9,
+        32,
+        38,
+        20,
+        37,
+        0,
+        7,
+        19,
+        25,
+        16,
+        8,
+        12,
+        27
+      ],
+      "Sequence": 499,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        27,
+        12,
+        8
+      ],
+      "Player": 1,
+      "Sequence": 500,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        16,
+        25,
+        19
+      ],
+      "Player": 0,
+      "Sequence": 501,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 502,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 8,
+      "CardName": "Cavallo di bastoni",
+      "Player": 1,
+      "Sequence": 503,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 504,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 505,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 506,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 11,
+      "SayWhat": "SP_GIOCA",
+      "Sequence": 507,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_CHANGESCORE",
+      "Parameter": 3,
+      "Sequence": 508,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 509,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 19,
+      "CardName": " Re di  coppe",
+      "Player": 0,
+      "Sequence": 510,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 511,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 512,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 25,
+      "CardName": "Sei di  denari",
+      "Player": 0,
+      "Sequence": 513,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 514,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 27,
+      "CardName": "Fante di  denari",
+      "Player": 1,
+      "Sequence": 515,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 516,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 517,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 518,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 519,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 6,
+      "SayWhat": "SP_VABENE",
+      "Sequence": 520,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_AMONTE",
+      "Parameter": 0,
+      "Sequence": 521,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithoutWinner",
+      "Player": 0,
+      "Sequence": 522,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 523,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        6,
+        25,
+        1,
+        16,
+        35,
+        9,
+        31,
+        36,
+        22,
+        19,
+        8,
+        27,
+        28,
+        21,
+        37,
+        18,
+        0,
+        39,
+        7,
+        17,
+        15,
+        20,
+        26,
+        2,
+        29,
+        11,
+        10,
+        30,
+        32,
+        5,
+        38,
+        12
+      ],
+      "Sequence": 524,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        12,
+        38,
+        5
+      ],
+      "Player": 0,
+      "Sequence": 525,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        32,
+        30,
+        10
+      ],
+      "Player": 1,
+      "Sequence": 526,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 527,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 12,
+      "CardName": "Tre di  coppe",
+      "Player": 0,
+      "Sequence": 528,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 529,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 530,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 531,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 532,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 0,
+      "Sequence": 533,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 1,
+      "Sequence": 534,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 1,
+      "Sequence": 535,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        30,
+        29,
+        19,
+        32,
+        16,
+        20,
+        2,
+        17,
+        31,
+        15,
+        26,
+        25,
+        21,
+        1,
+        11,
+        22,
+        8,
+        12,
+        35,
+        36,
+        28,
+        0,
+        39,
+        7,
+        10,
+        27,
+        6,
+        5,
+        37,
+        9,
+        18,
+        38
+      ],
+      "Sequence": 536,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        38,
+        18,
+        9
+      ],
+      "Player": 1,
+      "Sequence": 537,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        37,
+        5,
+        6
+      ],
+      "Player": 0,
+      "Sequence": 538,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 539,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 9,
+      "CardName": " Re di bastoni",
+      "Player": 1,
+      "Sequence": 540,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 541,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 7,
+      "SayWhat": "SP_VADOVIA",
+      "Sequence": 542,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_VADOVIA",
+      "Parameter": 0,
+      "Sequence": 543,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 1,
+      "Sequence": 544,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Started",
+      "Player": 1,
+      "Sequence": 545,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        19,
+        6,
+        35,
+        5,
+        38,
+        0,
+        32,
+        20,
+        16,
+        15,
+        21,
+        31,
+        36,
+        37,
+        27,
+        12,
+        25,
+        2,
+        17,
+        11,
+        8,
+        18,
+        9,
+        39,
+        22,
+        7,
+        30,
+        29,
+        10,
+        28,
+        26,
+        1
+      ],
+      "Sequence": 546,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        1,
+        26,
+        28
+      ],
+      "Player": 1,
+      "Sequence": 547,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        10,
+        29,
+        30
+      ],
+      "Player": 0,
+      "Sequence": 548,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 549,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 28,
+      "CardName": "Cavallo di  denari",
+      "Player": 1,
+      "Sequence": 550,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 551,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 1,
+      "SayWhat": "SP_INVIDO",
+      "Sequence": 552,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 1,
+      "Sequence": 553,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 11,
+      "SayWhat": "SP_GIOCA",
+      "Sequence": 554,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_CHANGESCORE",
+      "Parameter": 3,
+      "Sequence": 555,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 556,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 30,
+      "CardName": "Asso di  spade",
+      "Player": 0,
+      "Sequence": 557,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 558,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 559,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 29,
+      "CardName": " Re di  denari",
+      "Player": 0,
+      "Sequence": 560,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 561,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 1,
+      "CardName": "Due di bastoni",
+      "Player": 1,
+      "Sequence": 562,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 563,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 564,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 565,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 566,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 567,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 568,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 569,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 570,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 571,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 572,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_AMONTE",
+      "Sequence": 573,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAIPL_TORESP",
+      "Parameter": 0,
+      "Sequence": 574,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 9,
+      "SayWhat": "SP_NO",
+      "Sequence": 575,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 576,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 26,
+      "CardName": "Sette di  denari",
+      "Player": 1,
+      "Sequence": 577,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 578,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 10,
+      "CardName": "Asso di  coppe",
+      "Player": 0,
+      "Sequence": 579,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Parameter": 0,
+      "Sequence": 580,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Player": 0,
+      "Sequence": 581,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "Ended",
+      "Sequence": 582,
+      "Source": "Partita"
+    }
+  ],
+  "FormatVersion": 1,
+  "Outcome": "Virginio wins 25:16",
+  "Players": [
+    {
+      "Ix": 0,
+      "Name": "Virginio"
+    },
+    {
+      "Ix": 1,
+      "Name": "Regina Invidu"
+    }
+  ]
+}
