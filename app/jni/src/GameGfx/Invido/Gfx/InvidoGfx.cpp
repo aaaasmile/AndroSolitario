@@ -174,6 +174,9 @@ InvidoGfx::InvidoGfx()
     _p_BtNewGame = NULL;
     _p_BtToggleFullscreen = NULL;
     _p_MusicMgr = NULL;
+    _p_balGfx = NULL;
+    _p_balGfxPlayer = NULL;
+    _p_BallArrowDown = NULL;
     _isMatchTerminated = false;
     _p_AlphaDisplay = NULL;
     _scaleFactor = 0.0f;
@@ -202,6 +205,8 @@ InvidoGfx::~InvidoGfx() {
     delete _p_BtQuit;
     delete _p_BtNewGame;
     delete _p_BtToggleFullscreen;
+    delete _p_balGfx;
+    delete _p_balGfxPlayer;
     delete _p_FadeAction;
     delete _p_MsgBox;
 }
@@ -282,10 +287,27 @@ LPErrInApp InvidoGfx::Initialize(SDL_Surface* pScreen,
     rctBall.y = 100;
     rctBall.w = _p_AnImages[IMG_BALLOON]->w;
     rctBall.h = _p_AnImages[IMG_BALLOON]->h;
-    _p_balGfx = new BalloonGfx();
+    if (_p_balGfx == NULL) {
+        _p_balGfx = new BalloonGfx();
+    }
     _p_balGfx->Initialize(&rctBall, _p_AnImages[IMG_BALLOON], _p_FontStatus,
                           200);
     _p_balGfx->SetStyle(BalloonGfx::ARROW_UP, _p_AnImages[IMG_BALL_ARROW_UP]);
+
+    // balloon of the gui player: same images, the arrow points down
+    _p_BallArrowDown = SDL_DuplicateSurface(_p_AnImages[IMG_BALL_ARROW_UP]);
+    if (_p_BallArrowDown == NULL) {
+        return ERR_UTIL::ErrorCreate("Cannot duplicate balloon arrow: %s",
+                                     SDL_GetError());
+    }
+    if (!SDL_FlipSurface(_p_BallArrowDown, SDL_FLIP_VERTICAL)) {
+        return ERR_UTIL::ErrorCreate("Cannot flip balloon arrow: %s",
+                                     SDL_GetError());
+    }
+    if (_p_balGfxPlayer == NULL) {
+        _p_balGfxPlayer = new BalloonGfx();
+    }
+    initPlayerBalloon();
 
     // messagebox background surface
     _p_AlphaDisplay =
@@ -450,6 +472,7 @@ LPErrInApp InvidoGfx::OnResize(SDL_Surface* pScreen) {
     }
 
     initButtons();
+    initPlayerBalloon();
     repositionRegions();
     if (_p_InvidoCore != NULL) {
         drawStaticScene();
@@ -693,7 +716,8 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
 
     if (_state == eState::IN_GAME || _state == eState::DELAY_ACTION) {
         // balloon just started or its show time is elapsed: refresh the scene
-        if (_p_balGfx->Iterate()) {
+        // bitwise or: both balloons have to iterate
+        if (_p_balGfx->Iterate() | _p_balGfxPlayer->Iterate()) {
             drawStaticScene();
         }
     }
@@ -796,6 +820,10 @@ void InvidoGfx::cleanup() {
         SDL_DestroySurface(_p_AlphaDisplay);
         _p_AlphaDisplay = NULL;
     }
+    if (_p_BallArrowDown) {
+        SDL_DestroySurface(_p_BallArrowDown);
+        _p_BallArrowDown = NULL;
+    }
     for (int i = 0; i < InvidoGfx::NUM_ANIMAGES; i++) {
         if (_p_AnImages[i] != NULL) {
             SDL_DestroySurface(_p_AnImages[i]);
@@ -834,6 +862,7 @@ void InvidoGfx::drawStaticScene() {
     _p_BtToggleFullscreen->DrawButton(_p_Screen);
 
     _p_balGfx->Draw(_p_Screen);
+    _p_balGfxPlayer->Draw(_p_Screen);
 
     if (_isDragging) {
         // keep the scene without the dragged card, then draw it on top
@@ -989,6 +1018,26 @@ void InvidoGfx::renderPlayerName(Uint8 playerIx) {
     } else {
         SDL_assert(0);
     }
+}
+
+// Places the gui player balloon at the bottom, above the player name bar
+// (see renderPlayerName), with the arrow pointing down to it. Called again on
+// resize because it depends on the screen height.
+void InvidoGfx::initPlayerBalloon() {
+    if (_p_balGfxPlayer == NULL || _p_BallArrowDown == NULL) {
+        return;
+    }
+    const int nameBarX = 310;
+    const int nameBarW = 150;
+    const int nameBarY = _p_Screen->h - 35;
+    SDL_Rect rctBall;
+    rctBall.w = _p_AnImages[IMG_BALLOON]->w;
+    rctBall.h = _p_AnImages[IMG_BALLOON]->h;
+    rctBall.x = nameBarX + nameBarW / 2 - rctBall.w / 2;
+    rctBall.y = nameBarY - 2 - _p_BallArrowDown->h - rctBall.h;
+    _p_balGfxPlayer->Initialize(&rctBall, _p_AnImages[IMG_BALLOON],
+                                _p_FontStatus, 200);
+    _p_balGfxPlayer->SetStyle(BalloonGfx::ARROW_DWN_LEFT, _p_BallArrowDown);
 }
 
 void InvidoGfx::createRegionsInit() { repositionRegions(); }
@@ -2298,6 +2347,7 @@ LPErrInApp InvidoGfx::ALG_HaveToRespond() {
 
 void InvidoGfx::ALG_PlayerHasSaid(Uint8 playerIx, eSayPlayer SaySomeThing) {
     _p_balGfx->Disable();
+    _p_balGfxPlayer->Disable();
 
     if (playerIx == _opponentIndex) {
         // viene solo ripetuta la voce dell'avversario. Quella del giocatore è
@@ -2330,6 +2380,8 @@ void InvidoGfx::ALG_PlayerHasVadoDentro(Uint8 playerIx) {
 
             drawVadoDentroCard(pCard);
         }
+        std::string lpsNameSay = _Map_fb_Say[SP_VADODENTRO];
+        _p_balGfxPlayer->StartShow(lpsNameSay.c_str());
         startDelay(600);
     } else if (playerIx == _opponentIndex) {
         std::string lpsNameSay = _Map_fb_Say[SP_VADODENTRO];
@@ -2382,6 +2434,7 @@ void InvidoGfx::opponentHasPlayedCard(const CardSpec& card, bool vadoDentro) {
 void InvidoGfx::ALG_PlayerHasPlayed(Uint8 playerIx, const CardSpec& cardSpec) {
     // disable ballon
     _p_balGfx->Disable();
+    _p_balGfxPlayer->Disable();
 
     // markup player that have to play
     Player* pPlayer = _p_InvidoCore->GetPlayerInPlaying();
