@@ -103,6 +103,39 @@ static void animBeginGiocataInfo_Reset(LPanimBeginGiocataInfo self) {
     self->lastStepTicks = 0;
 }
 
+// Animation at the end of a mano (state ANIMATE_END_GIOCATA).
+// Phase 1: the cards played move on x towards each other.
+// Phase 2: the joined cards fly to the trick winner (down for player 0, up
+// for player 1, left for a patada) until they leave the screen.
+// The table cards are copied here because the table region is cleaned as soon
+// as the animation is prepared.
+typedef struct animEndManoInfo {
+    CardGfx cards[NUM_CARDS_PLAYED];
+    Uint8 playerIx = 0;
+    bool phase1Done = false;
+    bool sceneSaved = false;  // static scene without table cards stored
+    int frameCount = 0;       // safety cap
+    Uint64 lastStepTicks = 0;
+}* LPanimEndManoInfo;
+
+static const Uint64 ANIM_END_MANO_FRAME_MS = 16;
+static const int ANIM_END_MANO_MAX_FRAMES = 300;
+static const int ANIM_END_MANO_PHASE1_SPEED = 2;
+static const int ANIM_END_MANO_PHASE2_ACC = 1;
+
+static animEndManoInfo g_animEndManoInfo;
+
+static void animEndManoInfo_Reset(LPanimEndManoInfo self) {
+    for (int i = 0; i < NUM_CARDS_PLAYED; i++) {
+        self->cards[i].State = CardGfx::CSW_ST_INVISIBLE;
+    }
+    self->playerIx = 0;
+    self->phase1Done = false;
+    self->sceneSaved = false;
+    self->frameCount = 0;
+    self->lastStepTicks = 0;
+}
+
 // Victory animation (states START_VICTORY, NEW_CARD_VICTORY, IN_CARD_VICTORY),
 // same as in SolitarioGfx: random cards fall and bounce across the screen
 // until the user presses a key or clicks.
@@ -460,6 +493,9 @@ LPErrInApp InvidoGfx::OnResize(SDL_Surface* pScreen) {
         return ERR_UTIL::ErrorCreate("Cannot recreate alpha display: %s\n",
                                      SDL_GetError());
     }
+    // the mano end animation keeps its background in the alpha display:
+    // take it again from the redrawn scene
+    g_animEndManoInfo.sceneSaved = false;
 
     initButtons();
     repositionRegions();
@@ -628,6 +664,7 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
     if (_state == eState::DO_NEWGAME) {
         delayInfo_Reset(&g_delayInfo);
         animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
+        animEndManoInfo_Reset(&g_animEndManoInfo);
         victoryInfo_Reset(&g_victoryInfo);
         InitInvidoVsCPU();
         _p_InvidoCore->NewMatch();
@@ -638,6 +675,7 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
     if (_state == eState::FADING_OUT) {
         delayInfo_Reset(&g_delayInfo);
         animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
+        animEndManoInfo_Reset(&g_animEndManoInfo);
         LPErrInApp error = _p_FadeAction->Fade(_p_Screen, _p_Screen, 1, true,
                                                _fnUpdateScreen, NULL);
         if (error != NULL) {
@@ -654,6 +692,7 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
     if (_state == eState::TERMINATED) {
         delayInfo_Reset(&g_delayInfo);
         animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
+        animEndManoInfo_Reset(&g_animEndManoInfo);
         if (_p_MusicMgr->IsPlayingMusic()) {
             _p_MusicMgr->StopMusic(0);
         }
@@ -697,6 +736,18 @@ LPErrInApp InvidoGfx::HandleIterate(bool& done) {
         }
         TRACE_DEBUG("animateBeginGiocata - end\n");
         animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
+        _state = eState::IN_GAME;
+        // restore the scene
+        drawStaticScene();
+        return NULL;  // NextAction resumes on the next tick
+    }
+
+    if (_state == eState::ANIMATE_END_GIOCATA) {
+        if (!animateManoEndStep()) {
+            return NULL;  // keep animating, no NextAction
+        }
+        TRACE_DEBUG("animateManoEnd - end\n");
+        animEndManoInfo_Reset(&g_animEndManoInfo);
         _state = eState::IN_GAME;
         // restore the scene
         drawStaticScene();
@@ -782,6 +833,7 @@ void InvidoGfx::cleanup() {
     _p_Scene_background = NULL;
     delayInfo_Reset(&g_delayInfo);
     animBeginGiocataInfo_Reset(&g_animBeginGiocataInfo);
+    animEndManoInfo_Reset(&g_animEndManoInfo);
     victoryInfo_Reset(&g_victoryInfo);
 
     _dragCardIx = -1;
@@ -1160,86 +1212,114 @@ bool InvidoGfx::animateBeginGiocataStep() {
     return pInfo->currCard >= NUM_CARDS_HAND;
 }
 
+// Prepares the mano end animation and switches to ANIMATE_END_GIOCATA.
+// The frames are drawn by animateManoEndStep() from HandleIterate.
+// playerIx is the trick winner, any index outside the table means patada.
 void InvidoGfx::animateManoEnd(Uint8 playerIx) {
-    CardGfx cardTmp[NUM_CARDS_PLAYED];
+    TRACE_DEBUG("animateManoEnd - begin\n");
+    if (_state != eState::IN_GAME) {
+        // never override IN_MSGBOX / FADING_OUT / DELAY_ACTION ...
+        return;
+    }
+    animEndManoInfo_Reset(&g_animEndManoInfo);
+    bool hasCards = false;
     for (int i = 0; i < NUM_CARDS_PLAYED; i++) {
-        cardTmp[i].State = CardGfx::CSW_ST_INVISIBLE;
+        CardGfx& cardTmp = g_animEndManoInfo.cards[i];
         if (i < _regionTableCardsGfx.Size()) {
             CardGfx* pCard = _regionTableCardsGfx.Item(i);
-            cardTmp[i].Copy(pCard);
-            LPErrInApp err = cardTmp[i].SetIdx(pCard->Index(), _deckType);
+            cardTmp.Copy(pCard);
+            LPErrInApp err = cardTmp.SetIdx(pCard->Index(), _deckType);
             if (err != NULL) {
                 SDL_assert(0);
+                animEndManoInfo_Reset(&g_animEndManoInfo);
                 return;
             }
+            if (cardTmp.State == CardGfx::CSW_ST_VISIBLE) {
+                hasCards = true;
+            }
         }
     }
+    if (!hasCards) {
+        return;
+    }
 
-    int iPhase1Speed = 2;
-    int iPhase2Speed = 1;
+    // phase 1: move on x towards each other
+    g_animEndManoInfo.cards[0]._vy = 0;
+    g_animEndManoInfo.cards[0]._vx = +ANIM_END_MANO_PHASE1_SPEED;
+    g_animEndManoInfo.cards[1]._vy = 0;
+    g_animEndManoInfo.cards[1]._vx = -ANIM_END_MANO_PHASE1_SPEED;
+    g_animEndManoInfo.playerIx = playerIx;
+    _state = eState::ANIMATE_END_GIOCATA;
+}
 
-    // move on x
-    cardTmp[0]._vy = 0;
-    cardTmp[0]._vx = +iPhase1Speed;
-    cardTmp[1]._vy = 0;
-    cardTmp[1]._vx = -iPhase1Speed;
+// One frame of the mano end animation. Returns true when the animation is
+// over.
+bool InvidoGfx::animateManoEndStep() {
+    LPanimEndManoInfo pInfo = &g_animEndManoInfo;
+    if (!pInfo->sceneSaved) {
+        // the screen holds the static scene without the table cards (drawn
+        // by ALG_ManoEnd after the table cleanup): keep it as background
+        SDL_BlitSurface(_p_Screen, NULL, _p_AlphaDisplay, NULL);
+        pInfo->sceneSaved = true;
+    }
+    Uint64 now = SDL_GetTicks();
+    if (now - pInfo->lastStepTicks < ANIM_END_MANO_FRAME_MS) {
+        return false;
+    }
+    pInfo->lastStepTicks = now;
 
-    bool bPhase1_X = false;
-    int loopCount = 0;
-    SDL_BlitSurface(_p_Screen, NULL, _p_AlphaDisplay, NULL);
+    CardGfx& card0 = pInfo->cards[0];
+    CardGfx& card1 = pInfo->cards[1];
+    for (int i = 0; i < NUM_CARDS_PLAYED; i++) {
+        pInfo->cards[i]._x += pInfo->cards[i]._vx;
+        pInfo->cards[i]._y += pInfo->cards[i]._vy;
+    }
+    pInfo->frameCount++;
 
-    for (int iCardPlayedIndex = 0; iCardPlayedIndex < NUM_CARDS_PLAYED;
-         iCardPlayedIndex++) {
-        cardTmp[iCardPlayedIndex]._x += cardTmp[iCardPlayedIndex]._vx;
-        cardTmp[iCardPlayedIndex]._y += cardTmp[iCardPlayedIndex]._vy;
-
-        if (cardTmp[iCardPlayedIndex].State == CardGfx::CSW_ST_VISIBLE) {
-            // update card position
-            cardTmp[iCardPlayedIndex].DrawCard(_p_AlphaDisplay);
+    bool isEnd = false;
+    if (!pInfo->phase1Done) {
+        if (card1.State != CardGfx::CSW_ST_VISIBLE || card1._x <= card0._x) {
+            // ok the cards reach the central position
+            card0._vx = 0;
+            card1._vx = 0;
+            pInfo->phase1Done = true;
         }
-    }
-    if (!bPhase1_X && cardTmp[1]._x <= cardTmp[0]._x) {
-        // ok the card reach the central position
-        cardTmp[0]._vx = 0;
-        cardTmp[1]._vx = 0;
-        bPhase1_X = true;
-    }
-
-    int iIncVel = iPhase2Speed;
-    // bool bEnd = false; // TODO
-    if (bPhase1_X) {
-        // second step, move cards to the trick winner
-        if (playerIx == 0) {
-            cardTmp[0]._vy += iIncVel;
-            cardTmp[1]._vy += iIncVel;
-            if (cardTmp[1]._y >= _p_Screen->h) {
-                // cards outside of the screen
-                // bEnd = true; // TODO
-            }
-        } else if (playerIx == 1) {
-            cardTmp[0]._vy -= iIncVel;
-            cardTmp[1]._vy -= iIncVel;
-            if (cardTmp[0]._y <= 0) {
-                // cards outside of the screen
-                // bEnd = true; // TODO
-            }
+    } else {
+        // phase 2: move the cards to the trick winner
+        const int acc = ANIM_END_MANO_PHASE2_ACC;
+        if (pInfo->playerIx == 0) {
+            card0._vy += acc;
+            card1._vy += acc;
+            isEnd = card0._y >= _p_Screen->h && card1._y >= _p_Screen->h;
+        } else if (pInfo->playerIx == 1) {
+            card0._vy -= acc;
+            card1._vy -= acc;
+            isEnd = card0._y + card0.Height() <= 0 &&
+                    card1._y + card1.Height() <= 0;
         } else {
             // patada
-            cardTmp[0]._vx -= iIncVel;
-            cardTmp[1]._vx -= iIncVel;
-            if (cardTmp[1]._x <= 0) {
-                // cards outside of the screen
-                // bEnd = true; // TODO
+            card0._vx -= acc;
+            card1._vx -= acc;
+            isEnd = card0._x + card0.Width() <= 0 &&
+                    card1._x + card1.Width() <= 0;
+        }
+    }
+    if (pInfo->frameCount >= ANIM_END_MANO_MAX_FRAMES) {
+        isEnd = true;
+    }
+
+    // restore the scene and draw the moving cards
+    SDL_BlitSurface(_p_AlphaDisplay, NULL, _p_Screen, NULL);
+    if (!isEnd) {
+        for (int i = 0; i < NUM_CARDS_PLAYED; i++) {
+            if (pInfo->cards[i].State == CardGfx::CSW_ST_VISIBLE) {
+                pInfo->cards[i].DrawCard(_p_Screen);
             }
         }
     }
-
-    loopCount += 1;
-    if (loopCount > 1000) {
-        // bEnd = true; // TODO
-    }
-    SDL_BlitSurface(_p_AlphaDisplay, NULL, _p_Screen, NULL);
     updateTextureAsFlipScreen();
+
+    return isEnd;
 }
 
 void InvidoGfx::animGiocataEnd(Uint8 playerIx, bool bIsPata) {
@@ -1762,7 +1842,8 @@ void InvidoGfx::pointerUpOnCards() {
 void InvidoGfx::clickOnPlayerCard(int iIndex) {
     TRACE_DEBUG("card clicked %d\n", iIndex);
     if (_state == eState::DELAY_ACTION ||
-        _state == eState::ANIMATE_BEGIN_GIOCATA) {
+        _state == eState::ANIMATE_BEGIN_GIOCATA ||
+        _state == eState::ANIMATE_END_GIOCATA) {
         TRACE_DEBUG("card click ignored during delay\n");
         return;
     }
@@ -1780,7 +1861,8 @@ void InvidoGfx::clickOnPlayerCard(int iIndex) {
 void InvidoGfx::vadoDentro(int cardIx) {
     TRACE_DEBUG("Card vado dentro %d\n", cardIx);
     if (_state == eState::DELAY_ACTION ||
-        _state == eState::ANIMATE_BEGIN_GIOCATA) {
+        _state == eState::ANIMATE_BEGIN_GIOCATA ||
+        _state == eState::ANIMATE_END_GIOCATA) {
         TRACE_DEBUG("vado dentro ignored during delay\n");
         return;
     }
@@ -2303,7 +2385,8 @@ void InvidoGfx::setCmdButton(size_t iButtonIndex, eSayPlayer eSay,
 
 void InvidoGfx::ButCmdClicked(int iButID) {
     if (_state == eState::DELAY_ACTION ||
-        _state == eState::ANIMATE_BEGIN_GIOCATA) {
+        _state == eState::ANIMATE_BEGIN_GIOCATA ||
+        _state == eState::ANIMATE_END_GIOCATA) {
         TRACE_DEBUG("command button ignored during delay\n");
         return;
     }
@@ -2533,17 +2616,13 @@ void InvidoGfx::ALG_ManoEnd(I_MatchScore* pScore) {
     _isPlayerCanPlay = false;
 
     int playerIx = pScore->GetManoWinner();
-
-    // necessary to show the cards played on the table
-    SDL_Delay(500);
-
-    // update the screen
-    drawStaticScene();
+    Uint8 markupIx = 0;
+    Uint8 animPlayerIx = 0;
     if (pScore->IsManoPatada()) {
         PlayersOnTable* pTable = _p_InvidoCore->GetTable();
 
-        _playerThatHaveMarkup = pTable->GetFirstOnTrick();
-        Player* pPlayer = pTable->GetPlayerOnIndex(_playerThatHaveMarkup);
+        markupIx = pTable->GetFirstOnTrick();
+        Player* pPlayer = pTable->GetPlayerOnIndex(markupIx);
 
         // Mano patada, tocca a
         TRACE_DEBUG("%s %s %s\n", lpszCST_INFO,
@@ -2551,7 +2630,7 @@ void InvidoGfx::ALG_ManoEnd(I_MatchScore* pScore) {
                     pPlayer->GetName().c_str());
 
         // animation of pata, use an index outside the player table
-        animateManoEnd(21);
+        animPlayerIx = 21;
     } else {
         Player* pPlayer = _p_InvidoCore->GetPlayer(playerIx);
         // Mano vinta da
@@ -2559,13 +2638,30 @@ void InvidoGfx::ALG_ManoEnd(I_MatchScore* pScore) {
                     pLangMgr->GetStringId(Languages::ID_SCORE).c_str(),
                     pPlayer->GetName().c_str());
 
-        animateManoEnd(playerIx);
-        _playerThatHaveMarkup = playerIx;
+        markupIx = playerIx;
+        animPlayerIx = playerIx;
     }
 
-    _regionTableCardsGfx.CleanUp();
-
+    // update the screen
     drawStaticScene();
+
+    // after the cards played are shown on the table: animation, then cleanup
+    std::function<LPErrInApp()> endManoCb = [this, markupIx,
+                                             animPlayerIx]() -> LPErrInApp {
+        animateManoEnd(animPlayerIx);
+        _playerThatHaveMarkup = markupIx;
+        _regionTableCardsGfx.CleanUp();
+        drawStaticScene();
+        return NULL;
+    };
+
+    if (_state == eState::IN_GAME || _state == eState::DELAY_ACTION) {
+        // necessary to show the cards played on the table
+        startDelay(500, -1, endManoCb);
+    } else {
+        // startDelay refuses other states: do not lose the cleanup
+        endManoCb();
+    }
 }
 
 void InvidoGfx::ALG_GiocataEnd(I_MatchScore* pScore) {

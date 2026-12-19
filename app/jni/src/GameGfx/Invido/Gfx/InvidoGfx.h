@@ -44,6 +44,7 @@ class InvidoGfx : public I_ALG_Player {
         IN_GAME,
         DELAY_ACTION,
         ANIMATE_BEGIN_GIOCATA,
+        ANIMATE_END_GIOCATA,
         START_VICTORY,
         NEW_CARD_VICTORY,
         IN_CARD_VICTORY,
@@ -182,6 +183,7 @@ class InvidoGfx : public I_ALG_Player {
     void showYesNoMsgBox(LPCSTR strText);
     LPErrInApp saveMatchHighScore(I_MatchScore* pScore);
     void animateManoEnd(Uint8 playerIx);
+    bool animateManoEndStep();
     void opponentHasPlayedCard(const CardSpec& card, bool vadoDentro);
     ClickCb prepClickCb();
     void updateTextureAsFlipScreen();
