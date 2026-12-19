@@ -2215,7 +2215,7 @@ void InvidoGfx::ALG_ManoEnd(I_MatchScore* pScore) {
 void InvidoGfx::ALG_GiocataEnd(I_MatchScore* pScore) {
     GameSettings* pGameSettings = GameSettings::GetSettings();
     Languages* pLang = pGameSettings->GetLanguageMan();
-    int playerIx = pScore->GetGiocataWinner();
+    int playerWinnerIx = pScore->GetGiocataWinner();
 
     bool bIsPata = pScore->IsGiocataPatada();
     STRING strMsgFinGiocata;
@@ -2234,40 +2234,36 @@ void InvidoGfx::ALG_GiocataEnd(I_MatchScore* pScore) {
         // giocata with a winner
         char buffText[512];
 
-        int iPlayLoser;
-        if (playerIx == _playerGuiIndex) {
-            iPlayLoser = _opponentIndex;
+        int playerLoserIx;
+        if (playerWinnerIx == _playerGuiIndex) {
+            playerLoserIx = _opponentIndex;
         } else {
-            iPlayLoser = _playerGuiIndex;
+            playerLoserIx = _playerGuiIndex;
         }
-        Player* pPlayer = _p_InvidoCore->GetPlayer(playerIx);
-        Player* pPlLoser = _p_InvidoCore->GetPlayer(iPlayLoser);
+        Player* pPlayerWinner = _p_InvidoCore->GetPlayer(playerWinnerIx);
+        Player* pPlayerLoser = _p_InvidoCore->GetPlayer(playerLoserIx);
 
         // Giocata vinta da
-        TRACE_DEBUG("%s %s %s (%s %d)\n", lpszCST_INFO,
-                    pLang->GetStringId(Languages::ID_SCORE).c_str(),
-                    pPlayer->GetName().c_str(),
-                    pLang->GetStringId(Languages::ID_SCORE).c_str(),
-                    pScore->GetCurrScore());
-        sprintf(buffText, "%s \"%s\" (%s %d)",
-                pLang->GetStringId(Languages::ID_SCORE).c_str(),
-                pPlayer->GetName().c_str(),
-                pLang->GetStringId(Languages::ID_SCORE).c_str(),
-                pScore->GetCurrScore());
+        snprintf(buffText, sizeof(buffText), "%s \"%s\" (%s %d)",
+                 pLang->GetStringId(Languages::ID_INV_GIOCWIN).c_str(),
+                 pPlayerWinner->GetName().c_str(),
+                 pLang->GetStringId(Languages::ID_SCORE).c_str(),
+                 pScore->GetCurrScore());
+        TRACE_DEBUG("%s %s\n", lpszCST_INFO, buffText);
         // punti
         TRACE_DEBUG("%s %s %s %d, %s %s %d\n", lpszCST_SCORE,
-                    pPlayer->GetName().c_str(),
+                    pPlayerWinner->GetName().c_str(),
                     pLang->GetStringId(Languages::ID_SCORE).c_str(),
-                    pScore->GetPointsPlayer(playerIx),
-                    pPlLoser->GetName().c_str(),
+                    pScore->GetPointsPlayer(playerWinnerIx),
+                    pPlayerLoser->GetName().c_str(),
                     pLang->GetStringId(Languages::ID_SCORE).c_str(),
-                    pScore->GetPointsPlayer(iPlayLoser));
+                    pScore->GetPointsPlayer(playerLoserIx));
 
         strMsgFinGiocata = buffText;
     }
     _isPlayerCanPlay = false;
     drawStaticScene();
-    animGiocataEnd(playerIx, bIsPata);
+    animGiocataEnd(playerWinnerIx, bIsPata);
     _stateAfter = eState::IN_GAME;
     _state = eState::IN_MSGBOX;
     showOkMsgBox(strMsgFinGiocata.c_str());

@@ -122,6 +122,7 @@ Languages::Languages() {
     _mtxLangString[LANG_DIAL_BREDA][ID_INV_POSTA] = "Posta";
     _mtxLangString[LANG_DIAL_BREDA][ID_INV_PUNTO] = "punt";
     _mtxLangString[LANG_DIAL_BREDA][ID_INV_PUNTI] = "punt";
+    _mtxLangString[LANG_DIAL_BREDA][ID_INV_GIOCWIN] = "Jügada vinsìda da";
 
     // italiano
     _mtxLangString[LANG_ITA][ID_START] = "Inizia";
@@ -233,6 +234,7 @@ Languages::Languages() {
     _mtxLangString[LANG_ITA][ID_INV_POSTA] = "Posta";
     _mtxLangString[LANG_ITA][ID_INV_PUNTO] = "punto";
     _mtxLangString[LANG_ITA][ID_INV_PUNTI] = "punti";
+    _mtxLangString[LANG_ITA][ID_INV_GIOCWIN] = "Giocata vinta da";
 
     // English
     _mtxLangString[LANG_ENG][ID_START] = "Start";
@@ -345,6 +347,7 @@ Languages::Languages() {
     _mtxLangString[LANG_ENG][ID_INV_POSTA] = "Stake";
     _mtxLangString[LANG_ENG][ID_INV_PUNTO] = "point";
     _mtxLangString[LANG_ENG][ID_INV_PUNTI] = "points";
+    _mtxLangString[LANG_ENG][ID_INV_GIOCWIN] = "Hand won by";
 }
 
 std::string Languages::GetStringId(eStringID eId) {

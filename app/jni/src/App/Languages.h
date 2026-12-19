@@ -112,6 +112,7 @@ class Languages {
         ID_INV_POSTA,
         ID_INV_PUNTO,
         ID_INV_PUNTI,
+        ID_INV_GIOCWIN,
         TOT_STRINGS
     };
 
