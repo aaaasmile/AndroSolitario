@@ -1566,10 +1566,11 @@ void InvidoGfx::showPlayerMarkup(Uint8 playerIx) {
     SDL_BlitSurface(_p_AnImages[IMG_TOCCA_PLAYER], NULL, _p_Screen, &dest);
 }
 
-void InvidoGfx::showPointsPlayer(Uint8 playerIx, VCT_INT& vct_Points) {
+void InvidoGfx::showPointsPlayer(Uint8 playerIx, VCT_INT& vct_Points,
+                                 int iX_grid) {
     int iCurr_Y;
     SDL_Rect dest;
-    int iInitial_X1 = 550;
+    int iInitial_X1 = iX_grid + 10;
     int iInitial_X2 = iInitial_X1 + 120;
     if (playerIx == PLAYER1) {
         dest.x = iInitial_X1;
@@ -1761,20 +1762,28 @@ void InvidoGfx::showCurrentScore() {
         showManoScore(bIsPlayed, playerIx, bIsPata, iManoNum);
     }
 
-    // grid
-    int iX1 = 540;
+    // grid, anchored to the right border of the screen
+    int iBackOff = 10;
+    int iRightMargin = 50;
+    int iGridWidth = 240;
+    int iX_end = _p_Screen->w - iRightMargin - iBackOff / 2;
+    int iX1 = iX_end - iGridWidth;
     int iY_oriz = 45;
-    int iX_end = iX1 + 240;
     int iX_vertical = iX1 + (iX_end - iX1) / 2;
     int iY1 = iY_oriz - 30;
     int iY_end = iY1 + 300;
 
-    int iBackOff = 10;
+    // bottom rows: player points, then the current giocata score (posta)
+    int iLineHeight = TTF_GetFontHeight(_p_FontText);
+    int iY_posPlayerPoints = iY_end + 10;
+    int iY_posCurrScore = iY_posPlayerPoints + iLineHeight + 4;
+    int iY_backEnd = iY_posCurrScore + iLineHeight + 4;
 
     // score background
-    GFX_UTIL::DrawStaticSpriteEx(
-        _p_Screen, 0, 0, iX_end - iX1 + iBackOff, iY_end - iY1 + iBackOff + 30,
-        iX1 - iBackOff / 2, iY1 - iBackOff / 2, _p_Surf_Bar);
+    GFX_UTIL::DrawStaticSpriteEx(_p_Screen, 0, 0, iX_end - iX1 + iBackOff,
+                                 iY_backEnd - iY1 + iBackOff / 2,
+                                 iX1 - iBackOff / 2, iY1 - iBackOff / 2,
+                                 _p_Surf_Bar);
 
     SDL_Rect dest;
 
@@ -1811,20 +1820,50 @@ void InvidoGfx::showCurrentScore() {
                          iX_vertical + 10, iY1, GFX_UTIL_COLOR::White,
                          _p_FontText);
 
-    // current giocata score
+    char buffTmp[256];
+    int tx, ty;
+
+    // player points as integer: player 1 in the left column, player 2 in the
+    // right column
+    int iColWidth = iX_vertical - iX1;
+    for (Uint8 j = 0; j < NUM_PLAY_INVIDO_2; j++) {
+        snprintf(buffTmp, sizeof(buffTmp), "%d",
+                 _p_MatchStateWithScore->GetPointsPlayer(j));
+        TTF_GetStringSize(_p_FontText, buffTmp, 0, &tx, &ty);
+        int iX_colStart = (j == PLAYER1) ? iX1 : iX_vertical;
+        GFX_UTIL::DrawString(_p_Screen, buffTmp,
+                             iX_colStart + (iColWidth - tx) / 2,
+                             iY_posPlayerPoints, GFX_UTIL_COLOR::White,
+                             _p_FontText);
+    }
+
+    // current giocata score, e.g. "Posta: Canela (1 punto)"
     eGiocataScoreState eCurrScore = _p_MatchStateWithScore->GetCurrScore();
     STRING lpsNamePoints = _MapPunti[eCurrScore];
+    if (eCurrScore == SC_TRASMASNOEF) {
+        // short name, same as the button caption
+        lpsNamePoints = pLangMgr->GetStringId(Languages::ID_S_BT_TRASMASNOEF);
+    }
+    int iScoreValue = (int)eCurrScore;
     if (_p_MatchStateWithScore->IsGiocataMonte()) {
         lpsNamePoints = pLangMgr->GetStringId(Languages::ID_S_AMONTE).c_str();
+        iScoreValue = 0;
     }
-    char buffTmp[256];
-    sprintf(buffTmp, "%s: %s",
-            pLangMgr->GetStringId(Languages::ID_SCORE).c_str(),
-            lpsNamePoints.c_str());
-    int tx, ty;
+    if (iScoreValue > 0) {
+        Languages::eStringID idUnit = (iScoreValue == 1)
+                                          ? Languages::ID_INV_PUNTO
+                                          : Languages::ID_INV_PUNTI;
+        snprintf(buffTmp, sizeof(buffTmp), "%s: %s (%d %s)",
+                 pLangMgr->GetStringId(Languages::ID_INV_POSTA).c_str(),
+                 lpsNamePoints.c_str(), iScoreValue,
+                 pLangMgr->GetStringId(idUnit).c_str());
+    } else {
+        snprintf(buffTmp, sizeof(buffTmp), "%s: %s",
+                 pLangMgr->GetStringId(Languages::ID_INV_POSTA).c_str(),
+                 lpsNamePoints.c_str());
+    }
     TTF_GetStringSize(_p_FontText, buffTmp, 0, &tx, &ty);
     int iX_posCurrScore = iX_vertical - tx / 2;
-    int iY_posCurrScore = iY_end + 10;
     GFX_UTIL::DrawString(_p_Screen, buffTmp, iX_posCurrScore, iY_posCurrScore,
                          GFX_UTIL_COLOR::White, _p_FontText);
 
@@ -1866,7 +1905,7 @@ void InvidoGfx::showCurrentScore() {
                 }
             }
         }
-        showPointsPlayer(j, vct_Point_pl1);
+        showPointsPlayer(j, vct_Point_pl1, iX1);
     }
 }
 

@@ -109,6 +109,9 @@ class Languages {
         ID_CHOOSEGAMEBACKGROUND,
         ID_INV_MATCHEND,
         ID_INV_WINNER,
+        ID_INV_POSTA,
+        ID_INV_PUNTO,
+        ID_INV_PUNTI,
         TOT_STRINGS
     };
 

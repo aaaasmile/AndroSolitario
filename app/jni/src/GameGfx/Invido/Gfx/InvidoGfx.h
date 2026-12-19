@@ -149,7 +149,7 @@ class InvidoGfx : public I_ALG_Player {
                        int iManoNum);
     void guiPlayerTurn(int iPlayer);
     void showCurrentScore();
-    void showPointsPlayer(Uint8 playerIx, VCT_INT& vct_Points);
+    void showPointsPlayer(Uint8 playerIx, VCT_INT& vct_Points, int iX_grid);
     void animGiocataEnd(Uint8 playerIx, bool bIsPata);
     void enableCmds();
     void setCmdButton(size_t iButtonIndex, eSayPlayer eSay, LPCSTR strCaption);
