@@ -246,7 +246,7 @@ Il file index.html non viene generato automaticamente, quindi il file index.html
 
     <script async type="text/javascript" src="solitario_3.0.5.js?v=305"></script>
 
-va cambiato manualmente (quello che si trova in app/src/emscripten).
+va cambiato manualmente (quello che si trova in app/src/emscripten/solitario; per Invido è app/src/emscripten/invido).
 La versione che compare sulla pagina principale, invece, è nel file src/App/Config.h
 - Incrementa la versione in CMakeList.txt
 - Incrementa la versione in Config.h

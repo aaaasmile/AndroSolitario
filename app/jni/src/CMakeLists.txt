@@ -256,11 +256,11 @@ else()
           RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
       )
       add_compile_options(-s BUILD_AS=PROJECT_${PROJECT_VERSION})
-      # copy asset in build/bin
+      # copy the web page of the selected game (src/emscripten/<solitario|invido>) in build/bin
       message(STATUS "Current source dir: ${CMAKE_CURRENT_SOURCE_DIR}")
       add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_CURRENT_SOURCE_DIR}/../../src/emscripten/
+            ${CMAKE_CURRENT_SOURCE_DIR}/../../src/emscripten/${PROJECT_NAME}/
             $<TARGET_FILE_DIR:${PROJECT_NAME}>
         COMMENT "Copying stuff for web"
       )
