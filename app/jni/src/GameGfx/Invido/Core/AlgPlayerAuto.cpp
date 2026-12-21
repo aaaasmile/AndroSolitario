@@ -119,7 +119,18 @@ LPErrInApp AlgPlayerAuto::PlayNextRecordedAction(
                      static_cast<int>(_playerIndex));
         return ERR_UTIL::ErrorCreate(errorMessage);
     }
-    return _replayer.ConsumeNextPlayerAction(action);
+    error = _replayer.ConsumeNextPlayerAction(action);
+    if (error != NULL) {
+        return error;
+    }
+    if (expectedType == GameActionReplayer::PlayerAction::Type::Say &&
+        (action.value == SP_CHIAMADIPIU || action.value == SP_CHIAMA_BORTOLO)) {
+        // these calls are only a message to the opponent: Mano schedules no
+        // new action, the player keeps the turn and goes on with the next
+        // recorded action
+        return ALG_HaveToPlay();
+    }
+    return NULL;
 }
 
 }  // namespace invido

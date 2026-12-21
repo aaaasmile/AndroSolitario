@@ -493,10 +493,12 @@ void InvidoCore::Giocata_End() {
         return;
     }
 
-    Uint8 nextStartPlayerIx = _matchStateWithScore.GetGiocataWinner();
-    if (nextStartPlayerIx == NOT_VALID_INDEX) {
-        nextStartPlayerIx = _p_PlayersOnTable->GetPlayerToPlay()->GetIndex();
-    }
+    // The first player alternates on each giocata, regardless of who won the
+    // previous one (e.g. the starter calling Invido and the opponent going
+    // away must not keep the same starter).
+    const Uint8 prevFirstIx = _p_PlayersOnTable->GetFirstOnGiocata();
+    const Uint8 nextStartPlayerIx =
+        _p_PlayersOnTable->PeekNextPlayerToIx(prevFirstIx)->GetIndex();
     LPErrInApp giocataError = _giocata.NewGiocata(nextStartPlayerIx);
     SDL_assert(giocataError == NULL);
 }
