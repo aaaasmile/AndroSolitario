@@ -324,7 +324,7 @@ Languages::Languages() {
     _mtxLangString[LANG_ENG][ID_S_BT_CHIAMADIPIU] = "Call More";
     _mtxLangString[LANG_ENG][ID_S_BT_NO] = "No";
     _mtxLangString[LANG_ENG][ID_S_BT_GIOCA] = "Play";
-    _mtxLangString[LANG_ENG][ID_S_BT_VADODENTRO] = "Go away";
+    _mtxLangString[LANG_ENG][ID_S_BT_VADODENTRO] = "Go inside";
     _mtxLangString[LANG_ENG][ID_S_BT_CHIAMA_BORTOLO] = "Bortolo";
     _mtxLangString[LANG_ENG][ID_S_CANELA] = "Canela";
     _mtxLangString[LANG_ENG][ID_S_PATA] = "Pata";
