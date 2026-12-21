@@ -96,7 +96,7 @@ Languages::Languages() {
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_PARTIDA] = "Partida";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_VABENE] = "Va ben";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_VADOVIA] = "Vu via";
-    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_CHIAMADIPIU] = "Ciama pusè";
+    _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_CHIAMADIPIU] = "Püsè";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_NO] = "No";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_GIOCA] = "Jiöga";
     _mtxLangString[LANG_DIAL_BREDA][ID_S_BT_VADODENTRO] = "Denter";
@@ -208,7 +208,7 @@ Languages::Languages() {
     _mtxLangString[LANG_ITA][ID_S_BT_PARTIDA] = "Partita";
     _mtxLangString[LANG_ITA][ID_S_BT_VABENE] = "Va bene";
     _mtxLangString[LANG_ITA][ID_S_BT_VADOVIA] = "Vado via";
-    _mtxLangString[LANG_ITA][ID_S_BT_CHIAMADIPIU] = "Chiama di più";
+    _mtxLangString[LANG_ITA][ID_S_BT_CHIAMADIPIU] = "Di più";
     _mtxLangString[LANG_ITA][ID_S_BT_NO] = "No";
     _mtxLangString[LANG_ITA][ID_S_BT_GIOCA] = "Gioca";
     _mtxLangString[LANG_ITA][ID_S_BT_VADODENTRO] = "Dentro";
@@ -321,7 +321,7 @@ Languages::Languages() {
     _mtxLangString[LANG_ENG][ID_S_BT_PARTIDA] = "Game";
     _mtxLangString[LANG_ENG][ID_S_BT_VABENE] = "Accept";
     _mtxLangString[LANG_ENG][ID_S_BT_VADOVIA] = "Pass";
-    _mtxLangString[LANG_ENG][ID_S_BT_CHIAMADIPIU] = "Call more";
+    _mtxLangString[LANG_ENG][ID_S_BT_CHIAMADIPIU] = "Call More";
     _mtxLangString[LANG_ENG][ID_S_BT_NO] = "No";
     _mtxLangString[LANG_ENG][ID_S_BT_GIOCA] = "Play";
     _mtxLangString[LANG_ENG][ID_S_BT_VADODENTRO] = "Go away";

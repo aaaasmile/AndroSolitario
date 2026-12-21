@@ -2521,7 +2521,16 @@ void InvidoGfx::ButCmdClicked(int iButID) {
                 int iMusId = _Map_id_EchoSay[eSay];
                 soundChannel = _p_MusicMgr->PlayEffectOnChannel(iMusId);
             }
-            startDelay(200, soundChannel);
+            if (eSay == eSayPlayer::SP_CHIAMADIPIU) {
+                // not a pending question: no response is coming, so restore
+                // the commands when the echo is over
+                startDelay(200, soundChannel, [this]() -> LPErrInApp {
+                    enableCmds();
+                    return NULL;
+                });
+            } else {
+                startDelay(200, soundChannel);
+            }
         }
     }
 }

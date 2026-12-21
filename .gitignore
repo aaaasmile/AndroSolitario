@@ -16,3 +16,4 @@ synch_web_with_invido.sh
 .cache
 synch_webdebug_with_invido.sh
 matches/*.json
+app/jni/src/matches

@@ -816,7 +816,9 @@ void Mano::GetAdmittedCommands(VCT_COMMANDS& vct_Commands, Uint8 playerIx) {
                 vct_Commands.push_back(eSayAvail);
             }
         } else {
-            // increment score not admitted
+            // increment score not admitted, but the player that raised the
+            // score can ask the opponent to call more
+            vct_Commands.push_back(eSayPlayer::SP_CHIAMADIPIU);
         }
     }
 }
