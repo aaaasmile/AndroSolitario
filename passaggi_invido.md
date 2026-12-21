@@ -3,21 +3,6 @@ Il progetto invido è integrato nei sorgenti che originariamente erano solo per 
 L'idea è quella di riutilizzare il codice della App centrale, di SDL e di cambiare il codice specifico 
 per avere l'invido.
 
-## Compilazione con target Windows su MySys2 con Antigravity (extension clangd)
-Nota: Antigravity non è la mia scelta preferita, Visual Code va bene. Lascio questa sezione solo nel caso fosse necessaria.
-Il software usa l'extension clangd che è molto diversa da quella di Visual Studio Code.
-I comandi da usare sono:
-
-    rm -r buildinvido
-    cmake -S app/jni/ -B buildinvido  -DSDL_WAYLAND=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DINVIDOPRJ=ON -DBUILD_INVIDO_TESTS=ON
-    cmake --build buildinvido
-    cd buildinvido 
-    .\invido.exe
-    ninja
-Nota che -DCMAKE_EXPORT_COMPILE_COMMANDS=ON è fondamentale per l'estension clangd in quanto non 
-usa configurazioni come quelle descritte in c_cpp_properties.json, ma deve essere dentro la directory build.
-Con il progetto solitario compilo anche i sorgenti del solitario.
-
 ## Compilazione con target Windows (MySys2) con Visual Studio Code (C/C++ extension)
 Nota che i comandi vanno messi nel terminal di Visual Code previo il settings del path dove si trova cmake (vedi start_code.ps1)
 
@@ -30,6 +15,19 @@ Nota che i comandi vanno messi nel terminal di Visual Code previo il settings de
 Quando poi cambi un sorgente usa:
 
     .\ninja
+
+### Creare una versione Windows (release setup)
+Per la versione release, bisogna prima creare il target release:
+
+    rm -r build_invido_release
+    cmake -S app/jni/ -B build_invido_release  -DSDL_WAYLAND=OFF -DCMAKE_BUILD_TYPE=Release -DINVIDOPRJ=ON
+    cmake --build build_invido_release --config Release
+
+Per creare il setup basta adattare il file mysys/installer_invido.iss (cambiare la versione) e con il programma 
+Inno Setup (vedi https://jrsoftware.org/isdl.php) dopo la compilazione viene creato il setup, per esempio Invido_3_0_7_setup.exe. Inno Setup è molto semplice da usare, meglio di nsis col quale ho creato la versione 2.0.1.
+Bisogna cambiare le versioni nel Config.h, installer_invido.iss e CmakeList.txt.
+Per far partire Inno, basta in file explorer con il taso destro del mouse e selezionare Open. Nel programma poi uso Compile.
+Nella dir buildrelease\Installer compare ora il nuovo setup.
 
 ## Unit test
 Le unit test si trovano nella sottodirectory tests. Esse vengono compilati con
