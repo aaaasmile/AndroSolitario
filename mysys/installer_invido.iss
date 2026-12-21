@@ -2,9 +2,9 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 ; Non-commercial use only
 
-#define MyAppName "Solitario"
-#define MyAppVersion "1.1.12"
-#define MySetupVersion "1_1_12"
+#define MyAppName "Invido"
+#define MyAppVersion "2.3.12"
+#define MySetupVersion "2_3_12"
 #define MyAppPublisher "Igorrun"
 #define MyAppURL "https://www.invido.it/"
 #define MyAppExeName "invido.exe"
