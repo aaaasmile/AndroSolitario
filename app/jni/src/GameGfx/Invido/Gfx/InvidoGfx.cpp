@@ -2906,9 +2906,10 @@ void InvidoGfx::ALG_MatchEnd(I_MatchScore* pScore) {
 
     if (playerIx == _playerGuiIndex) {
         // the player has won: victory animation after the message box, then
-        // ask for a new game
+        // back to the idle scene. No new game question: the player starts a
+        // new game with the "New Game" button
         _stateAfter = eState::START_VICTORY;
-        _stateAfterVictory = eState::ASK_FOR_NEW_GAME;
+        _stateAfterVictory = eState::IN_GAME;
     } else {
         _stateAfter = eState::ASK_FOR_NEW_GAME;
     }
