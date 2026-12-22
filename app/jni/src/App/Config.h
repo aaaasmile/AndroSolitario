@@ -26,7 +26,7 @@
 // Platform detection
 #if defined(__ANDROID__) || defined(ANDROID)
 #define PLATFORM_ANDROID 1
-#elif defined(EMSCRIPTEN)
+#elif defined(__EMSCRIPTEN__)
 #define PLATFORM_EMS 1
 #elif defined(_WIN32) || defined(_WIN64)
 #define PLATFORM_WINDOWS 1
