@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL.h>
 #include <limits>
+#include <stdlib.h>
 #include <string.h>
 #include <vector>
 #include <sys/stat.h>
@@ -632,7 +633,11 @@ const char* GAMESET::GetHomeSettingFolder() {
              VERSION_HOME);
     return _settingsRootDir;
 #endif
-#ifdef WIN32
+#if PLATFORM_EMS
+    // No real home in the browser: settings are stored in localStorage
+    snprintf(_settingsRootDir, sizeof(_settingsRootDir), "/home/web_user/.%s%s",
+             gameName.c_str(), VERSION_HOME);
+#elif defined(WIN32)
     snprintf(_settingsRootDir, sizeof(_settingsRootDir), "%s/%s/.%s%s",
              getenv("HOMEDRIVE"), getenv("HOMEPATH"), gameName.c_str(),
              VERSION_HOME);
