@@ -63,3 +63,45 @@ Le opzioni sono diverse, nell'invido ci sono delle opzioni in più.
 Allora ho messo nella main App solo gli header
 con le implementazioni cpp per i vari giochi nelle varie sottodirectory 
 (attenzione che non è più possibile avere invido e solitario nello stesso exe).
+
+## Target web (Emscripten-1)
+Come riferimento per SDL3, vedi app/jni/SDL/docs/README-emscripten.md
+Ho installato emsdk in MYSYS2 per non dover andare nella bash WSL dove 
+l'ho usato per il solitario. Nella bash shell di MYSYS2 igor@mini-k7 UCRT64 ho installato
+prima i prerequisiti, poi emsdk via git clone:
+
+    pacman -S git mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+
+    cd ~
+    git clone https://github.com/emscripten-core/emsdk.git
+	cd ~/emsdk
+	git pull --all   (per avere l'ultima versione di https://github.com/emscripten-core/emsdk.git)
+	./emsdk install latest  (tonnellate di roba...)
+	./emsdk activate latest
+Per avere il comando emcc nel mio terminal PowerShell di Visual Code:
+
+    . C:\msys64\home\igor\emsdk\emsdk_env.ps1
+    
+Ora nella root di questo progetto:
+
+    rm -r -R build-invido-web
+    emcmake cmake app/jni/ -DSDL_WAYLAND=OFF -B build-invido-web -G Ninja -DSDLTTF_VENDORED=ON -DINVIDOPRJ=ON
+    cmake --build build-invido-web
+Per vedere la app nel browser, bisogna far partire il web server:
+
+    python -m http.server
+
+Nel browser al link:
+    http://localhost:8000/index.html
+    
+Oppure con la libreria freetype che ho compilato a parte (non mi convince, ma istruttivo per includere altre librerie se sono necessarie) invece di usare la libreria freetype integrata con SDL_ttf:
+
+    emcmake cmake ../app/jni/ -DSDL_WAYLAND=OFF \
+        -DFREETYPE_INCLUDE_DIRS="/home/igor/scratch/wasm/freetype/include" \
+        -DFREETYPE_LIBRARY="/home/igor/scratch/wasm/freetype/build-wasm/libfreetype.a"
+    
+Ora non rimane altro che compilare:
+
+    emmake make -j$(nproc)
+
+Rimanendo invece in root, come in wsl2 o windows, non mi funziona poi il build, che va fatto con emmake.
