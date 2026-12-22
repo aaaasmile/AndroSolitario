@@ -57,7 +57,7 @@ The old `SaveScoreWinLost(uint16_t wins, uint16_t losts)` was removed.
 The storage format is unchanged (see [settings-storage.md](../../settings-storage.md) for the settings directory):
 
 - Desktop: `<SettingsDir>/<GameName>-score.bin`, 10 records of a 16-byte name, `Wins` as U16LE, `Losts` as U16LE.
-- Emscripten: localStorage keys `high_0` … `high_9`, value `Name:Wins:Losts`.
+- Emscripten: localStorage keys `high_invido_0` … `high_invido_9`, value `Name:Wins:Losts`.
 
 A table saved by the old code still loads, so its old entries stay until they are pushed out or the file is deleted.
 

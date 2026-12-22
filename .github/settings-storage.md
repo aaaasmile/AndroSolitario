@@ -44,7 +44,7 @@ settings->GameOptions["OptionKey"] = selectedValue;
 settings->SaveSettings();
 ```
 
-On Emscripten, the same public `LoadSettings()` and `SaveSettings()` functions store each map entry under `GameOption_<key>` in localStorage, alongside the common setting keys.
+On Emscripten, the same public `LoadSettings()` and `SaveSettings()` functions store each map entry under `GameOption_<key>` in localStorage, alongside the common setting keys. Because localStorage is shared by every game served from the same origin, all keys get a build-time prefix (`EMS_SETTING_PREFIX` in `GameSettings.cpp`): `game_invido_` for Invido (`INVIDOPRJ`) and `game_` for Solitario, e.g. `game_invido_DeckTypeVal` and `game_DeckTypeVal`.
 
 `SaveGameOptions()` is a convenience wrapper for the game-options subset, but for native builds it delegates to `SaveSettings()`. Updating a value in `GameOptions` alone changes only in-memory state; the change persists after restart only once `SaveSettings()` (or `SaveGameOptions()`) completes successfully.
 

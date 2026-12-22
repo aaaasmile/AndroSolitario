@@ -48,19 +48,22 @@ HighScoreInvidoGfx::~HighScoreInvidoGfx() {
 }
 
 #if PLATFORM_EMS
+// The prefix high_invido_ avoids a clash with the Solitario scores (high_), as
+// localStorage is shared by all games served from the same origin.
 static std::string loadGameHighScoreInvidoGfx(const char* key,
                                               const char* defaultValue) {
     char js_command[256];
     snprintf(js_command, sizeof(js_command),
-             "localStorage.getItem('high_%s') || '%s'", key, defaultValue);
+             "localStorage.getItem('high_invido_%s') || '%s'", key,
+             defaultValue);
     const char* result = emscripten_run_script_string(js_command);
     return result != NULL ? std::string(result) : std::string(defaultValue);
 }
 
 static void saveGameHighScoreInvidoGfx(const char* key, const char* value) {
     char js_cmd[256];
-    snprintf(js_cmd, sizeof(js_cmd), "localStorage.setItem('high_%s', '%s')",
-             key, value);
+    snprintf(js_cmd, sizeof(js_cmd),
+             "localStorage.setItem('high_invido_%s', '%s')", key, value);
     emscripten_run_script(js_cmd);
 }
 

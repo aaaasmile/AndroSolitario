@@ -183,18 +183,29 @@ void GameSettings::TerminateMusicManager() {
 }
 
 #if PLATFORM_EMS
+// localStorage is shared by all games served from the same origin, so each game
+// needs its own key prefix. Solitario keeps the original one, in order to
+// preserve the settings already stored in the browser.
+#if defined(INVIDOPRJ)
+#define EMS_SETTING_PREFIX "game_invido_"
+#else
+#define EMS_SETTING_PREFIX "game_"
+#endif
+
 static std::string loadGameSetting(const char* key, const char* defaultValue) {
     char js_command[256];
     snprintf(js_command, sizeof(js_command),
-             "localStorage.getItem('game_%s') || '%s'", key, defaultValue);
+             "localStorage.getItem('" EMS_SETTING_PREFIX "%s') || '%s'", key,
+             defaultValue);
     const char* result = emscripten_run_script_string(js_command);
     return result != NULL ? std::string(result) : std::string(defaultValue);
 }
 
 static void saveGameSetting(const char* key, const char* value) {
     char js_cmd[256];
-    snprintf(js_cmd, sizeof(js_cmd), "localStorage.setItem('game_%s', '%s')",
-             key, value);
+    snprintf(js_cmd, sizeof(js_cmd),
+             "localStorage.setItem('" EMS_SETTING_PREFIX "%s', '%s')", key,
+             value);
     emscripten_run_script(js_cmd);
 }
 #endif
