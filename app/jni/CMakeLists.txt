@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 option(INVIDOPRJ "Build Invido" OFF)
 
 if(INVIDOPRJ)
-    project(invido VERSION 3.0.13 LANGUAGES C CXX)
+    project(invido VERSION 2.3.12 LANGUAGES C CXX)
 else()
     project(solitario VERSION 3.0.13 LANGUAGES C CXX)
 endif()
