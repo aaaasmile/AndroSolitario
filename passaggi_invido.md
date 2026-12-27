@@ -87,8 +87,9 @@ Ora nella root di questo progetto:
     rm -r -R build-invido-web
     emcmake cmake app/jni/ -DSDL_WAYLAND=OFF -B build-invido-web -G Ninja -DSDLTTF_VENDORED=ON -DINVIDOPRJ=ON
     cmake --build build-invido-web
-Per vedere la app nel browser, bisogna far partire il web server:
+Per vedere la app nel browser, bisogna far partire il web server in un terminal di Visual Code:
 
+    cd .\build-invido-web\ 
     python -m http.server
 
 Nel browser al link:

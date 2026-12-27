@@ -133,7 +133,8 @@
       margin: 2px;
     }
 
-    .lang-btn {
+    .lang-btn,
+    .other-btn {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -145,11 +146,13 @@
       transition: all 0.2s;
     }
 
-    .lang-btn:hover {
+    .lang-btn:hover,
+    .other-btn:hover {
       background: #e0e0e0;
     }
 
-    .lang-btn.active {
+    .lang-btn.active,
+    .other-btn.active {
       background: #4CAF50;
       color: white;
       border-color: #45a049;
@@ -167,8 +170,13 @@
       <img src="https://flagcdn.com/w20/gb.png" alt="English" width="20" height="15">
       EN
     </button>
-    <button class="info-btn" id="info-btn">
+    <button class="other-btn" id="info-btn">
       Info
+    </button>
+    <button class="other-btn" id="fs-btn">
+      <img src="https://unpkg.com/feather-icons/dist/icons/maximize.svg" width="20" height="20"
+        alt="fullscreen/maximize icon">
+      FS
     </button>
   </div>
   <div class="spinner" id='spinner'></div>
@@ -282,6 +290,11 @@
       button.addEventListener('click', function () {
         Module.setLanguage(this.dataset.lang);
       });
+    });
+    const fullscreenButton = document.getElementById('fs-btn');
+    fullscreenButton.addEventListener('click', function () {
+      console.log('toggle full screen');
+      Module.toggleFullScreen();
     });
     const infoButton = document.getElementById('info-btn');
     infoButton.addEventListener('click', function () {
