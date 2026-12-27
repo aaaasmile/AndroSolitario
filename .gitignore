@@ -6,6 +6,7 @@ buildrelease
 buildinvido
 build_invido_release
 build-invido-web
+build-invido-webrel
 .gradle
 app/src/main/assets
 *.o

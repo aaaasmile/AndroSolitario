@@ -78,6 +78,8 @@ prima i prerequisiti, poi emsdk via git clone:
 	git pull --all   (per avere l'ultima versione di https://github.com/emscripten-core/emsdk.git)
 	./emsdk install latest  (tonnellate di roba...)
 	./emsdk activate latest
+
+### Sviluppo EMS in Visual Code in windows
 Per avere il comando emcc nel mio terminal PowerShell di Visual Code:
 
     . C:\msys64\home\igor\emsdk\emsdk_env.ps1
@@ -106,3 +108,11 @@ Ora non rimane altro che compilare:
     emmake make -j$(nproc)
 
 Rimanendo invece in root, come in wsl2 o windows, non mi funziona poi il build, che va fatto con emmake.
+
+### Emscripten Release
+Uso la versione Release per avere delle ottimizzazioni nel wasm. La sezione delle
+ottimizzazioni è sotto MyRelease che vale per tutte le app compreso il Solitario.
+
+    rm -r -R build-invido-webrel
+    emcmake cmake app/jni/ -DSDL_WAYLAND=OFF -B build-invido-webrel -G Ninja -DSDLTTF_VENDORED=ON -DINVIDOPRJ=ON -DCMAKE_BUILD_TYPE=MyRelease
+    cmake --build build-invido-webrel

@@ -221,7 +221,7 @@ else()
       if(CMAKE_BUILD_TYPE STREQUAL "MyRelease")
         message(STATUS "** Building Myrelease for: " ${CMAKE_SYSTEM})
         target_compile_definitions(${PROJECT_NAME} PRIVATE TRACEINSERVICE)
-        add_compile_options(
+        target_compile_options(${PROJECT_NAME} PRIVATE
             -O3
             -DNDEBUG      
             -flto         
