@@ -139,6 +139,15 @@ on a phone, keep a scaled copy and rebuild it in `OnResize()` and
 **Recommendation:** apply the centered version, which fixes the bug and is consistent
 with the rest of the app. Consider the alternative as a separate visual improvement.
 
+## Follow-up: scene position in narrow portrait
+
+Screenshot: [start_of_the_scene.jpg](start_of_the_scene.jpg). With the photo centered,
+the opponent cards, the names and the score were still placed from row 0, on the black
+border. `repositionRegions()` now sets `_sceneTopY` to the top of the photo (row 256 on
+720 x 1280), and cards, name bars, leds, balloons, score grid and deal animation start
+from there. The buttons stay at the bottom of the screen. `_sceneTopY` is 0 in landscape
+and wide portrait, and with a background as high as the screen (black or green).
+
 ## How to verify
 
 1. Desktop, `--narrowportrait` (or `--portraitdev` for a scaled window): open the

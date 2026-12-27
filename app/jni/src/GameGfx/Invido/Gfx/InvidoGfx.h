@@ -176,6 +176,7 @@ class InvidoGfx : public I_ALG_Player {
     void setCmdButton(size_t iButtonIndex, eSayPlayer eSay, LPCSTR strCaption);
     void enableOnlyCmdButtons(size_t iNumButt);
     void renderPlayerName(Uint8 playerIx);
+    void initOpponentBalloon();
     void initPlayerBalloon();
     ClickCb prepClickQuitCb();
     ClickCb prepClickNewGameCb();
@@ -236,6 +237,9 @@ class InvidoGfx : public I_ALG_Player {
     BalloonGfx* _p_balGfxPlayer;
     // y of the gui player name bar, below _regionPlayerCardsGfx
     int _playerNameBarY;
+    // y where the scene (cards, names, score) starts: the top of the
+    // background image in narrow portrait, otherwise 0
+    int _sceneTopY;
     MusicManager* _p_MusicMgr;
     bool _isMatchTerminated;
     eState _state;

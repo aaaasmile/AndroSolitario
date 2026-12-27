@@ -243,6 +243,7 @@ InvidoGfx::InvidoGfx()
     _p_balGfx = NULL;
     _p_balGfxPlayer = NULL;
     _playerNameBarY = 0;
+    _sceneTopY = 0;
     _isMatchTerminated = false;
     _p_AlphaDisplay = NULL;
     _scaleFactor = 0.0f;
@@ -347,20 +348,11 @@ LPErrInApp InvidoGfx::Initialize(SDL_Surface* pScreen,
 
     initButtons();
 
-    // balloon
-    SDL_Rect rctBall;
-    rctBall.x = 320;
-    rctBall.y = 100;
-    rctBall.w = _p_AnImages[IMG_BALLOON]->w;
-    rctBall.h = _p_AnImages[IMG_BALLOON]->h;
+    // balloons of the opponent and of the gui player, placed by
+    // repositionRegions()
     if (_p_balGfx == NULL) {
         _p_balGfx = new BalloonGfx();
     }
-    _p_balGfx->Initialize(&rctBall, _p_AnImages[IMG_BALLOON], _p_FontStatus,
-                          200);
-    _p_balGfx->SetStyle(BalloonGfx::ARROW_UP, _p_AnImages[IMG_BALL_ARROW_UP]);
-
-    // balloon of the gui player, placed by repositionRegions()
     if (_p_balGfxPlayer == NULL) {
         _p_balGfxPlayer = new BalloonGfx();
     }
@@ -1111,10 +1103,11 @@ void InvidoGfx::renderPlayerName(Uint8 playerIx) {
     Player* pPlayer = _p_InvidoCore->GetPlayer(playerIx);
 
     if (playerIx == PLAYER2) {
-        GFX_UTIL::DrawStaticSpriteEx(_p_Screen, 0, 0, 150, 25, 310, 17,
-                                     _p_Surf_Bar);
-        GFX_UTIL::DrawString(_p_Screen, pPlayer->GetName().c_str(), 315, 21,
-                             GFX_UTIL_COLOR::White, _p_FontText);
+        GFX_UTIL::DrawStaticSpriteEx(_p_Screen, 0, 0, 150, 25, 310,
+                                     _sceneTopY + 17, _p_Surf_Bar);
+        GFX_UTIL::DrawString(_p_Screen, pPlayer->GetName().c_str(), 315,
+                             _sceneTopY + 21, GFX_UTIL_COLOR::White,
+                             _p_FontText);
     } else if (playerIx == PLAYER1) {
         GFX_UTIL::DrawStaticSpriteEx(_p_Screen, 0, 0, 150, 25, 310,
                                      _playerNameBarY, _p_Surf_Bar);
@@ -1124,6 +1117,23 @@ void InvidoGfx::renderPlayerName(Uint8 playerIx) {
     } else {
         SDL_assert(0);
     }
+}
+
+// Places the opponent balloon below its name bar.
+// Called from repositionRegions() because it depends on the layout.
+void InvidoGfx::initOpponentBalloon() {
+    if (_p_balGfx == NULL || _p_AnImages[IMG_BALLOON] == NULL ||
+        _p_AnImages[IMG_BALL_ARROW_UP] == NULL) {
+        return;
+    }
+    SDL_Rect rctBall;
+    rctBall.x = 320;
+    rctBall.y = _sceneTopY + 100;
+    rctBall.w = _p_AnImages[IMG_BALLOON]->w;
+    rctBall.h = _p_AnImages[IMG_BALLOON]->h;
+    _p_balGfx->Initialize(&rctBall, _p_AnImages[IMG_BALLOON], _p_FontStatus,
+                          200);
+    _p_balGfx->SetStyle(BalloonGfx::ARROW_UP, _p_AnImages[IMG_BALL_ARROW_UP]);
 }
 
 // Places the gui player balloon below the player name bar (see
@@ -1158,9 +1168,16 @@ void InvidoGfx::createRegionsInit() { repositionRegions(); }
 void InvidoGfx::repositionRegions() {
     int cardSpacing = 17;
     _scaleFactor = 0.0f;
+    _sceneTopY = 0;
     if (GameSettings::GetSettings()->IsNarrowPortrait()) {
         _scaleFactor = 0.75f;
         cardSpacing = 14;
+        if (_p_Scene_background != NULL &&
+            _p_Scene_background->h < _p_Screen->h) {
+            // start on the image and not on the black border above it, see
+            // drawSceneBackground()
+            _sceneTopY = (_p_Screen->h - _p_Scene_background->h) / 2;
+        }
     }
 
     int cardWidth = _p_DeckLoader->GetCardWidth();
@@ -1171,17 +1188,18 @@ void InvidoGfx::repositionRegions() {
     }
 
     _regionOpponentCardsGfx.SetX(cardSpacing);
-    _regionOpponentCardsGfx.SetY(10);
+    _regionOpponentCardsGfx.SetY(_sceneTopY + 10);
     _regionOpponentCardsGfx.SetxOffset(cardWidth + cardSpacing);
     _regionOpponentCardsGfx.SetyOffset(0);
 
     _regionPlayerCardsGfx.SetX(cardSpacing);
-    _regionPlayerCardsGfx.SetY(cardHeight * 3 + 10);
+    _regionPlayerCardsGfx.SetY(_sceneTopY + cardHeight * 3 + 10);
     _regionPlayerCardsGfx.SetxOffset(cardWidth + cardSpacing);
     _regionPlayerCardsGfx.SetyOffset(0);
 
     _regionTableCardsGfx.SetX(cardWidth + 2 * cardSpacing);
-    _regionTableCardsGfx.SetY(cardHeight * 2 - cardHeight / 2 + 10);
+    _regionTableCardsGfx.SetY(_sceneTopY + cardHeight * 2 - cardHeight / 2 +
+                              10);
     _regionTableCardsGfx.SetxOffset(3 * cardSpacing);
     _regionTableCardsGfx.SetyOffset(0);
 
@@ -1202,6 +1220,7 @@ void InvidoGfx::repositionRegions() {
 
     // gui player name bar just below its cards, then its balloon
     _playerNameBarY = _regionPlayerCardsGfx.Y() + cardHeight + 10;
+    initOpponentBalloon();
     initPlayerBalloon();
 }
 
@@ -1226,7 +1245,7 @@ void InvidoGfx::animateBeginGiocata() {
             return;
         }
         cardTmp._x = 10;
-        cardTmp._y = 40;
+        cardTmp._y = _sceneTopY + 40;
         cardTmp._vx = 0;
         cardTmp._vy = 0;
     }
@@ -1444,7 +1463,7 @@ bool InvidoGfx::animGiocataEndStep() {
     SDL_Rect destWIN;
     SDL_Rect destLOS;
     int iCooYA = _playerNameBarY + 5;
-    int iCooYB = 20;
+    int iCooYB = _sceneTopY + 20;
 
     if (playerIx == PLAYER1) {
         destWIN.y = iCooYA;
@@ -2132,7 +2151,7 @@ void InvidoGfx::showPointsPlayer(Uint8 playerIx, VCT_INT& vct_Points,
         dest.x = iInitial_X2;
     }
     int iInitial_X = dest.x;
-    iCurr_Y = 50;
+    iCurr_Y = _sceneTopY + 50;
 
     int iNumPoints = (int)vct_Points.size();
     int iCaneliOnLine = 0;
@@ -2243,7 +2262,7 @@ void InvidoGfx::showManoScore(bool bIsPlayed, Uint8 playerIx, bool bIsPata,
     dest.x = 400 + 16 * iManoNum;
     destOff.x = dest.x;
     int iCooYA = _playerNameBarY + 5;
-    int iCooYB = 20;
+    int iCooYB = _sceneTopY + 20;
 
     if (playerIx == PLAYER1 || !bIsPlayed || bIsPata) {
         dest.y = iCooYA;
@@ -2327,7 +2346,7 @@ void InvidoGfx::showCurrentScore() {
     int iGridWidth = 240;
     int iX_end = _p_Screen->w - iRightMargin - iBackOff / 2;
     int iX1 = iX_end - iGridWidth;
-    int iY_oriz = 45;
+    int iY_oriz = _sceneTopY + 45;
     int iX_vertical = iX1 + (iX_end - iX1) / 2;
     int iY1 = iY_oriz - 30;
     int iY_end = iY1 + 300;
