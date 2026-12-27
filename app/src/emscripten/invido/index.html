@@ -161,7 +161,7 @@
 </head>
 
 <body>
-  <div class="lang-switcher">
+  <div class="lang-switcher" id="btswitcher">
     <button class="lang-btn" data-lang="it">
       <img src="https://flagcdn.com/w20/it.png" alt="Italiano" width="20" height="15">
       IT
@@ -178,6 +178,11 @@
         alt="fullscreen/maximize icon">
       FS
     </button>
+    <button class="other-btn" id="hide-btn">
+      <img src="https://unpkg.com/feather-icons/dist/icons/eye-off.svg" width="20" height="20"
+        alt="hide/visibility off">
+      Hide
+    </button>
   </div>
   <div class="spinner" id='spinner'></div>
   <div class="emscripten" id="status">Downloading...</div>
@@ -190,7 +195,7 @@
     <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" tabindex=-1></canvas>
   </div>
   <div class="emscripten" id="info"></div>
-  <div class="emscripten"><a href="\pages\invido">Invido</a></div>
+  <div id="linkto" class="emscripten"><a href="\pages\invido">Invido</a></div>
   <script type='text/javascript'>
     var statusElement = document.getElementById('status');
     var progressElement = document.getElementById('progress');
@@ -295,6 +300,19 @@
     fullscreenButton.addEventListener('click', function () {
       console.log('toggle full screen');
       Module.toggleFullScreen();
+    });
+    const hideButton = document.getElementById('hide-btn');
+    hideButton.addEventListener('click', function () {
+      console.log('hide controls');
+      var div1 = document.getElementById('btswitcher');
+      var div2 = document.getElementById('info');
+      var div3 = document.getElementById('linkto');
+      div1.style.display = 'none';
+      div1.hidden = true;
+      div2.style.display = 'none';
+      div2.hidden = true;
+      div3.style.display = 'none';
+      div3.hidden = true;
     });
     const infoButton = document.getElementById('info-btn');
     infoButton.addEventListener('click', function () {
