@@ -96,6 +96,8 @@ class GameSettings {
 
     GameTypeEnum GetGameTypeGfx() { return _gameType; };
     void SetGameTypeGfx(enum GameTypeEnum gmType, const std::string& gameName);
+    SDL_Window* GetWindow() { return _p_Window; }
+    void SetWindow(SDL_Window* pwin) { _p_Window = pwin; }
 
    private:
     GameSettings();
@@ -122,6 +124,7 @@ class GameSettings {
     bool _portraitWideMode = false;
     bool _portraitDevMode = false;
     GameTypeEnum _gameType = GameTypeEnum::Undef;
+    SDL_Window* _p_Window = NULL;
 };
 
 typedef GameSettings* LPGameSettings;
