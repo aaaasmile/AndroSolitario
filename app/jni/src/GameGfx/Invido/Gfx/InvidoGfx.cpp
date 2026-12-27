@@ -928,10 +928,25 @@ void InvidoGfx::cleanup() {
     }
 }
 
-void InvidoGfx::drawStaticScene() {
-    if (_p_Scene_background) {
-        SDL_BlitSurface(_p_Scene_background, NULL, _p_Screen, NULL);
+// Clears the whole screen and draws the background centered. The image can be
+// smaller than the screen (e.g. 1024x768 on the 720x1280 narrow portrait).
+void InvidoGfx::drawSceneBackground() {
+    SDL_FillSurfaceRect(_p_Screen, NULL,
+                        SDL_MapRGB(SDL_GetPixelFormatDetails(_p_Screen->format),
+                                   NULL, 0, 0, 0));
+    if (_p_Scene_background == NULL) {
+        return;
     }
+    SDL_Rect rctTarget;
+    rctTarget.x = (_p_Screen->w - _p_Scene_background->w) / 2;
+    rctTarget.y = (_p_Screen->h - _p_Scene_background->h) / 2;
+    rctTarget.w = _p_Scene_background->w;
+    rctTarget.h = _p_Scene_background->h;
+    SDL_BlitSurface(_p_Scene_background, NULL, _p_Screen, &rctTarget);
+}
+
+void InvidoGfx::drawStaticScene() {
+    drawSceneBackground();
 
     drawCardStack(_regionOpponentCardsGfx);
     drawCardStack(_regionPlayerCardsGfx);
@@ -1255,7 +1270,7 @@ bool InvidoGfx::animateBeginGiocataStep() {
     }
 
     // clear screen and draw the cards dealt so far
-    SDL_BlitSurface(_p_Scene_background, NULL, _p_Screen, NULL);
+    drawSceneBackground();
     int lastToDraw = pInfo->currCard < NUM_CARDS_HAND ? pInfo->currCard
                                                       : NUM_CARDS_HAND - 1;
     for (int i = 0; i <= lastToDraw; i++) {

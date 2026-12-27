@@ -129,6 +129,7 @@ class InvidoGfx : public I_ALG_Player {
     bool isInVictoryState();
     void startVictoryAnimation(eState stateAfterVictory);
     void endVictoryAnimation();
+    void drawSceneBackground();
     void drawStaticScene();
     void initButtons();
     void createRegionsInit();
