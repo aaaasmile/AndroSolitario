@@ -1,5 +1,5 @@
 #!/bin/bash
-#elimina la vecchia versione 
+#elimina la vecchia versione
 rm /mnt/d/Projects/go-lang/invido-site/invido-site/static/invido/web/invido/*.*
 
 # copia la wasm app anche dove viene creato il sito invido.it
