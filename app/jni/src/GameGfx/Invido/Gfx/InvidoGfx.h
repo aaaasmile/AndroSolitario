@@ -168,7 +168,8 @@ class InvidoGfx : public I_ALG_Player {
                        int iManoNum);
     void guiPlayerTurn(int iPlayer);
     void showCurrentScore();
-    void showPointsPlayer(Uint8 playerIx, VCT_INT& vct_Points, int iX_grid);
+    void showPointsPlayer(Uint8 playerIx, VCT_INT& vct_Points, int iX_grid,
+                          int iY_start);
     void animGiocataEnd(Uint8 playerIx, bool bIsPata, const STRING& strMsg);
     void startAnimGiocataEnd();
     bool animGiocataEndStep();

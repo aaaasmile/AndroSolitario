@@ -2150,7 +2150,7 @@ void InvidoGfx::showPlayerMarkup(Uint8 playerIx) {
 }
 
 void InvidoGfx::showPointsPlayer(Uint8 playerIx, VCT_INT& vct_Points,
-                                 int iX_grid) {
+                                 int iX_grid, int iY_start) {
     int iCurr_Y;
     SDL_Rect dest;
     int iInitial_X1 = iX_grid + 10;
@@ -2161,7 +2161,7 @@ void InvidoGfx::showPointsPlayer(Uint8 playerIx, VCT_INT& vct_Points,
         dest.x = iInitial_X2;
     }
     int iInitial_X = dest.x;
-    iCurr_Y = _sceneTopY + 50;
+    iCurr_Y = iY_start;
 
     int iNumPoints = (int)vct_Points.size();
     int iCaneliOnLine = 0;
@@ -2356,13 +2356,22 @@ void InvidoGfx::showCurrentScore() {
     int iGridWidth = 240;
     int iX_end = _p_Screen->w - iRightMargin - iBackOff / 2;
     int iX1 = iX_end - iGridWidth;
-    int iY_oriz = _sceneTopY + 45;
     int iX_vertical = iX1 + (iX_end - iX1) / 2;
-    int iY1 = iY_oriz - 30;
-    int iY_end = iY1 + 300;
+    int iLineHeight = TTF_GetFontHeight(_p_FontText);
+
+    // the whole panel (grid and bottom rows) is centered vertically between
+    // the two player name bars, see renderPlayerName()
+    const int iGridHeight = 300;
+    int iPanelHeight =
+        iGridHeight + 10 + 2 * (iLineHeight + 4) + iBackOff;
+    int iY_opponentBarEnd = _sceneTopY + 17 + 25;
+    int iY_panel = iY_opponentBarEnd +
+                   (_playerNameBarY - iY_opponentBarEnd - iPanelHeight) / 2;
+    int iY1 = iY_panel + iBackOff / 2;
+    int iY_oriz = iY1 + 30;
+    int iY_end = iY1 + iGridHeight;
 
     // bottom rows: player points, then the current giocata score (posta)
-    int iLineHeight = TTF_GetFontHeight(_p_FontText);
     int iY_posPlayerPoints = iY_end + 10;
     int iY_posCurrScore = iY_posPlayerPoints + iLineHeight + 4;
     int iY_backEnd = iY_posCurrScore + iLineHeight + 4;
@@ -2493,7 +2502,7 @@ void InvidoGfx::showCurrentScore() {
                 }
             }
         }
-        showPointsPlayer(j, vct_Point_pl1, iX1);
+        showPointsPlayer(j, vct_Point_pl1, iX1, iY_oriz + 5);
     }
 }
 
