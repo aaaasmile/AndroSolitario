@@ -2,14 +2,23 @@ plugins {
      id 'com.android.application'
 }
 
+// Upload key for the release: see keystore.properties in passaggi_solitario.md
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
 android {
     namespace "org.libsdl.app"
-    compileSdkVersion 35
+    compileSdkVersion 36
     defaultConfig {
+        // id in the Play Store. The java package (namespace) remains the SDL one
+        applicationId "it.invido.solitario"
         minSdkVersion 21
-        targetSdkVersion 35
-        versionCode 2
-        versionName "3.0.2"
+        targetSdkVersion 36
+        versionCode 30014
+        versionName "3.0.14"
         externalNativeBuild {
             ndkBuild {
                 arguments "APP_PLATFORM=android-21" 
@@ -25,8 +34,25 @@ android {
             // }
         }
     }
+    androidResources {
+        // aapt default list, plus the Invido assets and the Windows streams
+        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!invido:!*.Identifier'
+    }
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            release {
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

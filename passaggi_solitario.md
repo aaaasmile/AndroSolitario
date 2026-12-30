@@ -671,7 +671,7 @@ All'interno del terminal di Visual Code posso compilare, installare e lanciare i
     ./gradlew compileDebugSources
     ./gradlew installDebug
     adb logcat -s "SoltarioIta"
-    adb shell am start -n org.libsdl.app/.SDLActivity
+    adb shell am start -n it.invido.solitario/org.libsdl.app.SDLActivity
 Nota il comando source. Esso viene usato in quanto le variabili definite rimangono definite all'interno
 dello script.
 
@@ -684,3 +684,21 @@ Nei setting quello che devo mettere è il path completo di clangd, che nel mio �
 
     C:\msys64\ucrt64\bin\clangd.exe
 Ho inserito il file .clang-format per avere una formattazione molto simile a quella che ho in visual code.
+
+## Release per il Google Play Store
+L'application id è _it.invido.solitario_ (non si può più cambiare dopo il primo upload).
+La upload key si crea una volta sola, fuori dal repository, e va salvata in un backup:
+
+    keytool -genkeypair -v -keystore ~/solitario-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+
+Nella root del progetto creo il file keystore.properties (ignorato da git):
+
+    storeFile=/home/igor/solitario-upload.jks
+    storePassword=...
+    keyAlias=upload
+    keyPassword=...
+Ad ogni upload bisogna incrementare versionCode in app/build.gradle. Poi:
+
+    source start_env.sh
+    ./gradlew bundleRelease
+Il file da caricare è app/build/outputs/bundle/release/app-release.aab

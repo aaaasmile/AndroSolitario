@@ -8,6 +8,9 @@ build_invido_release
 build-invido-web
 build-invido-webrel
 .gradle
+keystore.properties
+*.jks
+*.keystore
 app/src/main/assets
 *.o
 asset_data_forwsl
