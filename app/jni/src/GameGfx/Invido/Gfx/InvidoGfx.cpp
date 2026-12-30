@@ -1182,11 +1182,12 @@ void InvidoGfx::repositionRegions() {
     if (GameSettings::GetSettings()->IsNarrowPortrait()) {
         _scaleFactor = 0.75f;
         cardSpacing = 14;
-        if (_p_Scene_background != NULL &&
-            _p_Scene_background->h < _p_Screen->h) {
-            // start on the image and not on the black border above it, see
-            // drawSceneBackground()
-            _sceneTopY = (_p_Screen->h - _p_Scene_background->h) / 2;
+        // Same height as the background image (1024x768), centered as in
+        // drawSceneBackground(). Do not use _p_Scene_background->h: the green
+        // background fills the screen and would move the layout to the top.
+        const int sceneHeight = 768;
+        if (sceneHeight < _p_Screen->h) {
+            _sceneTopY = (_p_Screen->h - sceneHeight) / 2;
         }
     }
 
