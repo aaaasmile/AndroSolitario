@@ -3,8 +3,8 @@
 ; Non-commercial use only
 
 #define MyAppName "Invido"
-#define MyAppVersion "2.3.12"
-#define MySetupVersion "2_3_12"
+#define MyAppVersion "2.3.13"
+#define MySetupVersion "2_3_13"
 #define MyAppPublisher "Igorrun"
 #define MyAppURL "https://www.invido.it/"
 #define MyAppExeName "invido.exe"

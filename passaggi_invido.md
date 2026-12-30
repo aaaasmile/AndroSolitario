@@ -24,6 +24,10 @@ Bisogna cambiare le versioni per l'Invido nei seguenti files:
     mysys\installer_invido.iss
     app\src\emscripten\invido\index.html
 Poi il rebuild di ogni target (build-invido-webrel e build_invido_release)
+Usando Claude Code:
+
+    I wrote the new skill in .claude/skills/invido-new-version/SKILL.md. 
+    Start it with /invido-new-version 2.3.14, or without a number to increase the last digit.
 
 ### Creare una versione Windows (release setup)
 Per la versione release, bisogna prima creare il target release:
