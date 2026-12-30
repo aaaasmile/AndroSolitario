@@ -62,7 +62,7 @@ Fix: `AppGfx::createWindow()` calls `selectLayout()` when the window flags conta
 
 ```bash
 source ./start_env.sh
-./gradlew installDebug
+./gradlew installSolitarioDebug
 adb logcat -s "SoltarioIta" "SDL"
 ```
 

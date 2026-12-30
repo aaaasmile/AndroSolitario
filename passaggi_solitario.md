@@ -668,8 +668,8 @@ in ~/projects/AndroSolitario lancio
 All'interno del terminal di Visual Code posso compilare, installare e lanciare il software:
 
     source start_env.sh
-    ./gradlew compileDebugSources
-    ./gradlew installDebug
+    ./gradlew compileSolitarioDebugSources
+    ./gradlew installSolitarioDebug
     adb logcat -s "SoltarioIta"
     adb shell am start -n it.invido.solitario/org.libsdl.app.SDLActivity
 Nota il comando source. Esso viene usato in quanto le variabili definite rimangono definite all'interno
@@ -697,8 +697,8 @@ Nella root del progetto creo il file keystore.properties (ignorato da git):
     storePassword=...
     keyAlias=upload
     keyPassword=...
-Ad ogni upload bisogna incrementare versionCode in app/build.gradle. Poi:
+Ad ogni upload bisogna incrementare versionCode del flavor solitario in app/build.gradle. Poi:
 
     source start_env.sh
-    ./gradlew bundleRelease
-Il file da caricare è app/build/outputs/bundle/release/app-release.aab
+    ./gradlew bundleSolitarioRelease
+Il file da caricare è app/build/outputs/bundle/solitarioRelease/app-solitario-release.aab

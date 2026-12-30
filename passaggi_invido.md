@@ -23,6 +23,7 @@ Bisogna cambiare le versioni per l'Invido nei seguenti files:
     app\jni\src\App\Config.h
     mysys\installer_invido.iss
     app\src\emscripten\invido\index.html
+    app\build.gradle (flavor invido: versionCode e versionName)
 Poi il rebuild di ogni target (build-invido-webrel e build_invido_release)
 Usando Claude Code:
 
@@ -163,10 +164,18 @@ Sullo smartphone devo confermare il device in debugging usb.
 
 Poi provo a compilare:
     
-    ./gradlew compileDebugSources
-    ./gradlew installDebug
+    ./gradlew compileInvidoDebugSources 
+    ./gradlew installInvidoDebug
     adb logcat -s "InvidoIta"
     adb shell am start -n it.invido.invido/org.libsdl.app.SDLActivity
+Nota che compileInvidoDebugSources compila solo java e risorse. I sorgenti c++ vengono compilati
+con installInvidoDebug (oppure assembleInvidoDebug se non voglio installare).
+
+Invido e Solitario sono due flavors in app/build.gradle, ognuno con il suo application id e la sua versione.
+Il flavor invido passa INVIDOPRJ=1 a ndk-build, che in app/jni/src/Android.mk seleziona i sorgenti
+dell'Invido. Un nuovo file cpp va quindi aggiunto sia in CMakeLists.txt che in Android.mk.
+Le risorse specifiche dell'Invido (nome della app) sono in app/src/invido/res.
+
 Nota il comando source. Esso viene usato in quanto le variabili definite rimangono definite all'interno
 dello script.
 

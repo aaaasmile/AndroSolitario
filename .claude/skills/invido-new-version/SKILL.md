@@ -12,10 +12,10 @@ Follows the "Nuova Versione" section of [`passaggi_invido.md`](../../../passaggi
 
 - Read the current version `X.Y.Z` from the `project(invido VERSION ...)` line in `app/jni/CMakeLists.txt`.
 - New version: the one the user gave; otherwise increment the last number (`2.3.13` -> `2.3.14`) and say which one you chose.
-- Run `git status` and `git diff` on the four files below. If they already contain an uncommitted bump, do not bump a second time: complete or verify that one, unless the user explicitly asked for a different version.
-- If the four files disagree on the current version, report it, then align them all to the new version.
+- Run `git status` and `git diff` on the five files below. If they already contain an uncommitted bump, do not bump a second time: complete or verify that one, unless the user explicitly asked for a different version.
+- If the five files disagree on the current version, report it, then align them all to the new version.
 
-## 2. Edit the four files
+## 2. Edit the five files
 
 Example for `2.3.13` -> `2.3.14` on 2027-01-15. Change only these values.
 
@@ -26,6 +26,8 @@ Example for `2.3.13` -> `2.3.14` on 2027-01-15. Change only these values.
 | `mysys/installer_invido.iss` | `MyAppVersion` (dots) | `"2.3.14"` |
 | `mysys/installer_invido.iss` | `MySetupVersion` (underscores) | `"2_3_14"` |
 | `app/src/emscripten/invido/index.html` | script `src`: file name and cache-buster (version without dots) | `invido_2.3.14.js?v=2314` |
+| `app/build.gradle` | `versionName` in the `invido` flavor | `"2.3.14"` |
+| `app/build.gradle` | `versionCode` in the `invido` flavor (`X*10000 + Y*100 + Z`) | `20314` |
 
 The script name in `index.html` must match the CMake version exactly: the web build names its output `invido_<PROJECT_VERSION>.js`, so a mismatch gives a page that does not load the game.
 
@@ -33,16 +35,17 @@ Do not touch:
 
 - `VERSION_INVIDO_HOME` in `Config.h`: it names the user's profile directory, and changing it makes existing players lose their saved settings. Change it only if explicitly asked.
 - `VERSION_SOLITAIRE`, `VERSION_SOLITAIRE_HOME` and `project(solitario VERSION ...)`.
+- The `solitario` flavor in `app/build.gradle`.
 - `AppId` in the `.iss` file: it identifies the application for upgrades.
 - Line endings: `installer_invido.iss` may be LF in the working copy while the others are CRLF. Keep each file as it is.
 
 ## 3. Verify the edits
 
 ```powershell
-git diff -- app/jni/CMakeLists.txt app/jni/src/App/Config.h mysys/installer_invido.iss app/src/emscripten/invido/index.html
+git diff -- app/jni/CMakeLists.txt app/jni/src/App/Config.h mysys/installer_invido.iss app/src/emscripten/invido/index.html app/build.gradle
 ```
 
-Expect exactly five changed lines across the four files (plus any changes that were there before). Then search the four files for the old version in all its forms (`2.3.13`, `2_3_13`, `2313`): no Invido match may remain. A Solitario version that happens to be equal is not an error.
+Expect exactly seven changed lines across the five files (plus any changes that were there before). Then search the five files for the old version in all its forms (`2.3.13`, `2_3_13`, `2313`, `20313`): no Invido match may remain. A Solitario version that happens to be equal is not an error.
 
 ## 4. Rebuild the release targets
 
@@ -92,4 +95,4 @@ Result: `build_invido_release\Installer\Invido_2_3_14_setup.exe`.
 ## 6. Finish
 
 - Report old and new version, the changed files, and which targets were rebuilt, verified or skipped.
-- Commit, tag, push or publish only if the user asks. For the commit, stage only the four version files unless told otherwise.
+- Commit, tag, push or publish only if the user asks. For the commit, stage only the five version files unless told otherwise.

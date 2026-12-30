@@ -13,12 +13,8 @@ android {
     namespace "org.libsdl.app"
     compileSdkVersion 36
     defaultConfig {
-        // id in the Play Store. The java package (namespace) remains the SDL one
-        applicationId "it.invido.solitario"
         minSdkVersion 21
         targetSdkVersion 36
-        versionCode 30014
-        versionName "3.0.14"
         externalNativeBuild {
             ndkBuild {
                 arguments "APP_PLATFORM=android-21" 
@@ -34,9 +30,34 @@ android {
             // }
         }
     }
+    // One app for each game. The java package (namespace) remains the SDL one,
+    // applicationId is the id in the Play Store
+    flavorDimensions "game"
+    productFlavors {
+        solitario {
+            dimension "game"
+            isDefault true
+            applicationId "it.invido.solitario"
+            versionCode 30014
+            versionName "3.0.14"
+        }
+        invido {
+            dimension "game"
+            applicationId "it.invido.invido"
+            versionCode 20313
+            versionName "2.3.13"
+            externalNativeBuild {
+                ndkBuild {
+                    // selects the Invido sources in jni/src/Android.mk
+                    arguments "INVIDOPRJ=1"
+                }
+            }
+        }
+    }
     androidResources {
-        // aapt default list, plus the Invido assets and the Windows streams
-        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!invido:!*.Identifier'
+        // aapt default list, plus the Windows streams. The assets of the other
+        // game are excluded in androidComponents
+        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.Identifier'
     }
     signingConfigs {
         if (keystorePropertiesFile.exists()) {
@@ -77,6 +98,16 @@ android {
     }
     lintOptions {
         abortOnError false
+    }
+}
+
+androidComponents {
+    // src/main/assets has a directory for each game: skip the one not used
+    onVariants(selector().withFlavor("game", "solitario")) { variant ->
+        variant.androidResources.ignoreAssetsPatterns.add("!invido")
+    }
+    onVariants(selector().withFlavor("game", "invido")) { variant ->
+        variant.androidResources.ignoreAssetsPatterns.add("!solitario")
     }
 }
 
