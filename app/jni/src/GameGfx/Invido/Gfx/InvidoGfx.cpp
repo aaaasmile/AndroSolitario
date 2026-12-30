@@ -613,6 +613,9 @@ LPErrInApp InvidoGfx::HandleEvent(SDL_Event* pEvent,
             break;
 #if HASTOUCH
         case SDL_EVENT_FINGER_DOWN:
+            for (int i = 0; i < NUMOFBUTTON; i++) {
+                _p_btArrayCmd[i]->FingerDown(pEvent);
+            }
             _p_BtQuit->FingerDown(pEvent);
             _p_BtNewGame->FingerDown(pEvent);
             _p_BtToggleFullscreen->FingerDown(pEvent);
