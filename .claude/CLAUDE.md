@@ -1,6 +1,6 @@
 # Invido / Solitario — Claude Code Instructions
 
-This file is the Claude Code entry point. The canonical guidance lives in `.github/` (shared with Copilot). Keep `.github/` as the source of truth and update it there; this file imports or points to it.
+This file is the Claude Code entry point. The guidance shared with Copilot (`copilot-instructions.md` and `skills/`) lives in `.github/`. Keep `.github/` as the source of truth for it and update it there; this file imports or points to it. Feature plans and reference docs live in `.claude/features/`, work items in `.claude/doc/`.
 
 ## Project
 
@@ -8,7 +8,7 @@ This file is the Claude Code entry point. The canonical guidance lives in `.gith
 - Read [passaggi_invido.md](../passaggi_invido.md) for architecture, build and debugging notes before changing game-specific code.
 - Keep Invido-only code under `app/jni/src/GameGfx/Invido` (`Core/` for game logic, `Gfx/` for graphics). Do not put game-specific behavior in shared code without need.
 - Do not modify vendored SDL sources unless the task requires it.
-- Open work items: [.github/todo_invido.md](../.github/todo_invido.md).
+- Open work items: [.claude/doc/todo_invido.md](doc/todo_invido.md).
 
 ## Key conventions (summary — details in the `invido-cpp-sdl3` skill)
 
@@ -47,8 +47,8 @@ The detailed Invido workflow (naming, errors, traits, state machines, action que
 
 ## Reference docs (read when the task touches the area)
 
-- Settings persistence (`GameSettings`, `GameOptions`, binary `.bin` format, Emscripten localStorage): [.github/settings-storage.md](../.github/settings-storage.md)
-- Feature plans under [.github/features/invido-cpp-sdl3/](../.github/features/invido-cpp-sdl3/):
-  - [GameRecorder.md](../.github/features/invido-cpp-sdl3/GameRecorder.md) — `GameActionRecorder` and the bundled JSON library in `app/jni/src/Lib/Json`.
-  - [GameActionReplayer.md](../.github/features/invido-cpp-sdl3/GameActionReplayer.md) — `GameActionReplayer` and `AlgPlayerAuto` replay of recorded matches (unit tests only, no UI).
-  - [delay-status.md](../.github/features/invido-cpp-sdl3/delay-status.md) — `DELAY_ACTION` state in `InvidoGfx` that pauses `NextAction()` for a set time or until a sound finishes, using a file-local `delayInfo` struct and a continuation callback.
+- Settings persistence (`GameSettings`, `GameOptions`, binary `.bin` format, Emscripten localStorage): [.claude/features/settings-storage.md](features/settings-storage.md)
+- Feature plans under [.claude/features/invido-cpp-sdl3/](features/invido-cpp-sdl3/):
+  - [GameRecorder.md](features/invido-cpp-sdl3/GameRecorder.md) — `GameActionRecorder` and the bundled JSON library in `app/jni/src/Lib/Json`.
+  - [GameActionReplayer.md](features/invido-cpp-sdl3/GameActionReplayer.md) — `GameActionReplayer` and `AlgPlayerAuto` replay of recorded matches (unit tests only, no UI).
+  - [delay-status.md](features/invido-cpp-sdl3/delay-status.md) — `DELAY_ACTION` state in `InvidoGfx` that pauses `NextAction()` for a set time or until a sound finishes, using a file-local `delayInfo` struct and a continuation callback.

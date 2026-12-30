@@ -52,7 +52,7 @@ static const int DRAG_START_THRESHOLD = 6;
 static const Uint64 DOUBLE_TAP_MS = 300;
 
 // Delay between game actions (state DELAY_ACTION).
-// See .github/features/invido-cpp-sdl3/delay-status.md
+// See .claude/features/invido-cpp-sdl3/delay-status.md
 typedef struct delayInfo {
     Uint64 startTicks = 0;
     Uint64 minMs = 0;       // fixed wait (card on table, etc.)
