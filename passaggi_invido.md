@@ -165,8 +165,8 @@ Poi provo a compilare:
     
     ./gradlew compileDebugSources
     ./gradlew installDebug
-    adb logcat -s "SoltarioIta"
-    adb shell am start -n it.invido.solitario/org.libsdl.app.SDLActivity
+    adb logcat -s "InvidoIta"
+    adb shell am start -n it.invido.invido/org.libsdl.app.SDLActivity
 Nota il comando source. Esso viene usato in quanto le variabili definite rimangono definite all'interno
 dello script.
 
