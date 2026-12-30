@@ -37,10 +37,22 @@ Per la versione release, bisogna prima creare il target release:
     cmake --build build_invido_release --config Release
 
 Per creare il setup basta adattare il file mysys/installer_invido.iss (cambiare la versione) e con il programma 
-Inno Setup (vedi https://jrsoftware.org/isdl.php) dopo la compilazione viene creato il setup, per esempio Invido_3_0_7_setup.exe. Inno Setup è molto semplice da usare, meglio di nsis col quale ho creato la versione 2.0.1.
+Inno Setup (vedi https://jrsoftware.org/isdl.php) dopo la compilazione viene creato il setup, per esempio Invido_2_3_13_setup.exe. Inno Setup è molto semplice da usare, meglio di nsis col quale ho creato la versione 2.0.1.
 
 Per far partire Inno, basta in file explorer con il taso destro del mouse e selezionare Open. Nel programma poi uso Compile.
-Nella dir buildrelease\Installer compare ora il nuovo setup.
+Nella dir build_invido_release\Installer compare ora il nuovo setup.
+
+### Emscripten Release
+Uso la versione Release per avere delle ottimizzazioni nel wasm. La sezione delle
+ottimizzazioni è sotto MyRelease che vale per tutte le app compreso il Solitario e l'Invido.
+
+    rm -r -R build-invido-webrel 
+    . C:\msys64\home\igor\emsdk\emsdk_env.ps1
+    emcmake cmake app/jni/ -DSDL_WAYLAND=OFF -B build-invido-webrel -G Ninja -DSDLTTF_VENDORED=ON -DINVIDOPRJ=ON -DCMAKE_BUILD_TYPE=MyRelease
+    cmake --build build-invido-webrel
+Ora devo copiare i vari js e html sul sito dell'invido. Per prima cosa localmente con:
+
+    .\copy_web_Invido_REL_to_local_site.ps1
 
 ## Unit test
 Le unit test si trovano nella sottodirectory tests. Esse vengono compilati con
@@ -121,11 +133,3 @@ Ora non rimane altro che compilare:
     emmake make -j$(nproc)
 
 Rimanendo invece in root, come in wsl2 o windows, non mi funziona poi il build, che va fatto con emmake.
-
-### Emscripten Release
-Uso la versione Release per avere delle ottimizzazioni nel wasm. La sezione delle
-ottimizzazioni è sotto MyRelease che vale per tutte le app compreso il Solitario.
-
-    rm -r -R build-invido-webrel
-    emcmake cmake app/jni/ -DSDL_WAYLAND=OFF -B build-invido-webrel -G Ninja -DSDLTTF_VENDORED=ON -DINVIDOPRJ=ON -DCMAKE_BUILD_TYPE=MyRelease
-    cmake --build build-invido-webrel
