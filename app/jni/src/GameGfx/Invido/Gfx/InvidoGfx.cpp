@@ -981,13 +981,19 @@ void InvidoGfx::updateTextureAsFlipScreen() {
 }
 
 void InvidoGfx::initButtons() {
-    SDL_Rect rctBt = {0, 0, 120, 28};
-    rctBt.y = _p_Screen->h - 155 - rctBt.h - 20;
+    const int buttonSpacing = 10;
+    const int cmdButtonsPerRow = 5;
+    SDL_Rect rctBt = {0, 0, 120, 38};
+    // command buttons: from right to left, the second row is below the first
+    const int cmdFirstRowY = _p_Screen->h - 203;
     int iXButInit = _p_Screen->w - rctBt.w - 20;
 
     ClickCb cbBtClicked = prepClickCb();
     for (int i = 0; i < InvidoGfx::NUMOFBUTTON; i++) {
-        rctBt.x = iXButInit - i * (rctBt.w + 10);
+        rctBt.x =
+            iXButInit - (i % cmdButtonsPerRow) * (rctBt.w + buttonSpacing);
+        rctBt.y =
+            cmdFirstRowY + (i / cmdButtonsPerRow) * (rctBt.h + buttonSpacing);
         if (_p_btArrayCmd[i] == NULL) {
             _p_btArrayCmd[i] = new ButtonGfx;
         }
@@ -996,7 +1002,6 @@ void InvidoGfx::initButtons() {
         _p_btArrayCmd[i]->SetNormalTextColor(GFX_UTIL_COLOR::White);
     }
 
-    const int buttonSpacing = 10;
     const int fullscreenSpacing = 30;
     const int fullscreenButtonWidth = 60;
     const int buttonRightMargin = 20;
@@ -1007,7 +1012,7 @@ void InvidoGfx::initButtons() {
         buttonRowX = 400;
     }
     rctBt.x = buttonRowX;
-    rctBt.y = _p_Screen->h - 70;
+    rctBt.y = _p_Screen->h - 75;
     if (_p_BtQuit == NULL) {
         _p_BtQuit = new ButtonGfx;
     }
