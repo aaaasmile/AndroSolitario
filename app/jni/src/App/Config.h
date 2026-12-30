@@ -70,6 +70,14 @@
 #endif
 #endif
 
+#ifndef HASFULLSCREENBUTTON
+#ifdef PLATFORM_ANDROID
+#define HASFULLSCREENBUTTON 0  // Android always runs in fullscreen
+#else
+#define HASFULLSCREENBUTTON 1
+#endif
+#endif
+
 #ifndef HASTOUCH
 #ifdef PLATFORM_ANDROID
 #define HASTOUCH 1  // Android is touch
@@ -87,7 +95,11 @@
 #endif
 
 #ifndef HASGOTLINK
+#ifdef PLATFORM_ANDROID
+#define HASGOTLINK 0  // Opening the url is not supported on Android
+#else
 #define HASGOTLINK 1
+#endif
 #endif
 
 #ifndef TRACE

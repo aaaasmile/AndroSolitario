@@ -1040,7 +1040,9 @@ void InvidoGfx::initButtons() {
     Uint32 flags = SDL_GetWindowFlags(_p_Window);
     STRING strToggleFullscreen = (flags & SDL_WINDOW_FULLSCREEN) ? "✕" : "🗖";
     _p_BtToggleFullscreen->SetButtonText(strToggleFullscreen.c_str());
+#if HASFULLSCREENBUTTON
     _p_BtToggleFullscreen->SetVisibleState(ButtonGfx::VISIBLE);
+#endif
 }
 
 LPErrInApp InvidoGfx::drawCardStack(CardRegionGfx& cardRegion) {

@@ -227,6 +227,10 @@ void SolitarioGfx::initButtons() {
     int soundIntraX = 70;
 
     int buttons_w = 2 * btw + btwSymb + 2 * btintraX + soundIntraX;
+#if !HASFULLSCREENBUTTON
+    // sound, quit and new game only
+    buttons_w = 2 * btw + btwSymb + btintraX + soundIntraX;
+#endif
     int btposx = (_p_Screen->w - buttons_w) / 2;
 
     LPGameSettings pGameSettings = GameSettings::GetSettings();
@@ -1747,7 +1751,9 @@ LPErrInApp SolitarioGfx::Show() {
         strTextBt = "🗖";
     }
     _p_BtToggleFullscreen->SetButtonText(strTextBt.c_str());
+#if HASFULLSCREENBUTTON
     _p_BtToggleFullscreen->SetVisibleState(ButtonGfx::VISIBLE);
+#endif
 
     // index 0 (deck with face down)
     CreateRegion(RT_DECKSTOCK, CRD_VISIBLE | CRD_3D, CRD_DONOTHING,

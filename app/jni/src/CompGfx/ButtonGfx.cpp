@@ -117,6 +117,9 @@ bool ButtonGfx::MouseDown(SDL_Event* pEvent, const SDL_Point& targetPos) {
 }
 
 void ButtonGfx::FingerDown(SDL_Event* pEvent) {
+    if (_visibleState != VISIBLE || !_enabled) {
+        return;
+    }
     SDL_Point pt;
     _p_GameSettings->GetTouchPoint(pEvent->tfinger, &pt);
     if (IsPointInsideCtrl(_rctButton, pt)) {
