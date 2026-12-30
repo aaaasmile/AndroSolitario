@@ -283,7 +283,11 @@ LPErrInApp Mano::NewMano(Uint8 playerIx) {
     return NULL;
 }
 
-bool Mano::Player_PlayACard(Uint8 playerIx, bool vadoDentro) {
+bool Mano::Player_PlayACard(Uint8 playerIx, bool vadoDentro,
+                            bool* callAccepted) {
+    if (callAccepted != NULL) {
+        *callAccepted = false;
+    }
     TRACE_DEBUG("Player%d play state %s\n", playerIx,
                 stalpzManoState[_eManoState]);
 
@@ -312,14 +316,28 @@ bool Mano::Player_PlayACard(Uint8 playerIx, bool vadoDentro) {
                 TRACE_DEBUG("Player %d, monte call is pending, wait responce\n",
                             playerIx);
                 return false;
+            } else if (_eOldManoState != _mapManoStatePl[playerIx]) {
+                // the turn belongs to the player that made the question: refuse
+                // the card and leave the question pending
+                TRACE_DEBUG("Player %d, not on turn, question is pending\n",
+                            playerIx);
+                return false;
             } else {
                 // score question is pending: silent accept the question
                 _p_Score->ChangeCurrentScore(PendQues.eScore,
                                              PendQues.playerIx);
-                // clear question list
-                clearQuestions();
                 // save the player index that make a change
                 _playerChangeScoreIx = PendQues.playerIx;
+                // the response is not needed anymore
+                removeObsoleteActions();
+                add_Action(PendQues.eScore, MANO_CHANGESCORE);
+                // clear question list
+                clearQuestions();
+                // back to the card playing state, the card is played below
+                _eManoState = _eOldManoState;
+                if (callAccepted != NULL) {
+                    *callAccepted = true;
+                }
             }
         } else {
             TRACE_DEBUG("no question and no player state. Wrong state\n");

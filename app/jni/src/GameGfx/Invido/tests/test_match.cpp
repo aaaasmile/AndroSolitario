@@ -3,6 +3,7 @@
 #include <cassert>
 
 #include "../Core/InvidoCore.h"
+#include "../Core/Mano.h"
 #include "../Core/Mazzo.h"
 #include "../Core/Player.h"
 #include "../Core/PlayersOnTable.h"
@@ -142,7 +143,94 @@ void testMatchStateWithScoreDefaults() {
     assert(!isPata);
 }
 
+namespace {
+// Minimal owner of Mano: records the notifications.
+struct ManoOwner {
+    int numToPlay;
+    int numToRespond;
+    int lastToPlay;
+    invido::eGiocataScoreState lastScore;
+};
+
+void manoEnd(void*) {}
+LPErrInApp manoToPlay(void* self, Uint8 playerIx) {
+    ((ManoOwner*)self)->numToPlay++;
+    ((ManoOwner*)self)->lastToPlay = playerIx;
+    return NULL;
+}
+LPErrInApp manoToRespond(void* self, Uint8 playerIx) {
+    ((ManoOwner*)self)->numToRespond++;
+    return NULL;
+}
+void manoPlayerIgnored(void*, Uint8) {}
+void manoChangeScore(void* self, invido::eGiocataScoreState newScore) {
+    ((ManoOwner*)self)->lastScore = newScore;
+}
+void manoAMonte(void*) {}
+void manoActionExecuted(void*, const char*, int) {}
+
+const invido::VManoCb manoCbTable = {
+    manoEnd,         manoToPlay,        manoToRespond, manoPlayerIgnored,
+    manoChangeScore, manoPlayerIgnored, manoAMonte,    manoActionExecuted};
+
+void drainMano(invido::Mano& mano) {
+    bool hasAction = true;
+    while (hasAction) {
+        LPErrInApp error = mano.NextAction(hasAction);
+        assert(error == NULL);
+    }
+}
+}  // namespace
+
+// A card played instead of the response accepts the pending score call, but
+// only when the player is on turn.
+void testPlayCardOnPendingScoreCall(bool respondNotified) {
+    ManoOwner owner = {0, 0, -1, invido::SC_PATTA};
+    invido::ManoCb manoCb = {&manoCbTable, &owner};
+    invido::MatchStateWithScore score;
+    score.GiocataStart();
+
+    invido::Mano mano;
+    mano.Init(2);
+    mano.SetManoCB(manoCb);
+    mano.SetScore(&score);
+    mano.GiocataStart();
+    LPErrInApp error = mano.NewMano(0);
+    assert(error == NULL);
+    drainMano(mano);
+
+    // player 0 is on turn and calls: player 1 can't play a card
+    mano.Player_Say(0, invido::SP_INVIDO);
+    drainMano(mano);
+    bool callAccepted = false;
+    bool played = mano.Player_PlayACard(1, false, &callAccepted);
+    assert(!played);
+    assert(!callAccepted);
+    assert(mano.GetState() == invido::MNST_WAIT_RESP_PLAYER_2);
+    assert(score.GetCurrScore() == invido::SC_CANELA);
+
+    // player 1 raises, player 0 accepts by playing a card
+    mano.Player_Say(1, invido::SP_TRASMAS);
+    if (respondNotified) {
+        drainMano(mano);
+    }
+    owner.numToPlay = 0;
+    owner.numToRespond = 0;
+    played = mano.Player_PlayACard(0, false, &callAccepted);
+    assert(played);
+    assert(callAccepted);
+    assert(mano.GetState() == invido::MNST_WAIT_PLAY_PLAYER_2);
+    assert(score.GetCurrScore() == invido::SC_TRASMAS);
+    drainMano(mano);
+    assert(owner.lastScore == invido::SC_TRASMAS);
+    assert(owner.numToRespond == 0);
+    assert(owner.numToPlay == 1);
+    assert(owner.lastToPlay == 1);
+}
+
 void testMatch() {
+    testPlayCardOnPendingScoreCall(true);
+    testPlayCardOnPendingScoreCall(false);
     testMatchStateWithScoreDefaults();
     testReplayMatch();
     testSimpleMatch();

@@ -78,6 +78,7 @@ class InvidoCore : public I_CORE_Game {
 
    private:
     CardSpec* checkValidCardPlayed(Uint8 playerIx, const CardSpec& cardSpec);
+    void recordSay(Uint8 playerIx, eSayPlayer eSay);
     void resetCardInfoPlayers();
     bool resetCard(Uint8 playerIx, const CardSpec& cardSpec);
     Uint8 getNewMatchFirstPlayer();

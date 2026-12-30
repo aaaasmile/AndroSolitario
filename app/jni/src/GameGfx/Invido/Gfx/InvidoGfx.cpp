@@ -2565,10 +2565,8 @@ void InvidoGfx::ButCmdClicked(int iButID) {
         // first 6 ids are say commands buttons
         eSayPlayer eSay = _CmdDet[iButID];
         if (_p_InvidoCore->Say(_playerGuiIndex, eSay)) {
-            // said something admitted
-            // disable all buttons
-            enableOnlyCmdButtons(0);
-            drawStaticScene();
+            // said something admitted: the buttons are already hidden by
+            // ALG_PlayerHasSaid()
             // play what i say (echo mode) and wait until it is over
             int soundChannel = -1;
             if (GameSettings::GetSettings()->MusicEnabled) {
@@ -2626,13 +2624,18 @@ void InvidoGfx::ALG_PlayerHasSaid(Uint8 playerIx, eSayPlayer SaySomeThing) {
         // wait for the opponent voice before the next action
         startDelay(300, soundChannel);
     } else {
-        enableCmds();
+        // nothing to say until the core asks again with ALG_HaveToPlay() or
+        // ALG_HaveToRespond(), which enable the commands
+        enableOnlyCmdButtons(0);
+        drawStaticScene();
     }
 }
 
 void InvidoGfx::ALG_PlayerHasVadoDentro(Uint8 playerIx) {
     if (playerIx == _playerGuiIndex && _cardVadoDentroIndex >= 0 &&
         _cardVadoDentroIndex < _regionPlayerCardsGfx.Size()) {
+        // turn is over: no commands during the opponent turn
+        enableOnlyCmdButtons(0);
         CardGfx* pCard = _regionPlayerCardsGfx.Item(_cardVadoDentroIndex);
         if (pCard->State == CardGfx::CSW_ST_VISIBLE) {
             TRACE_DEBUG("card played %s\n", pCard->Name());
@@ -2713,6 +2716,8 @@ void InvidoGfx::ALG_PlayerHasPlayed(Uint8 playerIx, const CardSpec& cardSpec) {
 
     } else if (playerIx == _playerGuiIndex) {
         // HMI has played correctly
+        // turn is over: no commands during the opponent turn
+        enableOnlyCmdButtons(0);
         for (int iIndex = 0; !bFound && iIndex < _regionPlayerCardsGfx.Size();
              iIndex++) {
             CardGfx* pCard = _regionPlayerCardsGfx.Item(iIndex);

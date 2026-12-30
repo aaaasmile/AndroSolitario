@@ -73,7 +73,9 @@ class Mano {
     LPErrInApp NewMano(Uint8 playerIx);
     bool Player_Say(Uint8 playerIx, eSayPlayer eSay,
                     bool* accepted = NULL);
-    bool Player_PlayACard(Uint8 playerIx, bool vadoDentro);
+    // callAccepted: true when the card also accepted a pending score call
+    bool Player_PlayACard(Uint8 playerIx, bool vadoDentro,
+                          bool* callAccepted = NULL);
     void Reset();
     LPErrInApp NextAction(bool& hasAction);
     eManoStatus GetState() { return _eManoState; }

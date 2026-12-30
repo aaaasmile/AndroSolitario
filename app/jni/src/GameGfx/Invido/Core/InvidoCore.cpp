@@ -620,7 +620,12 @@ bool InvidoCore::VaDentro(Uint8 playerIx, const CardSpec& cardSpec) {
 
     bool bRes = false;
     // change mano state
-    if (_mano.Player_PlayACard(playerIx, true)) {
+    bool callAccepted = false;
+    if (_mano.Player_PlayACard(playerIx, true, &callAccepted)) {
+        if (callAccepted) {
+            // implicit "gioca": the replay needs a response to the call
+            recordSay(playerIx, eSayPlayer::SP_GIOCA);
+        }
         // next player is on game
         _p_PlHaveToPlay = _p_PlayersOnTable->SwitchToNextPlayer();
 
@@ -658,7 +663,12 @@ bool InvidoCore::PlayCard(Uint8 playerIx, const CardSpec& cardSpec) {
 
     bool bRes = false;
     // change mano state
-    if (_mano.Player_PlayACard(playerIx, false)) {
+    bool callAccepted = false;
+    if (_mano.Player_PlayACard(playerIx, false, &callAccepted)) {
+        if (callAccepted) {
+            // implicit "gioca": the replay needs a response to the call
+            recordSay(playerIx, eSayPlayer::SP_GIOCA);
+        }
         // next player is on game
         _p_PlHaveToPlay = _p_PlayersOnTable->SwitchToNextPlayer();
 
@@ -685,6 +695,14 @@ bool InvidoCore::PlayCard(Uint8 playerIx, const CardSpec& cardSpec) {
     return bRes;
 }
 
+void InvidoCore::recordSay(Uint8 playerIx, eSayPlayer eSay) {
+    invjson::Value::Object actionDetails;
+    actionDetails["Player"] = invjson::Value(static_cast<int>(playerIx));
+    actionDetails["Say"] = invjson::Value(static_cast<int>(eSay));
+    actionDetails["SayWhat"] = invjson::Value(GeteSayPlayerToString(eSay));
+    _gameActionRecorder.RecordAction("Player", "Say", actionDetails);
+}
+
 bool InvidoCore::Say(Uint8 playerIx, eSayPlayer eSay) {
     TRACE_DEBUG("[InvidoCore] Say, player %d, SAY: %s \n", playerIx,
                 GeteSayPlayerToString(eSay));
@@ -692,13 +710,7 @@ bool InvidoCore::Say(Uint8 playerIx, eSayPlayer eSay) {
     bool sayAccepted = false;
     if (_mano.Player_Say(playerIx, eSay, &sayAccepted)) {
         if (sayAccepted) {
-            invjson::Value::Object actionDetails;
-            actionDetails["Player"] =
-                invjson::Value(static_cast<int>(playerIx));
-            actionDetails["Say"] = invjson::Value(static_cast<int>(eSay));
-            actionDetails["SayWhat"] =
-                invjson::Value(GeteSayPlayerToString(eSay));
-            _gameActionRecorder.RecordAction("Player", "Say", actionDetails);
+            recordSay(playerIx, eSay);
         }
 
         // Preserve the existing wrong-say notification behavior.
