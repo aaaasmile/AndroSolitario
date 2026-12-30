@@ -125,6 +125,24 @@ static void resolutionMgr_SetLandscape(ResolutionMgr& rm, int w, int h) {
 }
 
 static ResolutionMgr g_ResolutionMgr;
+
+// Vertical part of the window not covered by the system bars. Since Android 15
+// the window is always drawn also behind them. The left and right insets are
+// ignored because they are only the area of the back gesture.
+static void getVisibleVerticalArea(SDL_Window* pWindow, int h, int* pTop,
+                                   int* pHeight) {
+    *pTop = 0;
+    *pHeight = h;
+#ifdef ANDROID
+    SDL_Rect safeRect;
+    if (SDL_GetWindowSafeArea(pWindow, &safeRect) && safeRect.y >= 0 &&
+        safeRect.h > 0 && safeRect.y + safeRect.h <= h) {
+        *pTop = safeRect.y;
+        *pHeight = safeRect.h;
+    }
+#endif
+}
+
 AppGfx::AppGfx() {
     _p_Window = NULL;
     _p_ScreenTexture = NULL;
@@ -400,7 +418,9 @@ LPErrInApp AppGfx::createWindow() {
         flagwin |= SDL_WINDOW_FULLSCREEN;
     }
 #ifdef ANDROID
-    flagwin = SDL_WINDOW_FULLSCREEN;
+    // not fullscreen: keep the status and the navigation bar visible.
+    // Not resizable: SDL locks the orientation
+    flagwin = 0;
 #endif
     // setting the initial size, usually from external program arguments
     if (_p_GameSettings->IsPortrait()) {
@@ -437,7 +457,11 @@ LPErrInApp AppGfx::createWindow() {
     int w, h;
     SDL_GetWindowSize(_p_Window, &w, &h);
     TRACE_DEBUG("[createWindow] the window size is now w: %d, h: %d \n", w, h);
-    if (flagwin & SDL_WINDOW_FULLSCREEN) {
+    bool isSizeFromDisplay = (flagwin & SDL_WINDOW_FULLSCREEN) != 0;
+#ifdef ANDROID
+    isSizeFromDisplay = true;
+#endif
+    if (isSizeFromDisplay) {
         err = selectLayout(w, h);
         if (err != NULL) {
             return err;
@@ -461,18 +485,26 @@ LPErrInApp AppGfx::selectLayout(int w, int h) {
     TRACE_DEBUG("[selectLayout] with w: %d, h: %d \n", w, h);
     // this function has issues, resize is ugly and mouse is not precise
 
-    float aspect = (float)w / (float)h;
+    int visibleTop, visibleH;
+    getVisibleVerticalArea(_p_Window, h, &visibleTop, &visibleH);
+
+    float aspect = (float)w / (float)visibleH;
     if (aspect < 0.75f) {
-        resolutionMgr_SetNarrowPortrait(g_ResolutionMgr, w, h);
+        resolutionMgr_SetNarrowPortrait(g_ResolutionMgr, w, visibleH);
         _p_GameSettings->SetPortraitNarrowMode(true);
     } else if (aspect < 1.1f) {
-        resolutionMgr_SetWidePortrait(g_ResolutionMgr, w, h);
+        resolutionMgr_SetWidePortrait(g_ResolutionMgr, w, visibleH);
         _p_GameSettings->SetPortraitWideMode(true);
     } else {
-        resolutionMgr_SetLandscape(g_ResolutionMgr, w, h);
+        resolutionMgr_SetLandscape(g_ResolutionMgr, w, visibleH);
         _p_GameSettings->SetPortraitWideMode(false);
         _p_GameSettings->SetPortraitNarrowMode(false);
     }
+    // finger coordinates are relative to the whole window
+    g_ResolutionMgr.displayHeight = h;
+    g_ResolutionMgr.viewport.y += visibleTop;
+    TRACE_DEBUG("[selectLayout] visible top: %d, visible h: %d \n", visibleTop,
+                visibleH);
 
     _p_GameSettings->SetDisplaySize(
         g_ResolutionMgr.displayWidth, g_ResolutionMgr.displayHeight,
@@ -768,6 +800,20 @@ LPErrInApp AppGfx::MainLoopEvent(SDL_Event* pEvent, SDL_AppResult& res) {
                 return err;
             }
             break;
+#ifdef ANDROID
+        case SDL_EVENT_WINDOW_SAFE_AREA_CHANGED:
+            // system bars shown, hidden or resized
+            SDL_GetWindowSize(_p_Window, &w, &h);
+            TRACE_DEBUG(
+                "[MainLoopEvent] Event SDL_EVENT_WINDOW_SAFE_AREA_CHANGED: "
+                "w=%d, h=%d\n",
+                w, h);
+            err = selectLayout(w, h);
+            if (err != NULL) {
+                return err;
+            }
+            break;
+#endif
         case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
             SDL_GetWindowSize(_p_Window, &w, &h);
             TRACE_DEBUG(

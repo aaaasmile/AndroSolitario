@@ -72,7 +72,7 @@
 
 #ifndef HASFULLSCREENBUTTON
 #ifdef PLATFORM_ANDROID
-#define HASFULLSCREENBUTTON 0  // Android always runs in fullscreen
+#define HASFULLSCREENBUTTON 0  // Not needed: the app fills the screen
 #else
 #define HASFULLSCREENBUTTON 1
 #endif
