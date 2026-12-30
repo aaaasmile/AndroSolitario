@@ -34,6 +34,7 @@ LOCAL_SRC_FILES := $(APP_PATH)/Main.cpp \
             $(APP_PATH)/AppGfx.cpp \
             $(APP_PATH)/CardGfx.cpp \
             $(APP_PATH)/DeckType.cpp \
+            $(APP_PATH)/DeckLoader.cpp \
             $(APP_PATH)/GameSettings.cpp \
             $(APP_PATH)/GfxUtil.cpp \
             $(APP_PATH)/Languages.cpp \

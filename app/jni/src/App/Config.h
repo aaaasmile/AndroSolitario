@@ -47,7 +47,11 @@
 #endif
 
 #ifndef HASWINICON
+#ifdef PLATFORM_ANDROID
+#define HASWINICON 0  // SDL_SetWindowIcon is not supported on Android
+#else
 #define HASWINICON 1
+#endif
 #endif
 
 #ifndef HASQUITMENU

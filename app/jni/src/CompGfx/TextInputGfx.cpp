@@ -97,6 +97,7 @@ void TextInputGfx::HandleEvent(SDL_Event* pEvent, const SDL_Point& targetPos) {
 #if HASTOUCH
     if (pEvent->type == SDL_EVENT_FINGER_DOWN) {
         SDL_Point pt;
+        LPGameSettings pGameSettings = GameSettings::GetSettings();
         pGameSettings->GetTouchPoint(pEvent->tfinger, &pt);
         _hasFocus = IsPointInsideCtrl(_rctCtrl, pt);
         if (_hasFocus) {

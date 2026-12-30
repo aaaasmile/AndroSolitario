@@ -133,3 +133,40 @@ Ora non rimane altro che compilare:
     emmake make -j$(nproc)
 
 Rimanendo invece in root, come in wsl2 o windows, non mi funziona poi il build, che va fatto con emmake.
+
+## Android
+Per lo sviluppo di Android uso WSL2 con l'immagine UbuntuMinitoro. Uso windows per l'exe con mysys
+e anche ems, ma per Android tutti i tools che c'è da installare compreso java sdk, mi ha fatto 
+passare la voglia. WSL2 ha funzionato bene per il solitario, funzionerà bene anche per l'invido.
+
+Per prima cosa collego il device e lancio in windows 
+    
+    D:\Xiaomi\platform-tools_r34.0.5-windows\platform-tools\start_adb_server.bat
+Su WSL lancio 
+
+    ~/start_adb_service.sh 
+che è un terminal senza output, se tutto procede bene.
+Apro un altro terminal su UbuntuMiniToro e
+ 
+    cd ~/projects/AndroSolitario3
+    code .
+All'interno del terminal di Visual Code posso compilare, installare e lanciare il software.
+Per prima cosa nel terminal vedo se funziona il device:
+
+    source start_env.sh
+    adb devices 
+Se compare:
+
+    List of devices attached
+    00167152S002710 unauthorized
+Sullo smartphone devo confermare il device in debugging usb.
+
+Poi provo a compilare:
+    
+    ./gradlew compileDebugSources
+    ./gradlew installDebug
+    adb logcat -s "SoltarioIta"
+    adb shell am start -n org.libsdl.app/.SDLActivity
+Nota il comando source. Esso viene usato in quanto le variabili definite rimangono definite all'interno
+dello script.
+
