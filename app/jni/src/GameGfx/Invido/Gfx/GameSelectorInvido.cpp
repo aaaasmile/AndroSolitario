@@ -101,6 +101,62 @@ void fncBind_GetHelpPagesInvidoENG(void* self, std::vector<HelpPage>& pages) {
     pages.push_back(page);
 
     page = HelpPage();
+    page.Title = "Playing a card";
+    helpText(page, "When it is your turn, you can play a card by:");
+    helpNewLine(page);
+    helpText(page, " - clicking on it with the right mouse button;");
+    helpText(page,
+             " - double clicking on it with the left mouse button (double tap "
+             "on a touch screen);");
+    helpText(page, " - dragging it into the middle of the table.");
+    helpParagraph(page);
+    helpText(page,
+             "Before playing a card you must answer all pending calls.");
+    pages.push_back(page);
+
+    page = HelpPage();
+    page.Title = "Using the program";
+    helpText(page,
+             "Calls are made with the buttons that appear on the right side "
+             "of the window.");
+    helpParagraph(page);
+    helpText(page,
+             "Next to the cards, 3 LEDs show the state of the hand: light "
+             "green means trick won, blue means trick drawn, red means trick "
+             "lost.");
+    helpParagraph(page);
+    helpText(page,
+             "The Ace of Swords always points to the player whose turn it "
+             "is.");
+    pages.push_back(page);
+
+    page = HelpPage();
+    page.Title = "Vado dentro";
+    helpText(page,
+             "Instead of showing a card, you can play it face down (\"Vado "
+             "dentro\"): the covered card always loses the trick, and the "
+             "opponent does not see it.");
+    helpParagraph(page);
+    helpText(page,
+             "To play \"Vado dentro\", drag the card onto the stack of the "
+             "remaining deck.");
+    helpNewLine(page);
+    helpImage(page, "invido/images/help_ingame_vadodentro.jpg");
+    pages.push_back(page);
+
+    page = HelpPage();
+    page.Title = "Score display";
+    helpText(page,
+             "The match score of both players is always shown on the right "
+             "side, using the traditional Invido notation.");
+    helpParagraph(page);
+    helpText(page,
+             "Instead of numbers two symbols are used: the line (canèla) is "
+             "worth 1 point and the egg (oef) is worth 3 points. A player's "
+             "score is the sum of all their lines and eggs.");
+    pages.push_back(page);
+
+    page = HelpPage();
     page.Title = "Objective and deck";
     helpText(page,
              "The goal of Invido is to reach or exceed 24 points.");
@@ -305,62 +361,6 @@ void fncBind_GetHelpPagesInvidoENG(void* self, std::vector<HelpPage>& pages) {
     pages.push_back(page);
 
     page = HelpPage();
-    page.Title = "Playing a card";
-    helpText(page, "When it is your turn, you can play a card by:");
-    helpNewLine(page);
-    helpText(page, " - clicking on it with the right mouse button;");
-    helpText(page,
-             " - double clicking on it with the left mouse button (double tap "
-             "on a touch screen);");
-    helpText(page, " - dragging it into the middle of the table.");
-    helpParagraph(page);
-    helpText(page,
-             "Before playing a card you must answer all pending calls.");
-    pages.push_back(page);
-
-    page = HelpPage();
-    page.Title = "Using the program";
-    helpText(page,
-             "Calls are made with the buttons that appear on the right side "
-             "of the window.");
-    helpParagraph(page);
-    helpText(page,
-             "Next to the cards, 3 LEDs show the state of the hand: light "
-             "green means trick won, blue means trick drawn, red means trick "
-             "lost.");
-    helpParagraph(page);
-    helpText(page,
-             "The Ace of Swords always points to the player whose turn it "
-             "is.");
-    pages.push_back(page);
-
-    page = HelpPage();
-    page.Title = "Vado dentro";
-    helpText(page,
-             "Instead of showing a card, you can play it face down (\"Vado "
-             "dentro\"): the covered card always loses the trick, and the "
-             "opponent does not see it.");
-    helpParagraph(page);
-    helpText(page,
-             "To play \"Vado dentro\", drag the card onto the stack of the "
-             "remaining deck.");
-    helpNewLine(page);
-    helpImage(page, "invido/images/help_ingame_vadodentro.jpg");
-    pages.push_back(page);
-
-    page = HelpPage();
-    page.Title = "Score display";
-    helpText(page,
-             "The match score of both players is always shown on the right "
-             "side, using the traditional Invido notation.");
-    helpParagraph(page);
-    helpText(page,
-             "Instead of numbers two symbols are used: the line (canèla) is "
-             "worth 1 point and the egg (oef) is worth 3 points. A player's "
-             "score is the sum of all their lines and eggs.");
-    pages.push_back(page);
-
-    page = HelpPage();
     page.Title = "About Invido";
     helpText(page, "Author: Igor Sarzi Sartori");
     helpText(page, "Web: invido.it");
@@ -380,6 +380,61 @@ void fncBind_GetHelpPagesInvidoITA(void* self, std::vector<HelpPage>& pages) {
              "nella zona del Casalasco e Oglio Po.");
     helpNewLine(page);
     helpImage(page, "invido/images/help_menu.jpg");
+    pages.push_back(page);
+
+    page = HelpPage();
+    page.Title = "Giocare una carta";
+    helpText(page, "Quando tocca a te, puoi giocare una carta:");
+    helpNewLine(page);
+    helpText(page, " - con un click del tasto destro del mouse sulla carta;");
+    helpText(page,
+             " - con un doppio click del tasto sinistro sulla carta (doppio "
+             "tocco sullo schermo touch);");
+    helpText(page, " - trascinando la carta nel mezzo del tavolo.");
+    helpParagraph(page);
+    helpText(page,
+             "Prima di giocare una carta bisogna avere risposto a tutte le "
+             "domande in sospeso.");
+    pages.push_back(page);
+
+    page = HelpPage();
+    page.Title = "Uso del programma";
+    helpText(page,
+             "Le chiamate si effettuano con i pulsanti che via via compaiono "
+             "sulla parte destra della finestra.");
+    helpParagraph(page);
+    helpText(page,
+             "Al fianco delle carte, 3 led segnalano lo stato della giocata: "
+             "verde chiaro mano vinta, blu mano patta, rosso mano persa.");
+    helpParagraph(page);
+    helpText(page,
+             "L'asso di spade punta sempre il giocatore che deve giocare.");
+    pages.push_back(page);
+
+    page = HelpPage();
+    page.Title = "Vado dentro";
+    helpText(page,
+             "Invece di scoprire una carta, la si può giocare coperta "
+             "(\"Vado dentro\"): la carta coperta perde sempre la mano e "
+             "l'avversario non la vede.");
+    helpParagraph(page);
+    helpText(page,
+             "Per andare dentro, trascina la carta sopra il mazzo delle carte "
+             "rimanenti.");
+    helpNewLine(page);
+    helpImage(page, "invido/images/help_ingame_vadodentro.jpg");
+    pages.push_back(page);
+
+    page = HelpPage();
+    page.Title = "Punteggio riportato";
+    helpText(page,
+             "Il punteggio della partita dei due giocatori è sempre mostrato "
+             "nella parte destra, con la notazione propria dell'Invido.");
+    helpParagraph(page);
+    helpText(page,
+             "Al posto dei numeri si usano due simboli: la linea (canèla) "
+             "vale 1 punto e l'ovetto (oef) vale 3 punti. Il punteggio di "
+             "ciascun giocatore è la somma di linee e ovetti.");
     pages.push_back(page);
 
     page = HelpPage();
@@ -596,61 +651,6 @@ void fncBind_GetHelpPagesInvidoITA(void* self, std::vector<HelpPage>& pages) {
              "Non è supportato il \"Va bene\" implicito giocando una carta: "
              "prima di giocare bisogna avere risposto a tutte le domande in "
              "sospeso.");
-    pages.push_back(page);
-
-    page = HelpPage();
-    page.Title = "Giocare una carta";
-    helpText(page, "Quando tocca a te, puoi giocare una carta:");
-    helpNewLine(page);
-    helpText(page, " - con un click del tasto destro del mouse sulla carta;");
-    helpText(page,
-             " - con un doppio click del tasto sinistro sulla carta (doppio "
-             "tocco sullo schermo touch);");
-    helpText(page, " - trascinando la carta nel mezzo del tavolo.");
-    helpParagraph(page);
-    helpText(page,
-             "Prima di giocare una carta bisogna avere risposto a tutte le "
-             "domande in sospeso.");
-    pages.push_back(page);
-
-    page = HelpPage();
-    page.Title = "Uso del programma";
-    helpText(page,
-             "Le chiamate si effettuano con i pulsanti che via via compaiono "
-             "sulla parte destra della finestra.");
-    helpParagraph(page);
-    helpText(page,
-             "Al fianco delle carte, 3 led segnalano lo stato della giocata: "
-             "verde chiaro mano vinta, blu mano patta, rosso mano persa.");
-    helpParagraph(page);
-    helpText(page,
-             "L'asso di spade punta sempre il giocatore che deve giocare.");
-    pages.push_back(page);
-
-    page = HelpPage();
-    page.Title = "Vado dentro";
-    helpText(page,
-             "Invece di scoprire una carta, la si può giocare coperta "
-             "(\"Vado dentro\"): la carta coperta perde sempre la mano e "
-             "l'avversario non la vede.");
-    helpParagraph(page);
-    helpText(page,
-             "Per andare dentro, trascina la carta sopra il mazzo delle carte "
-             "rimanenti.");
-    helpNewLine(page);
-    helpImage(page, "invido/images/help_ingame_vadodentro.jpg");
-    pages.push_back(page);
-
-    page = HelpPage();
-    page.Title = "Punteggio riportato";
-    helpText(page,
-             "Il punteggio della partita dei due giocatori è sempre mostrato "
-             "nella parte destra, con la notazione propria dell'Invido.");
-    helpParagraph(page);
-    helpText(page,
-             "Al posto dei numeri si usano due simboli: la linea (canèla) "
-             "vale 1 punto e l'ovetto (oef) vale 3 punti. Il punteggio di "
-             "ciascun giocatore è la somma di linee e ovetti.");
     pages.push_back(page);
 
     page = HelpPage();
