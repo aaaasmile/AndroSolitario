@@ -16,6 +16,15 @@ Quando poi cambi un sorgente usa:
 
     .\ninja
 
+### Nuova Versione (tutti i target)
+Bisogna cambiare le versioni per l'Invido nei seguenti files:
+
+    app\jni\CMakeLists.txt
+    app\jni\src\App\Config.h
+    mysys\installer_invido.iss
+    app\src\emscripten\invido\index.html
+Poi il rebuild di ogni target (build-invido-webrel e build_invido_release)
+
 ### Creare una versione Windows (release setup)
 Per la versione release, bisogna prima creare il target release:
 
@@ -25,7 +34,7 @@ Per la versione release, bisogna prima creare il target release:
 
 Per creare il setup basta adattare il file mysys/installer_invido.iss (cambiare la versione) e con il programma 
 Inno Setup (vedi https://jrsoftware.org/isdl.php) dopo la compilazione viene creato il setup, per esempio Invido_3_0_7_setup.exe. Inno Setup è molto semplice da usare, meglio di nsis col quale ho creato la versione 2.0.1.
-Bisogna cambiare le versioni nel Config.h, installer_invido.iss e CmakeList.txt.
+
 Per far partire Inno, basta in file explorer con il taso destro del mouse e selezionare Open. Nel programma poi uso Compile.
 Nella dir buildrelease\Installer compare ora il nuovo setup.
 

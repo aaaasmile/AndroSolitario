@@ -97,7 +97,7 @@ void fncBind_GetHelpPagesInvidoENG(void* self, std::vector<HelpPage>& pages) {
              "players. Invido is a card game played in the Casalasco and "
              "Oglio Po area.");
     helpNewLine(page);
-    helpImage(page, "invido/images/help_menu.jpg");
+    helpImage(page, "invido/images/help_ingame00.jpg");
     pages.push_back(page);
 
     page = HelpPage();
@@ -379,7 +379,7 @@ void fncBind_GetHelpPagesInvidoITA(void* self, std::vector<HelpPage>& pages) {
              "due giocatori. L'Invido è un gioco di carte che si pratica "
              "nella zona del Casalasco e Oglio Po.");
     helpNewLine(page);
-    helpImage(page, "invido/images/help_menu.jpg");
+    helpImage(page, "invido/images/help_ingame00.jpg");
     pages.push_back(page);
 
     page = HelpPage();
