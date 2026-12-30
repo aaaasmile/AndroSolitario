@@ -610,13 +610,20 @@ void GameSettings::GetTouchPoint(SDL_TouchFingerEvent& tfinger,
                                  SDL_Point* pPoint) {
     // TRACE_DEBUG("tap on %f, %f - w/h %d/%d\n", tfinger.x, tfinger.y,
     //             _screenRect.w, _screenRect.h);
-    pPoint->x = tfinger.x * _screenRect.w;
-    pPoint->y = tfinger.y * _screenRect.h;
+    // finger coordinates are normalized on the window: convert them into the
+    // coordinates of the target screen, that is scaled and centered
+    pPoint->x =
+        (int)((tfinger.x * _screenRect.w - _viewport.x) / _viewportScale);
+    pPoint->y =
+        (int)((tfinger.y * _screenRect.h - _viewport.y) / _viewportScale);
 }
 
-void GameSettings::SetDisplaySize(int w, int h) {
+void GameSettings::SetDisplaySize(int w, int h, const SDL_FRect& viewport,
+                                  float scale) {
     _screenRect.w = w;
     _screenRect.h = h;
+    _viewport = viewport;
+    _viewportScale = scale;
 }
 
 //  Namespace GAMESET

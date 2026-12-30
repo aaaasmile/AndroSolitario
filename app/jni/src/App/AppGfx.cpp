@@ -171,6 +171,8 @@ LPErrInApp AppGfx::Init() {
 #endif
 #ifdef ANDROID
     _p_GameSettings->InputType = InputTypeEnum::TouchWithoutMouse;
+    // start in portrait: SDL locks the orientation using the window size
+    _p_GameSettings->SetPortraitNarrowMode(true);
 #endif
 
     _p_GameSelector->InitializeGameSettings();
@@ -435,15 +437,16 @@ LPErrInApp AppGfx::createWindow() {
     int w, h;
     SDL_GetWindowSize(_p_Window, &w, &h);
     TRACE_DEBUG("[createWindow] the window size is now w: %d, h: %d \n", w, h);
-    if (_fullScreen) {
+    if (flagwin & SDL_WINDOW_FULLSCREEN) {
         err = selectLayout(w, h);
         if (err != NULL) {
             return err;
         }
     } else {
         resolutionMgr_UpdateViewport(g_ResolutionMgr, w, h);
-        _p_GameSettings->SetDisplaySize(g_ResolutionMgr.displayWidth,
-                                        g_ResolutionMgr.displayHeight);
+        _p_GameSettings->SetDisplaySize(
+            g_ResolutionMgr.displayWidth, g_ResolutionMgr.displayHeight,
+            g_ResolutionMgr.viewport, g_ResolutionMgr.scale);
         err = createScreenLayout();
         if (err != NULL) {
             return err;
@@ -471,8 +474,9 @@ LPErrInApp AppGfx::selectLayout(int w, int h) {
         _p_GameSettings->SetPortraitNarrowMode(false);
     }
 
-    _p_GameSettings->SetDisplaySize(g_ResolutionMgr.displayWidth,
-                                    g_ResolutionMgr.displayHeight);
+    _p_GameSettings->SetDisplaySize(
+        g_ResolutionMgr.displayWidth, g_ResolutionMgr.displayHeight,
+        g_ResolutionMgr.viewport, g_ResolutionMgr.scale);
 
     LPErrInApp err = createScreenLayout();
     if (err != NULL) {
