@@ -44,8 +44,8 @@ android {
         invido {
             dimension "game"
             applicationId "it.invido.invido"
-            versionCode 20313
-            versionName "2.3.13"
+            versionCode 20314
+            versionName "2.3.14"
             externalNativeBuild {
                 ndkBuild {
                     // selects the Invido sources in jni/src/Android.mk
