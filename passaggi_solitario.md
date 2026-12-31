@@ -709,3 +709,11 @@ Nota che il file aab è solo per Google PLay store. Per avere l'apk in release c
 L'apk viene scritto in
 
     app/build/outputs/apk/solitario/release/
+
+Per verificare la signature:
+
+    ~/android/build-tools/36.0.0/apksigner verify --print-certs app/build/outputs/apk/solitario/release/*.apk
+
+Per verificare l'align
+    ~/android/build-tools/36.0.0/zipalign -v -c -P 1
+6 4 ./app/build/outputs/apk/solitario/release/Solitario-3.0.14.apk 
