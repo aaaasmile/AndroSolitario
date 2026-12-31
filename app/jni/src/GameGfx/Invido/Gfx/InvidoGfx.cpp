@@ -1180,8 +1180,25 @@ void InvidoGfx::repositionRegions() {
     _scaleFactor = 0.0f;
     _sceneTopY = 0;
     if (GameSettings::GetSettings()->IsNarrowPortrait()) {
-        _scaleFactor = 0.75f;
+        // same card size and spacing as Solitario, see
+        // SolitarioGfx::repositionRegions(). The spacing of the wide decks
+        // keeps the hand on the left of the name bars
         cardSpacing = 14;
+        switch (_deckType.GetType()) {
+            case eDeckType::TAROCK_PIEMONT:
+                _scaleFactor = 0.75f;
+                cardSpacing = 6;
+                break;
+            case eDeckType::TOSCANA:
+            case eDeckType::SICILIA:
+            case eDeckType::SARDEGNA:
+            case eDeckType::NAPOLI:
+            case eDeckType::GENOVA:
+                cardSpacing = 10;
+                break;
+            default:
+                break;
+        }
         // Same height as the background image (1024x768), centered as in
         // drawSceneBackground(). Do not use _p_Scene_background->h: the green
         // background fills the screen and would move the layout to the top.
