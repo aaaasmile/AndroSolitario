@@ -702,3 +702,10 @@ Ad ogni upload bisogna incrementare versionCode del flavor solitario in app/buil
     source start_env.sh
     ./gradlew bundleSolitarioRelease
 Il file da caricare è app/build/outputs/bundle/solitarioRelease/app-solitario-release.aab
+
+Nota che il file aab è solo per Google PLay store. Per avere l'apk in release con la signature:
+
+    ./gradlew assembleSolitarioRelease
+L'apk viene scritto in
+
+    app/build/outputs/apk/solitario/release/
