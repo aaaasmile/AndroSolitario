@@ -1,9 +1,16 @@
 cmake_minimum_required(VERSION 3.20)
 
 option(INVIDOPRJ "Build Invido" OFF)
+option(TRESSETTEPRJ "Build Tressette" OFF)
+
+if(INVIDOPRJ AND TRESSETTEPRJ)
+    message(FATAL_ERROR "INVIDOPRJ and TRESSETTEPRJ are exclusive: build one game at a time")
+endif()
 
 if(INVIDOPRJ)
     project(invido VERSION 2.3.14 LANGUAGES C CXX)
+elseif(TRESSETTEPRJ)
+    project(tressette VERSION 3.0.0 LANGUAGES C CXX)
 else()
     project(solitario VERSION 3.0.13 LANGUAGES C CXX)
 endif()

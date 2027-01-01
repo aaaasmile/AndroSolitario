@@ -153,7 +153,6 @@ cmake --build buildtressette --target TressetteTests
 .\buildtressette\TressetteTests.exe
 ```
 
-- These options exist only after phase 1 of the plan.
 - Until `Gfx` is ported the `tressette` app does not link (`CreateGameSelector` is missing), so always build with `--target TressetteTests`. After that, build everything.
 - After a change to shared files (`App`, `CMakeLists.txt`, `Android.mk`, `build.gradle`) also build Invido and run `InvidoTests`.
 - If a test hangs, crashes or fails, make at most two attempts, then stop and report the command, the output and the failure. Never say that tests passed if they did not run.

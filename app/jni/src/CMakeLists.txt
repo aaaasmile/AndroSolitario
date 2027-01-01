@@ -4,6 +4,10 @@ if(INVIDOPRJ)
   add_compile_definitions(INVIDOPRJ)
 endif()
 
+if(TRESSETTEPRJ)
+  add_compile_definitions(TRESSETTEPRJ)
+endif()
+
 if(SOLITARIOPRJ)
   add_compile_definitions(SOLITARIOPRJ)
 endif()
@@ -70,6 +74,14 @@ list(APPEND SOURCES
         GameGfx/Invido/Core/Probability.cpp)
 endif()
 
+if(TRESSETTEPRJ)
+# Tressette Sources
+# Without Tressette/Gfx the app does not link (CreateGameSelector is missing):
+# build only the target TressetteTests
+list(APPEND SOURCES
+        Lib/Json/Json.cpp)
+endif()
+
 if(SOLITARIOPRJ)
 # Solitario Sources
 list(APPEND SOURCES
@@ -92,6 +104,8 @@ function(add_runtime_asset_copy target)
 
     if(INVIDOPRJ)
         set(game_asset_dir "invido")
+    elseif(TRESSETTEPRJ)
+        set(game_asset_dir "tressette")
     else()
         set(game_asset_dir "solitario")
     endif()
@@ -277,4 +291,8 @@ if(BUILD_INVIDO_TESTS)
   add_subdirectory(GameGfx/Invido/tests)
 endif()
 
+option(BUILD_TRESSETTE_TESTS "Build Tressette unit tests" OFF)
 
+if(BUILD_TRESSETTE_TESTS)
+  add_subdirectory(GameGfx/Tressette/tests)
+endif()

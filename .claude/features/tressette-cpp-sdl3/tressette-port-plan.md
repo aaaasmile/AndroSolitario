@@ -178,7 +178,7 @@ The other local types (neutro, Chitarella, romana) show a signal only if it is t
 
 Each phase ends with a build and the tests listed. Commit after each one.
 
-### Phase 1: build
+### Phase 1: build (done)
 
 - `app/jni/CMakeLists.txt`: option `TRESSETTEPRJ` and a third branch for `project(tressette VERSION 3.0.0 ...)`. Stop with an error if `INVIDOPRJ` and `TRESSETTEPRJ` are both ON.
 - `app/jni/src/CMakeLists.txt`: the `TRESSETTEPRJ` definition, the source list, option `BUILD_TRESSETTE_TESTS`, the `tests` subdirectory. `game_asset_dir` has an `else` that means Solitario: make it three-way.
@@ -247,6 +247,8 @@ Copy `Invido/Gfx` and adapt. Order: `GameSelectorTressette`, `CreditsTressetteVi
 - Options: names of the 4 players, good games on or off, goal of the match (default 33).
 - `TressetteGfx` is the largest part, because Invido has 2 players with 3 cards. Needed: 4 positions, a hand of 10 cards, also in narrow portrait, a table for 4 cards, 8 command buttons for the signals, one balloon for each player for signals and good games, the score by team. Use `cGameMainGfx` for the layout and the messages, and Invido for the states: no waiting loops, animations advance in `HandleIterate`.
 - Reuse the `DELAY_ACTION` state ([delay-status.md](../invido-cpp-sdl3/delay-status.md)).
+
+- From this phase the app and `TressetteTests` both copy the dlls of `MySys2_dlls` into the same folder. Remove the copy from `tests/CMakeLists.txt`, or make the tests depend on the app, so that they do not run at the same time.
 
 Done when a whole match can be played on Windows and `cmake --build buildtressette` builds everything.
 

@@ -5,6 +5,7 @@ build-webrel
 buildrelease
 buildinvido
 build_invido_release
+buildtressette
 build-invido-web
 build-invido-webrel
 .gradle
