@@ -21,7 +21,11 @@ set(TEST_IMPL_SOURCES
     ${TEST_TRESSETTE_DIR}/Core/AlgPlayer.cpp
     ${TEST_TRESSETTE_DIR}/Core/AlgSupport.cpp
     ${TEST_TRESSETTE_DIR}/Core/CardSpec.cpp
+    ${TEST_TRESSETTE_DIR}/Core/Giocata.cpp
+    ${TEST_TRESSETTE_DIR}/Core/Mano.cpp
+    ${TEST_TRESSETTE_DIR}/Core/MatchStateWithScore.cpp
     ${TEST_TRESSETTE_DIR}/Core/Mazzo.cpp
+    ${TEST_TRESSETTE_DIR}/Core/Partita.cpp
     ${TEST_TRESSETTE_DIR}/Core/Player.cpp
     ${TEST_TRESSETTE_DIR}/Core/PlayersOnTable.cpp
     ${TEST_TRESSETTE_DIR}/Core/PlayerStatistic.cpp
@@ -37,6 +41,9 @@ set(TEST_SOURCES
     test_mazzo.cpp
     test_playersontable.cpp
     test_algsupport.cpp
+    test_mano.cpp
+    test_giocata.cpp
+    test_score.cpp
     ${TEST_IMPL_SOURCES}
 )
 

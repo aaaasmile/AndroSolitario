@@ -82,7 +82,11 @@ list(APPEND SOURCES
         GameGfx/Tressette/Core/AlgPlayer.cpp
         GameGfx/Tressette/Core/AlgSupport.cpp
         GameGfx/Tressette/Core/CardSpec.cpp
+        GameGfx/Tressette/Core/Giocata.cpp
+        GameGfx/Tressette/Core/Mano.cpp
+        GameGfx/Tressette/Core/MatchStateWithScore.cpp
         GameGfx/Tressette/Core/Mazzo.cpp
+        GameGfx/Tressette/Core/Partita.cpp
         GameGfx/Tressette/Core/Player.cpp
         GameGfx/Tressette/Core/PlayersOnTable.cpp
         GameGfx/Tressette/Core/PlayerStatistic.cpp

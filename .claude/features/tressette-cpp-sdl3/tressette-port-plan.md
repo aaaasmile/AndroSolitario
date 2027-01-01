@@ -136,7 +136,9 @@ class Giocata {
 
 `Mano` has only two queued actions, `MANO_WAITPL_TOPLAY` and `MANO_END`. A signal needs no response, so there are no pending questions, no obsolete actions to remove, and no link to `MatchStateWithScore`.
 
-`Mano::Player_Say(playerIx)` only checks that the signal is admitted (turn of the player, first signal of the player in this trick) and queues nothing.
+`Mano::Player_Say(playerIx)` only checks that the signal is admitted (turn of the player, first signal of the player in this trick) and queues nothing. `Mano::IsSayAdmitted(playerIx)` is the same check without side effects, for `GetAdmittedCommands`.
+
+The turn of a player starts when `NextAction` runs `MANO_WAITPL_TOPLAY`: a card or a signal sent before is refused. So the queue never holds an obsolete action.
 
 ## Signals
 
@@ -197,7 +199,7 @@ Tests:
 - `test_playersontable`: order of 4 players from each start.
 - `test_algsupport`: each good game, the missing suit, several good games in one hand, none.
 
-### Phase 3: state machines and score
+### Phase 3: state machines and score (done)
 
 `TressetteTraits.h`, `Partita`, `Giocata`, `Mano`, `MatchStateWithScore`.
 

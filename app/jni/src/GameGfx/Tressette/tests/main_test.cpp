@@ -6,6 +6,9 @@ void testCardSpec();
 void testMazzo();
 void testPlayersOnTable();
 void testAlgSupport();
+void testMano();
+void testGiocata();
+void testScore();
 
 int main(int argc, char* argv[]) {
     std::cout << "=== Tressette Unit Tests Runner ===" << std::endl;
@@ -16,6 +19,9 @@ int main(int argc, char* argv[]) {
         testMazzo();
         testPlayersOnTable();
         testAlgSupport();
+        testMano();
+        testGiocata();
+        testScore();
     } catch (const std::exception& e) {
         std::cerr << "Test failed with exception: " << e.what() << std::endl;
         return 1;
