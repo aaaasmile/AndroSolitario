@@ -258,13 +258,40 @@ If a change of the rules or of the recorded actions makes the reference file obs
 
 Copy `Invido/Gfx` and adapt. Order: `GameSelectorTressette`, `CreditsTressetteView`, `OptionsTressetteGfx`, `HighScoreTressetteGfx`, `TressetteGfx`.
 
-- Create `app/src/main/assets/tressette` with `images` and `music`, from `bin-data-ref/data` of the SDL2 repository. This folder is ignored by git.
+- The assets are ready in `app/src/main/assets/tressette`, see [Assets](#assets) below.
+- `App`, background of the options: today the menu and the options use the same image. Add `OptionsScreen` to `SceneBackgroundContext` and pass its image to the options in `AppGfx` (`Show` and `updateComponentsScreen`). In Invido and Solitario `GetSceneBackgroundFile` returns the menu image for it, so they do not change. The help keeps the menu image.
+- `App`, sound of a wrong card: add `SND_EFC_CARDFALSE` at the end of the effects in `MusicManager.h`.
 - `App`: `GameTypeEnum::Tressette` in `GameSettings.h` and the prefix `game_tressette_` for the browser storage in `GameSettings.cpp`. Without it Tressette would overwrite the settings of Solitario.
 - Options: names of the 4 players, good games on or off (`TressetteCore::SetGoodGamesEnabled`), goal of the match (default 33).
 - `TressetteGfx` is the largest part, because Invido has 2 players with 3 cards. Needed: 4 positions, a hand of 10 cards, also in narrow portrait, a table for 4 cards, 8 command buttons for the signals, one balloon for each player for signals and good games, the score by team. Use `cGameMainGfx` for the layout and the messages, and Invido for the states: no waiting loops, animations advance in `HandleIterate`.
 - Reuse the `DELAY_ACTION` state ([delay-status.md](../invido-cpp-sdl3/delay-status.md)).
 
 - From this phase the app and `TressetteTests` both copy the dlls of `MySys2_dlls` into the same folder. Remove the copy from `tests/CMakeLists.txt`, or make the tests depend on the app, so that they do not run at the same time.
+
+#### Assets
+
+Paths are relative to `app/src/main/assets`. This folder is ignored by git.
+
+| Use | File |
+| --- | --- |
+| Background of the menu and of the help | `tressette/images/febbraio14.jpg` |
+| Background of the options | `tressette/images/tavolino.jpg` |
+| Background of the game | `tressette/images/im000740.jpg` |
+| Title of the credits | `tressette/images/titlecredits.png` |
+| Marker of the player on turn | `tressette/images/tocca.png` |
+| Balloon and its arrow | `tressette/images/balloon_body.pcx`, `balloon_up.pcx` |
+| Music of the menu | `tressette/music/mand_intro.ogg` |
+| Music of credits, help and high score | `music/watermusic.ogg` (shared, as in Invido) |
+| A card is played | `tressette/music/effects/click_4bit.wav` |
+| A wrong card is played | `tressette/music/effects/ba.wav` |
+| Mouse over a menu item | `music/click_over.wav` (shared) |
+
+- The files come from `bin-data-ref/data` of the SDL2 repository. The three backgrounds are extended to 1024x768 with a plain border, because the app centers the images and does not scale them: do not copy the originals over them.
+- "New Game" and "Exit" are the generic buttons of `InvidoGfx`. The icon buttons of SDL2 (`home_*.png`, `puntodom_*.png`) are not used.
+- All four balloons are below the name of the player with the arrow up (`ARROW_UP`), so the SDL2 arrows pointing down are not needed.
+- No leds, `canela`, `uovo` or corner images: the score by team is text, and box borders are drawn in code.
+- Signals have no voice: only the balloon.
+- The help pages are text only. Screenshots can be added when the game runs.
 
 Done when a whole match can be played on Windows and `cmake --build buildtressette` builds everything.
 
