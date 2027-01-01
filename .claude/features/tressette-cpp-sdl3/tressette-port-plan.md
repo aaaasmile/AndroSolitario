@@ -147,10 +147,10 @@ The turn of a player starts when `NextAction` runs `MANO_WAITPL_TOPLAY`: a card 
 
 `Say` and the command buttons work as in Invido, without the response part. The SDL2 popup menu opened on a card, so the card was known and the signal was sent after it. With buttons the order is: signal, then card. The computer players already did it this way in SDL2.
 
-1. On the player's turn the GUI shows the signals of `GetAdmittedCommands`. The player can also ignore them and play a card.
-2. A click calls `Say`. The core refuses it out of turn, after the card, a second time in the same trick, in the last trick (SDL2 rule), or if the signal is not in the list.
+1. On the player's turn the GUI shows the signals of `GetAdmittedCommands` when a card is selected (see [Playing a card](#playing-a-card)). The player can also ignore them and play the card.
+2. A click calls `Say`, then `PlayCard` with the selected card. The core refuses it out of turn, after the card, a second time in the same trick, in the last trick (SDL2 rule), or if the signal is not in the list.
 3. The core sends `ALG_PlayerHasSaid` to everyone: the GUI shows the balloon and hides the buttons, the computer partner can use the signal.
-4. The turn does not change: the player plays a card.
+4. The turn does not change: the core still waits for the card. The GUI plays it at once, the computer players do it after `Say`.
 
 **List of signals.** The SDL2 default local type is Breda, with 8 signals always available: busso, volo, striscio, punto, via da questo gioco, ho il tre, ho il due, ho l'asso. The first version has these. `NOTHING` is not needed with buttons. Invido has 6 buttons (`NUMOFBUTTON`), Tressette needs 8.
 
@@ -305,6 +305,28 @@ Done when a whole match can be played on Windows and `cmake --build buildtresset
 - The app compiles `SearchAlpha` with `-O2` also in debug, as the tests do.
 - Still to measure: the time of a move in the browser and on a phone. They are built in phase 8.
 - `decks/trieste_cards.pac` had wrong court cards in all the games (bastoni twice, no spade). It is fixed, but `assets` is ignored by git: the corrected file (184526 bytes) must be copied by hand to other places, such as `artifact_external`.
+
+#### Playing a card
+
+Changed after the first version of the phase, that had drag and drop and showed the command buttons during the whole turn.
+
+| Input | Effect |
+| --- | --- |
+| Left click (or tap) on a card | selects it: orange border, raised by 10% of its height. The command buttons appear |
+| Left click on the selected card | plays it |
+| Left click on another card | moves the selection |
+| Command button ("Volo"...) | sends the signal and plays the selected card |
+| Right click or double click | plays the card at once, without selection |
+| Any of these on a card that is not admitted | `ba.wav`, and the card has inverted colors for 120 ms. An existing selection does not change |
+
+- No drag and drop: all its code is removed. A double tap needs no code: the first tap selects, the second one plays.
+- `TressetteCore::IsCardAdmitted` is public, so the GUI knows at the first click if the card is admitted. It does not check the turn.
+- In `ButCmdClicked` the order is `Say`, then `PlayCard`, because the core refuses a signal after the card. `Say` starts the `DELAY_ACTION` of the balloon, so the card goes to the core with `sendCardToCore` and not with `playCard`, that waits for `IN_GAME`. `animatePlayCard` keeps the rest of the delay.
+- In the last trick there are no signals: the card is selected, but no button appears.
+- The selected card keeps also the place it has left as clickable area: a second click in the same point always finds it.
+- A click that starts on a card and ends on a button is not a click on the button (`_isCardPressed`).
+- The command buttons (landscape) and the score box are higher by the raise of the card, so they do not overlap it.
+- SDL2 showed the wrong card for 120 ms from an empty surface, that is a black card. Here the colors are really inverted (`invertColors`).
 
 ### Phase 8: other platforms
 

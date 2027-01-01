@@ -25,9 +25,9 @@ static const char* g_ImageFilenames[] = {
     DATA_PREFIX "tressette/images/balloon_body.pcx",
     DATA_PREFIX "tressette/images/balloon_up.pcx"};
 
-// pixels the pointer must move before a press becomes a drag
-static const int DRAG_START_THRESHOLD = 6;
-static const Uint64 DOUBLE_TAP_MS = 300;
+// how long a card that is not admitted is shown with the colors inverted
+static const Uint64 WRONG_CARD_MS = 120;
+static const int SELECTION_BORDER = 3;
 
 static const int SCENE_HEIGHT = 768;
 // scene without the command buttons, that are below it in portrait
@@ -91,6 +91,19 @@ static void animInfo_StartMove(LPanimInfo self, Uint64 durationMs) {
     self->startTicks = SDL_GetTicks();
     self->durationMs = durationMs;
     self->isSceneSaved = false;
+}
+
+static void invertColors(SDL_Surface* pSurface, const SDL_Rect& rct) {
+    for (int y = rct.y; y < rct.y + rct.h; y++) {
+        for (int x = rct.x; x < rct.x + rct.w; x++) {
+            Uint8 r, g, b, a;
+            // false outside the surface
+            if (SDL_ReadSurfacePixel(pSurface, x, y, &r, &g, &b, &a)) {
+                SDL_WriteSurfacePixel(pSurface, x, y, 255 - r, 255 - g, 255 - b,
+                                      a);
+            }
+        }
+    }
 }
 
 // Victory animation, same as in SolitarioGfx: random cards fall and bounce
@@ -258,12 +271,10 @@ TressetteGfx::TressetteGfx() {
     _stateAfterYes = eState::IN_GAME;
     _stateAfterNo = eState::IN_GAME;
     _stateAfterVictory = eState::IN_GAME;
-    _dragCardIx = -1;
-    _isDragging = false;
-    _dragStartPt = {0, 0};
-    _dragGrabOffset = {0, 0};
-    _lastTapTimestamp = 0;
-    _lastTapCardIx = -1;
+    _selectedCardIx = -1;
+    _isCardPressed = false;
+    _wrongCardIx = -1;
+    _wrongCardTicks = 0;
 }
 
 TressetteGfx::~TressetteGfx() {
@@ -310,14 +321,9 @@ void TressetteGfx::resetPendingActions() {
     clearBalloons();
     _vctGiocataEndLines.clear();
     _isPlayerCanPlay = false;
-#if HASMOUSE
-    if (_isDragging) {
-        SDL_CaptureMouse(false);
-    }
-#endif
-    _dragCardIx = -1;
-    _isDragging = false;
-    _lastTapCardIx = -1;
+    clearSelection();
+    _isCardPressed = false;
+    _wrongCardIx = -1;
 }
 
 LPErrInApp TressetteGfx::Initialize(SDL_Surface* pScreen,
@@ -394,7 +400,6 @@ LPErrInApp TressetteGfx::OnResize(SDL_Surface* pScreen) {
         return ERR_UTIL::ErrorCreate("Invalid screen in TressetteGfx");
     }
     _p_Screen = pScreen;
-    cancelDrag();
 
     SDL_DestroySurface(_p_MsgBoxBackground);
     SDL_DestroySurface(_p_ScreenBackbuffer);
@@ -415,7 +420,7 @@ LPErrInApp TressetteGfx::OnResize(SDL_Surface* pScreen) {
         g_animInfo.isSceneSaved = false;
     }
     if (_p_TressetteCore != NULL) {
-        if (_isPlayerCanPlay) {
+        if (_selectedCardIx >= 0) {
             enableCmds();
         }
         drawStaticScene();
@@ -498,7 +503,8 @@ void TressetteGfx::updateLayout() {
     _rctScore.w = 230;
     _rctScore.h = 126;
     _rctScore.x = screenW - margin - _rctScore.w;
-    _rctScore.y = handY - _rctScore.h - 12;
+    // a selected card must not cover it
+    _rctScore.y = handY - selectedCardRaise() - _rctScore.h - 6;
 
     placeCards();
     placeBalloons();
@@ -508,6 +514,8 @@ SDL_Point TressetteGfx::handCardPos(Uint8 playerIx, int cardIx) const {
     return {_vctHandPos[playerIx].x + cardIx * _vctHandOffset[playerIx].x,
             _vctHandPos[playerIx].y + cardIx * _vctHandOffset[playerIx].y};
 }
+
+int TressetteGfx::selectedCardRaise() const { return _cardHeight / 10; }
 
 SDL_Point TressetteGfx::tableCardPos(Uint8 playerIx) const {
     const int centerX = (_p_Screen->w - _cardWidth) / 2;
@@ -540,8 +548,11 @@ void TressetteGfx::placeCards() {
     for (Uint8 i = 0; i < NUM_PLAYERS; i++) {
         for (int j = 0; j < NUM_CARDS_HAND; j++) {
             setupCard(_vctHandCards[i][j]);
+            const bool isSelected =
+                i == _playerGuiIndex && j == _selectedCardIx;
             const SDL_Point pos = handCardPos(i, j);
-            _vctHandCards[i][j].SetCardLoc(pos.x, pos.y);
+            _vctHandCards[i][j].SetCardLoc(
+                pos.x, isSelected ? pos.y - selectedCardRaise() : pos.y);
         }
         setupCard(_vctTableCards[i]);
         const SDL_Point pos = tableCardPos(i);
@@ -591,7 +602,8 @@ void TressetteGfx::initButtons() {
     const int firstX = (_p_Screen->w - rowWidth) / 2;
     const int firstY = isPortrait
                            ? _vctHandPos[PLAYER1].y + _cardHeight + 12
-                           : _vctHandPos[PLAYER1].y - 2 * (rct.h + spacing);
+                           : _vctHandPos[PLAYER1].y - selectedCardRaise() -
+                                 2 * (rct.h + spacing);
     ClickCb cbCmd = prepClickCmdCb();
     for (int i = 0; i < NUMOFBUTTON; i++) {
         rct.x = firstX + (i % buttonsPerRow) * (rct.w + spacing);
@@ -727,15 +739,6 @@ LPErrInApp TressetteGfx::HandleEvent(SDL_Event* pEvent,
         case SDL_EVENT_FINGER_DOWN:
             handleFingerDown(pEvent);
             break;
-        case SDL_EVENT_FINGER_MOTION: {
-            SDL_Point pt;
-            GameSettings::GetSettings()->GetTouchPoint(pEvent->tfinger, &pt);
-            pointerMoveOnCards(pt);
-            break;
-        }
-        case SDL_EVENT_FINGER_UP:
-            pointerUpOnCards();
-            break;
 #endif
 #if HASMOUSE
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
@@ -777,10 +780,7 @@ LPErrInApp TressetteGfx::handleVictoryEvent(SDL_Event* pEvent) {
 }
 
 LPErrInApp TressetteGfx::HandleIterate(bool& done) {
-    if (_dragCardIx >= 0 && _state != eState::IN_GAME &&
-        _state != eState::DELAY_ACTION) {
-        cancelDrag();
-    }
+    iterateWrongCard();
     if (_state == eState::WAIT_FOR_FADING) {
         if (_p_FadeAction->IsInProgress()) {
             _p_FadeAction->Iterate();
@@ -1235,11 +1235,33 @@ LPErrInApp TressetteGfx::drawCard(CardGfx& card) {
     }
 }
 
+// The border of the selected card, or the colors of a card that is not admitted
+void TressetteGfx::drawCardMarks(int cardIx) {
+    CardGfx& card = _vctHandCards[_playerGuiIndex][cardIx];
+    if (card.State != CardGfx::CSW_ST_VISIBLE) {
+        return;
+    }
+    const SDL_Rect rct = {card.X(), card.Y(), _cardWidth, _cardHeight};
+    if (cardIx == _selectedCardIx) {
+        for (int i = 0; i < SELECTION_BORDER; i++) {
+            GFX_UTIL::DrawRect(_p_Screen, rct.x + i, rct.y + i,
+                               rct.x + rct.w - 1 - i, rct.y + rct.h - 1 - i,
+                               GFX_UTIL_COLOR::Orange);
+        }
+    }
+    if (cardIx == _wrongCardIx) {
+        invertColors(_p_Screen, rct);
+    }
+}
+
 void TressetteGfx::drawScene() {
     drawSceneBackground();
     for (int i = 0; i < NUM_PLAYERS; i++) {
         for (int j = 0; j < NUM_CARDS_HAND; j++) {
             drawCard(_vctHandCards[i][j]);
+            if (i == _playerGuiIndex) {
+                drawCardMarks(j);
+            }
         }
     }
     for (int i = 0; i < NUM_PLAYERS; i++) {
@@ -1256,10 +1278,6 @@ void TressetteGfx::drawScene() {
 
 void TressetteGfx::drawStaticScene() {
     drawScene();
-    if (_isDragging) {
-        saveSceneInBackbuffer();
-        drawCard(_dragCardGfx);
-    }
     updateTextureAsFlipScreen();
 }
 
@@ -1367,6 +1385,7 @@ void TressetteGfx::drawScore() {
 LPErrInApp TressetteGfx::handleMouseDown(SDL_Event* pEvent,
                                          const SDL_Point& targetPos) {
     if (pEvent->button.button == SDL_BUTTON_LEFT) {
+        _isCardPressed = playerCardIxOnPoint(targetPos) >= 0;
         pointerDownOnCards(targetPos, pEvent->button.clicks >= 2);
     } else if (pEvent->button.button == SDL_BUTTON_RIGHT) {
         pointerDownOnCards(targetPos, true);
@@ -1377,10 +1396,6 @@ LPErrInApp TressetteGfx::handleMouseDown(SDL_Event* pEvent,
 void TressetteGfx::handleMouseMove(SDL_Event* pEvent,
                                    const SDL_Point& targetPos) {
     _lastMousePt = targetPos;
-    pointerMoveOnCards(targetPos);
-    if (_isDragging) {
-        return;
-    }
     bool isChanged = false;
     for (int i = 0; i < NUMOFBUTTON; i++) {
         isChanged = _vctBtCmd[i]->MouseMove(pEvent, targetPos) || isChanged;
@@ -1402,13 +1417,14 @@ void TressetteGfx::handleMouseMove(SDL_Event* pEvent,
 
 void TressetteGfx::handleMouseUp(SDL_Event* pEvent,
                                  const SDL_Point& targetPos) {
-    if (_isDragging) {
+    if (_isCardPressed) {
+        // the click started on a card: it is not a click on a button, also if
+        // the pointer is now on one of them
         if (pEvent->button.button == SDL_BUTTON_LEFT) {
-            pointerUpOnCards();
+            _isCardPressed = false;
         }
         return;
     }
-    _dragCardIx = -1;
     for (int i = 0; i < NUMOFBUTTON; i++) {
         _vctBtCmd[i]->MouseUp(pEvent, targetPos);
     }
@@ -1428,14 +1444,9 @@ void TressetteGfx::handleFingerDown(SDL_Event* pEvent) {
 
     SDL_Point pt;
     GameSettings::GetSettings()->GetTouchPoint(pEvent->tfinger, &pt);
-    const Uint64 now = SDL_GetTicks();
-    const int cardIx = playerCardIxOnPoint(pt);
-    const bool isDoubleTap = cardIx >= 0 && cardIx == _lastTapCardIx &&
-                             now < _lastTapTimestamp + DOUBLE_TAP_MS;
-    // a third tap starts a new sequence
-    _lastTapTimestamp = isDoubleTap ? 0 : now;
-    _lastTapCardIx = isDoubleTap ? -1 : cardIx;
-    pointerDownOnCards(pt, isDoubleTap);
+    // a double tap needs no special case: the first tap selects the card and
+    // the second one plays it
+    pointerDownOnCards(pt, false);
 }
 #endif
 
@@ -1443,8 +1454,15 @@ int TressetteGfx::playerCardIxOnPoint(const SDL_Point& pt) {
     // the cards overlap: the last one is on top
     for (int i = NUM_CARDS_HAND - 1; i >= 0; i--) {
         CardGfx& card = _vctHandCards[_playerGuiIndex][i];
-        if (card.State == CardGfx::CSW_ST_VISIBLE &&
-            card.MouseInCard(pt.x, pt.y)) {
+        if (card.State != CardGfx::CSW_ST_VISIBLE) {
+            continue;
+        }
+        // the selected card keeps also the place it has left, so that a second
+        // click in the same point always finds it
+        const bool isInOldPlace =
+            i == _selectedCardIx &&
+            card.MouseInCard(pt.x, pt.y - selectedCardRaise());
+        if (isInOldPlace || card.MouseInCard(pt.x, pt.y)) {
             return i;
         }
     }
@@ -1458,125 +1476,74 @@ bool TressetteGfx::canPlayCard(int cardIx) {
                CardGfx::CSW_ST_VISIBLE;
 }
 
-void TressetteGfx::pointerDownOnCards(const SDL_Point& pt, bool isDoubleClick) {
-    if (_isDragging) {
-        return;
-    }
-    _dragCardIx = -1;
+void TressetteGfx::pointerDownOnCards(const SDL_Point& pt, bool isPlayNow) {
     const int cardIx = playerCardIxOnPoint(pt);
     if (!canPlayCard(cardIx)) {
         return;
     }
-    if (isDoubleClick) {
+    if (isPlayNow || cardIx == _selectedCardIx) {
         playCard(cardIx);
-        return;
+    } else {
+        selectCard(cardIx);
     }
-    CardGfx& card = _vctHandCards[_playerGuiIndex][cardIx];
-    _dragCardIx = cardIx;
-    _dragStartPt = pt;
-    _dragGrabOffset = {pt.x - card.X(), pt.y - card.Y()};
 }
 
-void TressetteGfx::pointerMoveOnCards(const SDL_Point& pt) {
-    if (_dragCardIx < 0) {
+void TressetteGfx::selectCard(int cardIx) {
+    if (!_p_TressetteCore->IsCardAdmitted(_playerGuiIndex,
+                                          _vctPlayerCardSpecs[cardIx])) {
+        showWrongCard(cardIx);
         return;
     }
-    if (!_isDragging) {
-        if (SDL_abs(pt.x - _dragStartPt.x) < DRAG_START_THRESHOLD &&
-            SDL_abs(pt.y - _dragStartPt.y) < DRAG_START_THRESHOLD) {
-            return;
-        }
-        if (!canPlayCard(_dragCardIx)) {
-            _dragCardIx = -1;
-            return;
-        }
-        startDrag();
-    }
-    _dragCardGfx.SetCardLoc(pt.x - _dragGrabOffset.x, pt.y - _dragGrabOffset.y);
-    drawDragCard();
-}
-
-void TressetteGfx::startDrag() {
-    CardGfx& card = _vctHandCards[_playerGuiIndex][_dragCardIx];
-    _dragCardGfx.Copy(&card);
-    LPErrInApp err = _dragCardGfx.SetIdx(card.Index(), _deckType);
-    SDL_assert(err == NULL);
-    // the card leaves the hand while it is dragged
-    card.State = CardGfx::CSW_ST_INVISIBLE;
-    _isDragging = true;
-#if HASMOUSE
-    // to receive the button up also outside the window
-    SDL_CaptureMouse(true);
-#endif
+    clearSelection();
+    _selectedCardIx = cardIx;
+    const SDL_Point pos = handCardPos(_playerGuiIndex, cardIx);
+    _vctHandCards[_playerGuiIndex][cardIx].SetCardLoc(
+        pos.x, pos.y - selectedCardRaise());
+    enableCmds();
     drawStaticScene();
 }
 
-void TressetteGfx::drawDragCard() {
-    SDL_BlitSurface(_p_ScreenBackbuffer, NULL, _p_Screen, NULL);
-    drawCard(_dragCardGfx);
-    updateTextureAsFlipScreen();
+void TressetteGfx::clearSelection() {
+    if (_selectedCardIx < 0) {
+        return;
+    }
+    const SDL_Point pos = handCardPos(_playerGuiIndex, _selectedCardIx);
+    _vctHandCards[_playerGuiIndex][_selectedCardIx].SetCardLoc(pos.x, pos.y);
+    _selectedCardIx = -1;
 }
 
-void TressetteGfx::cancelDrag() {
-    const bool wasDragging = _isDragging;
-    if (wasDragging) {
-        _vctHandCards[_playerGuiIndex][_dragCardIx].State =
-            CardGfx::CSW_ST_VISIBLE;
-#if HASMOUSE
-        SDL_CaptureMouse(false);
-#endif
+void TressetteGfx::showWrongCard(int cardIx) {
+    _wrongCardIx = cardIx;
+    _wrongCardTicks = SDL_GetTicks();
+    _p_MusicMgr->PlayEffect(MusicManager::SND_EFC_CARDFALSE);
+    drawStaticScene();
+}
+
+void TressetteGfx::iterateWrongCard() {
+    if (_wrongCardIx < 0 || SDL_GetTicks() - _wrongCardTicks < WRONG_CARD_MS) {
+        return;
     }
-    _isDragging = false;
-    _dragCardIx = -1;
-    if (wasDragging && _state == eState::IN_GAME) {
+    _wrongCardIx = -1;
+    if (isAnimating()) {
+        g_animInfo.isSceneSaved = false;
+    } else if (_state == eState::IN_GAME || _state == eState::DELAY_ACTION) {
         drawStaticScene();
     }
-}
-
-// At least a quarter of the card must be in the area of the played cards
-bool TressetteGfx::isDragCardOnTable() {
-    const SDL_Point left = tableCardPos(PLAYER4);
-    const SDL_Point right = tableCardPos(PLAYER2);
-    const SDL_Point top = tableCardPos(PLAYER3);
-    const SDL_Point bottom = tableCardPos(PLAYER1);
-    const SDL_Rect rctTable = {left.x, top.y, right.x + _cardWidth - left.x,
-                               bottom.y + _cardHeight - top.y};
-    const SDL_Rect rctDrag = {_dragCardGfx.X(), _dragCardGfx.Y(), _cardWidth,
-                              _cardHeight};
-    SDL_Rect rctCommon;
-    return SDL_GetRectIntersection(&rctTable, &rctDrag, &rctCommon) &&
-           rctCommon.w * rctCommon.h >= _cardWidth * _cardHeight / 4;
-}
-
-void TressetteGfx::pointerUpOnCards() {
-    const int cardIx = _dragCardIx;
-    if (!_isDragging) {
-        _dragCardIx = -1;
-        return;
-    }
-    const bool isOnTable = isDragCardOnTable();
-    CardGfx& card = _vctHandCards[_playerGuiIndex][cardIx];
-    const SDL_Point dropPos = {_dragCardGfx.X(), _dragCardGfx.Y()};
-    cancelDrag();
-    if (!isOnTable) {
-        return;
-    }
-    // the animation starts where the card was dropped
-    const SDL_Point handPos = {card.X(), card.Y()};
-    card.SetCardLoc(dropPos.x, dropPos.y);
-    playCard(cardIx);
-    card.SetCardLoc(handPos.x, handPos.y);
 }
 
 void TressetteGfx::playCard(int cardIx) {
     if (!canPlayCard(cardIx)) {
         return;
     }
+    sendCardToCore(cardIx);
+}
+
+void TressetteGfx::sendCardToCore(int cardIx) {
     // before the call: the core notifies ALG_PlayerHasPlayed inside it
     _isPlayerCanPlay = false;
     if (!_p_CoreGame->PlayCard(_playerGuiIndex, _vctPlayerCardSpecs[cardIx])) {
         _isPlayerCanPlay = true;
-        _p_MusicMgr->PlayEffect(MusicManager::SND_EFC_CARDFALSE);
+        showWrongCard(cardIx);
     }
 }
 
@@ -1647,11 +1614,15 @@ void TressetteGfx::hideCmds() {
 }
 
 void TressetteGfx::ButCmdClicked(int buttonIx) {
-    if (_state != eState::IN_GAME || !_isPlayerCanPlay || buttonIx < 0 ||
-        buttonIx >= NUMOFBUTTON) {
+    if (buttonIx < 0 || buttonIx >= NUMOFBUTTON ||
+        !canPlayCard(_selectedCardIx)) {
         return;
     }
-    _p_CoreGame->Say(_playerGuiIndex, _vctCmdSay[buttonIx]);
+    // The core admits a signal only before the card. The signal starts a delay,
+    // so the card does not pass from playCard, that waits for the end of it
+    if (_p_CoreGame->Say(_playerGuiIndex, _vctCmdSay[buttonIx])) {
+        sendCardToCore(_selectedCardIx);
+    }
 }
 
 void TressetteGfx::BtQuitClick() {
@@ -1776,7 +1747,7 @@ LPErrInApp TressetteGfx::ALG_HaveToPlay() {
     if (_p_MatchStateWithScore->GetManoRound() == 0) {
         declareGoodGames();
     }
-    enableCmds();
+    // the commands appear when a card is selected
     drawStaticScene();
     return NULL;
 }
@@ -1826,6 +1797,10 @@ void TressetteGfx::ALG_PlayerHasPlayed(Uint8 playerIx,
     _p_MusicMgr->PlayEffect(MusicManager::SND_EFC_CLICK);
     _vctHandCards[playerIx][cardIx].State = CardGfx::CSW_ST_INVISIBLE;
     animatePlayCard(playerIx, _vctHandCards[playerIx][cardIx]);
+    if (isGuiPlayer) {
+        // after the start of the animation, that begins from the raised card
+        clearSelection();
+    }
 }
 
 void TressetteGfx::ALG_PLayerDeclareGoodGame(Uint8 playerIx,

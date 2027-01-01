@@ -107,7 +107,7 @@ A player can send a signal to the partner (busso, volo, striscio, "ho il tre"...
 - `I_CORE_Game::Say(playerIx, eSay)` returns `false` if the signal is not admitted. It is admitted on the player's turn, before the card, once in each trick, and not in the last trick.
 - An admitted signal sends `ALG_PlayerHasSaid` to every player. It queues no action and does not change turn or score: the same player must still play a card.
 - `GetAdmittedCommands(vct_Commands, playerIx)` gives the signals for the command buttons. It is empty when no signal is admitted.
-- In `TressetteGfx` signals are command buttons (`enableCmds`, `setCmdButton`, `ButCmdClicked`), as in Invido. Do not port the SDL2 popup menu (`showPopUpCallMenu`). After a signal the buttons are hidden and the cards stay playable.
+- In `TressetteGfx` signals are command buttons (`enableCmds`, `setCmdButton`, `ButCmdClicked`), as in Invido. Do not port the SDL2 popup menu (`showPopUpCallMenu`). The buttons are visible only when a card is selected, and a click sends the signal and then plays that card.
 
 ## Traits and Callbacks
 

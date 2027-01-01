@@ -109,6 +109,7 @@ class TressetteGfx : public I_ALG_Player {
     void initButton(ButtonGfx** ppButton, const SDL_Rect& rct, ClickCb cb,
                     Languages::eStringID captionId);
     SDL_Point handCardPos(Uint8 playerIx, int cardIx) const;
+    int selectedCardRaise() const;
     SDL_Point tableCardPos(Uint8 playerIx) const;
     void setupCard(CardGfx& card);
     LPErrInApp setCardSpec(CardGfx& card, const CardSpec& cardSpec);
@@ -118,6 +119,7 @@ class TressetteGfx : public I_ALG_Player {
     void drawScene();
     void drawStaticScene();
     LPErrInApp drawCard(CardGfx& card);
+    void drawCardMarks(int cardIx);
     void renderPlayerName(Uint8 playerIx);
     void drawPlayerMarkup();
     void drawScore();
@@ -137,14 +139,13 @@ class TressetteGfx : public I_ALG_Player {
     LPErrInApp handleVictoryEvent(SDL_Event* pEvent);
     int playerCardIxOnPoint(const SDL_Point& pt);
     bool canPlayCard(int cardIx);
-    void pointerDownOnCards(const SDL_Point& pt, bool isDoubleClick);
-    void pointerMoveOnCards(const SDL_Point& pt);
-    void pointerUpOnCards();
-    void startDrag();
-    void cancelDrag();
-    void drawDragCard();
-    bool isDragCardOnTable();
+    void pointerDownOnCards(const SDL_Point& pt, bool isPlayNow);
+    void selectCard(int cardIx);
+    void clearSelection();
+    void showWrongCard(int cardIx);
+    void iterateWrongCard();
     void playCard(int cardIx);
+    void sendCardToCore(int cardIx);
 
     // delays and animations
     void startDelay(Uint64 minMs,
@@ -248,13 +249,10 @@ class TressetteGfx : public I_ALG_Player {
     eState _stateAfterVictory;
     std::vector<std::string> _vctGiocataEndLines;
 
-    int _dragCardIx;  // -1 when no card is pressed
-    bool _isDragging;
-    SDL_Point _dragStartPt;
-    SDL_Point _dragGrabOffset;
-    CardGfx _dragCardGfx;
-    Uint64 _lastTapTimestamp;
-    int _lastTapCardIx;
+    int _selectedCardIx;  // -1 when no card is selected
+    bool _isCardPressed;  // the left button went down on a card
+    int _wrongCardIx;     // -1 when no card is shown as not admitted
+    Uint64 _wrongCardTicks;
 };
 
 }  // namespace tressette

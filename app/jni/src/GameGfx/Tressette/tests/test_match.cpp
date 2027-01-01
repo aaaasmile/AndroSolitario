@@ -483,8 +483,10 @@ static void testFollowSuit() {
             assert(!played);
         }
         for (const CardSpec& card : hand) {
-            if (std::find(admitted.begin(), admitted.end(), card) ==
-                admitted.end()) {
+            const bool isAdmitted = std::find(admitted.begin(), admitted.end(),
+                                              card) != admitted.end();
+            assert(t.core.IsCardAdmitted(ix, card) == isAdmitted);
+            if (!isAdmitted) {
                 bool played = t.core.PlayCard(ix, card);
                 assert(!played);
                 numRefused++;

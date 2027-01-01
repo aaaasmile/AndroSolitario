@@ -47,6 +47,8 @@ class TressetteCore : public I_CORE_Game {
     PlayersOnTable* GetTable() { return _p_PlayersOnTable; }
     Player* GetPlayer(Uint8 playerIx);
     Player* GetPlayerInPlaying();
+    // The card is in the hand and follows the suit. It does not check the turn
+    bool IsCardAdmitted(Uint8 playerIx, const CardSpec& cardSpec) const;
 
     // Mano callbacks
     void Mano_End();
@@ -74,7 +76,6 @@ class TressetteCore : public I_CORE_Game {
     // interface I_CORE_Game - end
 
    private:
-    bool isCardAdmitted(Uint8 playerIx, const CardSpec& cardSpec) const;
     void removeCard(Uint8 playerIx, const CardSpec& cardSpec);
     LPErrInApp prepareDeck(Uint8 playerStartIx);
     void resetStates();

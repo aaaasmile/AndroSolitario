@@ -380,7 +380,7 @@ void TressetteCore::RecordEngineAction(const char* actionName, int parameter) {
 }
 // Mano callbacks - end
 
-bool TressetteCore::isCardAdmitted(Uint8 playerIx,
+bool TressetteCore::IsCardAdmitted(Uint8 playerIx,
                                    const CardSpec& cardSpec) const {
     const VCT_CARDSPEC& vctCards = _vctCardsInHand[playerIx];
     if (std::find(vctCards.begin(), vctCards.end(), cardSpec) ==
@@ -414,7 +414,7 @@ bool TressetteCore::PlayCard(Uint8 playerIx, const CardSpec& cardSpec) {
     const CardSpec cardPlayed = cardSpec;
     TRACE_DEBUG("[TressetteCore] PlayCard, player %d, card: %s\n", playerIx,
                 cardPlayed.GetName().c_str());
-    if (!_mano.IsOnTurn(playerIx) || !isCardAdmitted(playerIx, cardPlayed) ||
+    if (!_mano.IsOnTurn(playerIx) || !IsCardAdmitted(playerIx, cardPlayed) ||
         !_mano.Player_PlayACard(playerIx)) {
         return false;
     }

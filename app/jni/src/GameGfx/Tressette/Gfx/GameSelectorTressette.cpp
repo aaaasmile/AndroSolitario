@@ -102,17 +102,19 @@ static void fncBind_GetHelpPagesTressetteENG(void*,
 
     page = HelpPage();
     page.Title = "Playing a card";
-    helpText(page, "When it is your turn, you can play a card by:");
-    helpNewLine(page);
-    helpText(page, " - clicking on it with the right mouse button;");
     helpText(page,
-             " - double clicking on it with the left mouse button (double tap "
-             "on a touch screen);");
-    helpText(page, " - dragging it into the middle of the table.");
+             "When it is your turn, click on a card with the left mouse button "
+             "(or tap it) to select it. Then click on it again to play it, or "
+             "click on a signal button to send the signal and play the card.");
     helpParagraph(page);
     helpText(page,
-             "A sound tells you that a card is not admitted: you must follow "
-             "the suit of the first card, if you can.");
+             "To play a card at once, click on it with the right mouse button "
+             "or double click on it.");
+    helpParagraph(page);
+    helpText(page,
+             "A sound and the inverted colors tell you that a card is not "
+             "admitted: you must follow the suit of the first card, if you "
+             "can.");
     pages.push_back(page);
 
     page = HelpPage();
@@ -183,9 +185,9 @@ static void fncBind_GetHelpPagesTressetteENG(void*,
     page = HelpPage();
     page.Title = "Signals (1/2)";
     helpText(page,
-             "Before playing a card you can send a signal to your partner with "
-             "the buttons. You can do it once in each trick, except the last "
-             "one. Signals are never required.");
+             "When a card is selected, the buttons send a signal to your "
+             "partner and play the card. You can do it in each trick, except "
+             "the last one. Signals are never required.");
     helpNewLine(page);
     helpText(page, " - Busso: play your best card of this suit.");
     helpText(page, " - Volo: I have no other cards of this suit.");
@@ -227,16 +229,19 @@ static void fncBind_GetHelpPagesTressetteITA(void*,
 
     page = HelpPage();
     page.Title = "Giocare una carta";
-    helpText(page, "Quando tocca a te, puoi giocare una carta:");
-    helpNewLine(page);
-    helpText(page, " - con un click del tasto destro del mouse sulla carta;");
     helpText(page,
-             " - con un doppio click del tasto sinistro sulla carta (doppio "
-             "tocco sullo schermo touch);");
-    helpText(page, " - trascinando la carta nel mezzo del tavolo.");
+             "Quando tocca a te, fai click su una carta con il tasto sinistro "
+             "del mouse (o toccala) per selezionarla. Poi fai di nuovo click "
+             "sulla carta per giocarla, oppure su un pulsante dei segnali per "
+             "mandare il segnale e giocare la carta.");
     helpParagraph(page);
     helpText(page,
-             "Un suono avverte quando la carta non è ammessa: bisogna "
+             "Per giocare subito una carta, usa il tasto destro del mouse o il "
+             "doppio click.");
+    helpParagraph(page);
+    helpText(page,
+             "Un suono e i colori invertiti avvertono quando la carta non è "
+             "ammessa: bisogna "
              "rispondere al seme della prima carta, se lo si ha in mano.");
     pages.push_back(page);
 
@@ -310,9 +315,9 @@ static void fncBind_GetHelpPagesTressetteITA(void*,
     page = HelpPage();
     page.Title = "Segnali (1/2)";
     helpText(page,
-             "Prima di giocare una carta puoi mandare un segnale al socio con "
-             "i pulsanti. Si può fare una volta per mano, tranne nell'ultima. "
-             "I segnali non sono obbligatori.");
+             "Quando una carta è selezionata, i pulsanti mandano un segnale al "
+             "socio e giocano la carta. Si può fare in ogni mano, tranne "
+             "nell'ultima. I segnali non sono obbligatori.");
     helpNewLine(page);
     helpText(page, " - Busso: gioca la tua carta migliore di questo seme.");
     helpText(page, " - Volo: non ho altre carte di questo seme.");
