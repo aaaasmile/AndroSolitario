@@ -13,13 +13,13 @@
 #include "Traits.h"
 
 enum BackgroundTypeEnum { Black = 0, Image = 1, Green = 3 };
-enum SceneBackgroundContext { MainScreen, GameScreen };
+enum SceneBackgroundContext { MainScreen, GameScreen, OptionsScreen };
 enum InputTypeEnum { Mouse = 0, TouchWithoutMouse = 1 };
 
 namespace GAMESET {
 static const char* const SceneBackgroundOptionKey = "SceneBackground";
 }
-enum GameTypeEnum { Undef, Solitario, Invido };
+enum GameTypeEnum { Undef, Solitario, Invido, Tressette };
 
 class MusicManager;
 

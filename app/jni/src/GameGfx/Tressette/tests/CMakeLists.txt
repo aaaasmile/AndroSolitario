@@ -89,15 +89,5 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 
 target_link_libraries(${PROJECT_NAME} SDL3::SDL3)
 
-# The app target copies the same dlls, but the tests can be built without it
-if(CMAKE_SYSTEM MATCHES Windows AND CMAKE_HOST_WIN32)
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_SOURCE_DIR}/../../../MySys2_dlls/
-            $<TARGET_FILE_DIR:${PROJECT_NAME}>/
-        COMMENT "Copying dlls to build directory"
-    )
-endif()
-
 enable_testing()
 add_test(NAME TressetteTests COMMAND ${PROJECT_NAME})

@@ -923,7 +923,8 @@ const char* GameSelectorInvido::GetTitleImageFile() const {
 
 const char* GameSelectorInvido::GetSceneBackgroundFile(
     SceneBackgroundContext context) const {
-    if (context == SceneBackgroundContext::MainScreen) {
+    if (context == SceneBackgroundContext::MainScreen ||
+        context == SceneBackgroundContext::OptionsScreen) {
         return DATA_PREFIX "invido/images/modify_01.jpg";
     }
     if (context == SceneBackgroundContext::GameScreen) {

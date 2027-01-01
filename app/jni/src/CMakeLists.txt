@@ -76,8 +76,6 @@ endif()
 
 if(TRESSETTEPRJ)
 # Tressette Sources
-# Without Tressette/Gfx the app does not link (CreateGameSelector is missing):
-# build only the target TressetteTests
 list(APPEND SOURCES
         GameGfx/Tressette/Core/AlgPlayer.cpp
         GameGfx/Tressette/Core/AlgPlayerAuto.cpp
@@ -98,6 +96,12 @@ list(APPEND SOURCES
         GameGfx/Tressette/Core/SearchAlpha/Hand.cpp
         GameGfx/Tressette/Core/SearchAlpha/StateAB.cpp
         GameGfx/Tressette/Core/TressetteCore.cpp
+        GameGfx/Tressette/Gfx/CreditsTressetteView.cpp
+        GameGfx/Tressette/Gfx/GameSelectorTressette.cpp
+        GameGfx/Tressette/Gfx/HighScoreTressetteGfx.cpp
+        GameGfx/Tressette/Gfx/OptionsTressetteGfx.cpp
+        GameGfx/Tressette/Gfx/TressetteGfx.cpp
+        GameGfx/Tressette/Gfx/TressetteSettings.cpp
         Lib/Json/Json.cpp)
 endif()
 
@@ -116,6 +120,16 @@ if (${UNIX_SYS})
 endif()
 
 add_executable(${PROJECT_NAME} ${SOURCES} ${SOURCES2})
+
+if(TRESSETTEPRJ AND NOT MSVC)
+    # The moves of the computer players are too slow without optimization
+    set_source_files_properties(
+        GameGfx/Tressette/Core/SearchAlpha/AlgABSolver.cpp
+        GameGfx/Tressette/Core/SearchAlpha/Hand.cpp
+        GameGfx/Tressette/Core/SearchAlpha/StateAB.cpp
+        PROPERTIES COMPILE_OPTIONS "-O2"
+    )
+endif()
 
 function(add_runtime_asset_copy target)
     set(asset_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/../../src/main/assets")

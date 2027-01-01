@@ -41,6 +41,7 @@ class MusicManager {
         SND_IG_GIOCA,
         SND_IG_BORTOLO,
         SND_EFC_CLICK,
+        SND_EFC_CARDFALSE,
     };
     explicit MusicManager(traits::MusicManagerCb musicManagerCb);
     virtual ~MusicManager();

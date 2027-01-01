@@ -660,7 +660,8 @@ const char* GameSelectorSolitario::GetTitleImageFile() const {
 const char* GameSelectorSolitario::GetSceneBackgroundFile(
     SceneBackgroundContext context) const {
     if (context != SceneBackgroundContext::MainScreen &&
-        context != SceneBackgroundContext::GameScreen) {
+        context != SceneBackgroundContext::GameScreen &&
+        context != SceneBackgroundContext::OptionsScreen) {
         return NULL;
     }
 

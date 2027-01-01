@@ -254,7 +254,7 @@ If a change of the rules or of the recorded actions makes the reference file obs
 - `testStrongAgainstRandom`: the strong team must win at least 8 of 10 fixed matches.
 - `Probability` is not ported: nothing uses it.
 
-### Phase 7: graphics
+### Phase 7: graphics (done)
 
 Copy `Invido/Gfx` and adapt. Order: `GameSelectorTressette`, `CreditsTressetteView`, `OptionsTressetteGfx`, `HighScoreTressetteGfx`, `TressetteGfx`.
 
@@ -294,6 +294,17 @@ Paths are relative to `app/src/main/assets`. This folder is ignored by git.
 - The help pages are text only. Screenshots can be added when the game runs.
 
 Done when a whole match can be played on Windows and `cmake --build buildtressette` builds everything.
+
+#### Notes
+
+- `TressetteSettings` is new: the keys of the options in `GameSettings::GameOptions`, their defaults and checks, and the card index in the tarock deck (14 cards for each suit).
+- `TressetteGfx` keeps the cards in plain arrays (`_vctHandCards`, `_vctTableCards`) instead of `CardRegionGfx`. All the positions are computed in `updateLayout`.
+- Three animation states (`ANIMATE_BEGIN_GIOCATA`, `ANIMATE_PLAY_CARD`, `ANIMATE_END_MANO`) share `animInfo` and `moveCardsStep`. `ALG_GiocataEnd` can arrive in the same `NextAction` call as `ALG_ManoEnd`, so its message waits for the end of the animation.
+- A player can declare more good games: the texts wait in a queue for each balloon, and the game waits for them in `DELAY_ACTION`.
+- The good games of the user are declared automatically in the first trick.
+- The app compiles `SearchAlpha` with `-O2` also in debug, as the tests do.
+- Still to measure: the time of a move in the browser and on a phone. They are built in phase 8.
+- `decks/trieste_cards.pac` has wrong court cards (bastoni twice, no spade). It is an error of the shared file, in all the games.
 
 ### Phase 8: other platforms
 

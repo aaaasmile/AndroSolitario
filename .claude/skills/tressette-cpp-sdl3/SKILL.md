@@ -149,10 +149,10 @@ From the repository root, on Windows / MSYS2:
 
 ```powershell
 cmake -S app/jni -B buildtressette -DSDL_WAYLAND=OFF -DTRESSETTEPRJ=ON -DBUILD_TRESSETTE_TESTS=ON
-cmake --build buildtressette --target TressetteTests
+cmake --build buildtressette
 .\buildtressette\TressetteTests.exe
 ```
 
-- Until `Gfx` is ported the `tressette` app does not link (`CreateGameSelector` is missing), so always build with `--target TressetteTests`. After that, build everything.
+- Build everything: the app copies the dlls that the tests need in the build folder.
 - After a change to shared files (`App`, `CMakeLists.txt`, `Android.mk`, `build.gradle`) also build Invido and run `InvidoTests`.
 - If a test hangs, crashes or fails, make at most two attempts, then stop and report the command, the output and the failure. Never say that tests passed if they did not run.

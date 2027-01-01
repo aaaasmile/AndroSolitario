@@ -150,6 +150,7 @@ AppGfx::AppGfx() {
     _fnGameGfxCb.tc = NULL;
     _p_SceneBackground = NULL;
     _p_GameSceneBackground = NULL;
+    _p_OptionsSceneBackground = NULL;
     _p_Screen = NULL;
     _lastMainLoopticks = 0;
     _isPresentPending = false;
@@ -262,6 +263,11 @@ LPErrInApp AppGfx::Init() {
     if (err != NULL) {
         return err;
     }
+    err = loadSceneBackground(&_p_OptionsSceneBackground,
+                              SceneBackgroundContext::OptionsScreen);
+    if (err != NULL) {
+        return err;
+    }
     TRACE_DEBUG("SceneBackground OK\n");
     err = _p_GameSettings->LoadFonts();
     if (err != NULL) {
@@ -306,24 +312,32 @@ LPErrInApp AppGfx::Init() {
 LPErrInApp AppGfx::ChangeSceneBackground(SDL_Surface** ppSceneBackground) {
     SDL_Surface* mainBackground = NULL;
     SDL_Surface* gameBackground = NULL;
+    SDL_Surface* optionsBackground = NULL;
     LPErrInApp err = loadSceneBackground(&mainBackground,
                                          SceneBackgroundContext::MainScreen);
     if (err == NULL) {
         err = loadSceneBackground(&gameBackground,
                                   SceneBackgroundContext::GameScreen);
     }
+    if (err == NULL) {
+        err = loadSceneBackground(&optionsBackground,
+                                  SceneBackgroundContext::OptionsScreen);
+    }
     if (err != NULL) {
         SDL_DestroySurface(mainBackground);
         SDL_DestroySurface(gameBackground);
+        SDL_DestroySurface(optionsBackground);
         return err;
     }
 
     SDL_DestroySurface(_p_SceneBackground);
     SDL_DestroySurface(_p_GameSceneBackground);
+    SDL_DestroySurface(_p_OptionsSceneBackground);
     _p_SceneBackground = mainBackground;
     _p_GameSceneBackground = gameBackground;
+    _p_OptionsSceneBackground = optionsBackground;
     _p_MenuMgr->SetBackground(_p_SceneBackground);
-    *ppSceneBackground = _p_SceneBackground;
+    *ppSceneBackground = _p_OptionsSceneBackground;
     return NULL;
 }
 
@@ -579,6 +593,10 @@ void AppGfx::terminate() {
     if (_p_GameSceneBackground) {
         SDL_DestroySurface(_p_GameSceneBackground);
         _p_GameSceneBackground = NULL;
+    }
+    if (_p_OptionsSceneBackground) {
+        SDL_DestroySurface(_p_OptionsSceneBackground);
+        _p_OptionsSceneBackground = NULL;
     }
     if (_p_CreditTitle) {
         SDL_DestroySurface(_p_CreditTitle);
@@ -1089,7 +1107,8 @@ LPErrInApp AppGfx::showGeneralOptions() {
 
     LPLanguages pLanguages = _p_GameSettings->GetLanguageMan();
     STRING caption = pLanguages->GetStringId(Languages::ID_MEN_OPTIONS);
-    return _p_OptGfx.tc->Show(_p_OptGfx.self, _p_SceneBackground, caption);
+    return _p_OptGfx.tc->Show(_p_OptGfx.self, _p_OptionsSceneBackground,
+                              caption);
 }
 
 void AppGfx::backToMenuRootWithMusic() {
@@ -1181,7 +1200,7 @@ LPErrInApp AppGfx::updateComponentsScreen() {
         _p_HighScore.tc->UpdateScreen(_p_HighScore.self, _p_Screen);
     if (_p_OptGfx.tc != NULL && _p_OptGfx.self != NULL) {
         err = _p_OptGfx.tc->UpdateScreen(_p_OptGfx.self, _p_Screen,
-                                         _p_SceneBackground);
+                                         _p_OptionsSceneBackground);
         if (err != NULL) {
             return err;
         }

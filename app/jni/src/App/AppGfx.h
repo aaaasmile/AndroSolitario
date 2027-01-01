@@ -74,6 +74,7 @@ class AppGfx {
     SDL_Surface* _p_Screen;
     SDL_Surface* _p_SceneBackground;
     SDL_Surface* _p_GameSceneBackground;
+    SDL_Surface* _p_OptionsSceneBackground;
     SDL_Surface* _p_CreditTitle;
     SDL_Texture* _p_ScreenTexture;
     SDL_Window* _p_Window;

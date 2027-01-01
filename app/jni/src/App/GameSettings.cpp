@@ -204,6 +204,8 @@ void GameSettings::TerminateMusicManager() {
 // preserve the settings already stored in the browser.
 #if defined(INVIDOPRJ)
 #define EMS_SETTING_PREFIX "game_invido_"
+#elif defined(TRESSETTEPRJ)
+#define EMS_SETTING_PREFIX "game_tressette_"
 #else
 #define EMS_SETTING_PREFIX "game_"
 #endif
