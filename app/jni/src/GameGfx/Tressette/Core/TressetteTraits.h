@@ -21,7 +21,7 @@ typedef struct {
 
 // trait Giocata
 typedef struct {
-    void (*const GiocataStarted)(void* self, Uint8 playerStartIx);
+    LPErrInApp (*const GiocataStarted)(void* self, Uint8 playerStartIx);
     void (*const GiocataEndedWinner)(void* self, Uint8 teamWinnerIx);
     void (*const ActionExecuted)(void* self, const char* actionName,
                                  int parameter);

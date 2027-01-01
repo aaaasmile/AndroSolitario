@@ -17,6 +17,7 @@
 
 namespace tressette {
 
+class GameActionReplayer;
 class Mazzo;
 
 class TressetteCore : public I_CORE_Game {
@@ -30,6 +31,11 @@ class TressetteCore : public I_CORE_Game {
     void SetRandomSeed(int val);
     void SetGoodGamesEnabled(bool isEnabled) {
         _isGoodGamesEnabled = isEnabled;
+    }
+    // The matches take first player, goal and decks from the recording. The
+    // replayer must live longer than the core
+    void SetGameActionReplayer(GameActionReplayer& replayer) {
+        _p_GameActionReplayer = &replayer;
     }
     LPErrInApp NewMatch();
     LPErrInApp NextAction(bool& hasAction);
@@ -48,7 +54,7 @@ class TressetteCore : public I_CORE_Game {
     void RecordEngineAction(const char* actionName, int parameter);
 
     // Giocata callbacks
-    void Giocata_Start(Uint8 playerStartIx);
+    LPErrInApp Giocata_Start(Uint8 playerStartIx);
     void Giocata_End();
     void RecordGiocataAction(const char* actionName, int parameter);
 
@@ -70,6 +76,7 @@ class TressetteCore : public I_CORE_Game {
    private:
     bool isCardAdmitted(Uint8 playerIx, const CardSpec& cardSpec) const;
     void removeCard(Uint8 playerIx, const CardSpec& cardSpec);
+    LPErrInApp prepareDeck(Uint8 playerStartIx);
     void resetStates();
     void startMano(Uint8 playerIx);
     void startGiocata(Uint8 playerIx);
@@ -82,6 +89,7 @@ class TressetteCore : public I_CORE_Game {
    private:
     PlayersOnTable* _p_PlayersOnTable;
     Mazzo* _p_Mazzo;
+    GameActionReplayer* _p_GameActionReplayer;
     bool _isGoodGamesEnabled;
     Partita _partita;
     Giocata _giocata;

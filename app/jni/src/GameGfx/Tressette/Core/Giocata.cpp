@@ -24,8 +24,7 @@ LPErrInApp Giocata::NextAction(bool& hasAction) {
         case GIOC_STARTED:
             _giocataCb.tc->ActionExecuted(_giocataCb.self, "Started",
                                           action.index);
-            _giocataCb.tc->GiocataStarted(_giocataCb.self, action.index);
-            break;
+            return _giocataCb.tc->GiocataStarted(_giocataCb.self, action.index);
 
         case GIOC_WITHWIN_ENDED:
             _giocataCb.tc->ActionExecuted(_giocataCb.self, "EndedWithWinner",

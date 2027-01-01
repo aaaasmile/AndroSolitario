@@ -12,11 +12,17 @@ struct Owner {
     int numEnded;
     int lastStartIx;
     int lastWinnerIx;
+    bool isStartFailing;
 };
 
-void giocataStarted(void* self, Uint8 playerStartIx) {
+void partitaStarted(void* self, Uint8 playerStartIx) {
     ((Owner*)self)->numStarted++;
     ((Owner*)self)->lastStartIx = playerStartIx;
+}
+LPErrInApp giocataStarted(void* self, Uint8 playerStartIx) {
+    partitaStarted(self, playerStartIx);
+    return ((Owner*)self)->isStartFailing ? ERR_UTIL::ErrorCreate("No deck")
+                                          : NULL;
 }
 void giocataEnded(void* self, Uint8 teamWinnerIx) {
     ((Owner*)self)->numEnded++;
@@ -27,7 +33,7 @@ void actionExecuted(void*, const char*, int) {}
 
 const VGiocataCb giocataCbTable = {giocataStarted, giocataEnded,
                                    actionExecuted};
-const VPartitaCb partitaCbTable = {giocataStarted, partitaEnded,
+const VPartitaCb partitaCbTable = {partitaStarted, partitaEnded,
                                    actionExecuted};
 
 template <typename T>
@@ -75,6 +81,10 @@ static void testGiocataStates() {
     giocata.Reset();
     error = giocata.NewGiocata(1);
     assert(error == NULL);
+
+    owner.isStartFailing = true;
+    error = giocata.NextAction(hasAction);
+    assert(error != NULL);
 }
 
 static void testPartitaStates() {

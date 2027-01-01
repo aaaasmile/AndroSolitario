@@ -1,0 +1,5223 @@
+{
+  "Actions": [
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 0,
+      "Source": "Partita"
+    },
+    {
+      "Action": "MatchStarted",
+      "Player": 0,
+      "ScoreGoal": 33,
+      "Sequence": 1,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 2,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        21,
+        12,
+        11,
+        10,
+        26,
+        35,
+        8,
+        6,
+        19,
+        29,
+        38,
+        37,
+        34,
+        1,
+        24,
+        32,
+        36,
+        31,
+        30,
+        20,
+        7,
+        27,
+        16,
+        18,
+        33,
+        4,
+        9,
+        15,
+        22,
+        3,
+        17,
+        5,
+        25,
+        2,
+        13,
+        0,
+        23,
+        14,
+        28,
+        39
+      ],
+      "Sequence": 3,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        39,
+        28,
+        14,
+        23,
+        0,
+        13,
+        2,
+        25,
+        5,
+        17
+      ],
+      "Player": 0,
+      "Sequence": 4,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        3,
+        22,
+        15,
+        9,
+        4,
+        33,
+        18,
+        16,
+        27,
+        7
+      ],
+      "Player": 1,
+      "Sequence": 5,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        20,
+        30,
+        31,
+        36,
+        32,
+        24,
+        1,
+        34,
+        37,
+        38
+      ],
+      "Player": 2,
+      "Sequence": 6,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        29,
+        19,
+        6,
+        8,
+        35,
+        26,
+        10,
+        11,
+        12,
+        21
+      ],
+      "Player": 3,
+      "Sequence": 7,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 8,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 7,
+      "SayWhat": "SP_HO_ASSO",
+      "Sequence": 9,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 2,
+      "CardName": "Tre di bastoni",
+      "Player": 0,
+      "Sequence": 10,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 11,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 12,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 3,
+      "CardName": "Quattro di bastoni",
+      "Player": 1,
+      "Sequence": 13,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 14,
+      "Source": "Engine"
+    },
+    {
+      "Action": "DeclareGoodGame",
+      "GoodGame": 6,
+      "GoodGameName": "NAPOLETANA",
+      "Player": 2,
+      "Sequence": 15,
+      "Source": "Player",
+      "Suit": 3
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 16,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 1,
+      "CardName": "Due di bastoni",
+      "Player": 2,
+      "Sequence": 17,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 18,
+      "Source": "Engine"
+    },
+    {
+      "Action": "DeclareGoodGame",
+      "GoodGame": 6,
+      "GoodGameName": "NAPOLETANA",
+      "Player": 3,
+      "Sequence": 19,
+      "Source": "Player",
+      "Suit": 1
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 20,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 8,
+      "CardName": "Cavallo di bastoni",
+      "Player": 3,
+      "Sequence": 21,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 22,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 23,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 24,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 5,
+      "CardName": "Sei di bastoni",
+      "Player": 0,
+      "Sequence": 25,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 26,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 27,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 7,
+      "CardName": "Fante di bastoni",
+      "Player": 1,
+      "Sequence": 28,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 29,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 30,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 24,
+      "CardName": "Cinque di denari",
+      "Player": 2,
+      "Sequence": 31,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 32,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 33,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 6,
+      "CardName": "Sette di bastoni",
+      "Player": 3,
+      "Sequence": 34,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 35,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 36,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 37,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 4,
+      "CardName": "Cinque di bastoni",
+      "Player": 1,
+      "Sequence": 38,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 39,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 40,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 36,
+      "CardName": "Sette di spade",
+      "Player": 2,
+      "Sequence": 41,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 42,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 6,
+      "SayWhat": "SP_HO_ILDUE",
+      "Sequence": 43,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 29,
+      "CardName": "Re di denari",
+      "Player": 3,
+      "Sequence": 44,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 45,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 46,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 0,
+      "CardName": "Asso di bastoni",
+      "Player": 0,
+      "Sequence": 47,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 48,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 49,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 50,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 39,
+      "CardName": "Re di spade",
+      "Player": 0,
+      "Sequence": 51,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 52,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 53,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 33,
+      "CardName": "Quattro di spade",
+      "Player": 1,
+      "Sequence": 54,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 55,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 56,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 30,
+      "CardName": "Asso di spade",
+      "Player": 2,
+      "Sequence": 57,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 58,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 59,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 35,
+      "CardName": "Sei di spade",
+      "Player": 3,
+      "Sequence": 60,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 61,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 62,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 63,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 38,
+      "CardName": "Cavallo di spade",
+      "Player": 2,
+      "Sequence": 64,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 65,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 66,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 26,
+      "CardName": "Sette di denari",
+      "Player": 3,
+      "Sequence": 67,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 68,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 69,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 23,
+      "CardName": "Quattro di denari",
+      "Player": 0,
+      "Sequence": 70,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 71,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 72,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 22,
+      "CardName": "Tre di denari",
+      "Player": 1,
+      "Sequence": 73,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 74,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 75,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 76,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 37,
+      "CardName": "Fante di spade",
+      "Player": 2,
+      "Sequence": 77,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 78,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 6,
+      "SayWhat": "SP_HO_ILDUE",
+      "Sequence": 79,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 12,
+      "CardName": "Tre di coppe",
+      "Player": 3,
+      "Sequence": 80,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 81,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 82,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 13,
+      "CardName": "Quattro di coppe",
+      "Player": 0,
+      "Sequence": 83,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 84,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 85,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 9,
+      "CardName": "Re di bastoni",
+      "Player": 1,
+      "Sequence": 86,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 87,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 88,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 89,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 34,
+      "CardName": "Cinque di spade",
+      "Player": 2,
+      "Sequence": 90,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 91,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 6,
+      "SayWhat": "SP_HO_ILDUE",
+      "Sequence": 92,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 10,
+      "CardName": "Asso di coppe",
+      "Player": 3,
+      "Sequence": 93,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 94,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 95,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 17,
+      "CardName": "Fante di coppe",
+      "Player": 0,
+      "Sequence": 96,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 97,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 98,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 16,
+      "CardName": "Sette di coppe",
+      "Player": 1,
+      "Sequence": 99,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 100,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 101,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 102,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 31,
+      "CardName": "Due di spade",
+      "Player": 2,
+      "Sequence": 103,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 104,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 105,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 21,
+      "CardName": "Due di denari",
+      "Player": 3,
+      "Sequence": 106,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 107,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 108,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 28,
+      "CardName": "Cavallo di denari",
+      "Player": 0,
+      "Sequence": 109,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 110,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 111,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 15,
+      "CardName": "Sei di coppe",
+      "Player": 1,
+      "Sequence": 112,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 113,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 114,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 115,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 20,
+      "CardName": "Asso di denari",
+      "Player": 2,
+      "Sequence": 116,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 117,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 118,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 19,
+      "CardName": "Re di coppe",
+      "Player": 3,
+      "Sequence": 119,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 120,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 121,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 25,
+      "CardName": "Sei di denari",
+      "Player": 0,
+      "Sequence": 122,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 123,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 124,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 27,
+      "CardName": "Fante di denari",
+      "Player": 1,
+      "Sequence": 125,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 126,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 127,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 32,
+      "CardName": "Tre di spade",
+      "Player": 2,
+      "Sequence": 128,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 129,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 11,
+      "CardName": "Due di coppe",
+      "Player": 3,
+      "Sequence": 130,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 131,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 14,
+      "CardName": "Cinque di coppe",
+      "Player": 0,
+      "Sequence": 132,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 133,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 18,
+      "CardName": "Cavallo di coppe",
+      "Player": 1,
+      "Sequence": 134,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 135,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Sequence": 136,
+      "Source": "Giocata",
+      "Team": 0
+    },
+    {
+      "Action": "Started",
+      "Player": 1,
+      "Sequence": 137,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        27,
+        21,
+        32,
+        18,
+        39,
+        25,
+        37,
+        19,
+        28,
+        33,
+        3,
+        20,
+        2,
+        14,
+        29,
+        16,
+        22,
+        24,
+        13,
+        7,
+        30,
+        31,
+        8,
+        6,
+        1,
+        15,
+        9,
+        36,
+        23,
+        4,
+        26,
+        0,
+        10,
+        5,
+        35,
+        17,
+        11,
+        38,
+        34,
+        12
+      ],
+      "Sequence": 138,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        12,
+        34,
+        38,
+        11,
+        17,
+        35,
+        5,
+        10,
+        0,
+        26
+      ],
+      "Player": 1,
+      "Sequence": 139,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        4,
+        23,
+        36,
+        9,
+        15,
+        1,
+        6,
+        8,
+        31,
+        30
+      ],
+      "Player": 2,
+      "Sequence": 140,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        7,
+        13,
+        24,
+        22,
+        16,
+        29,
+        14,
+        2,
+        20,
+        3
+      ],
+      "Player": 3,
+      "Sequence": 141,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        33,
+        28,
+        19,
+        37,
+        25,
+        39,
+        18,
+        32,
+        21,
+        27
+      ],
+      "Player": 0,
+      "Sequence": 142,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 143,
+      "Source": "Engine"
+    },
+    {
+      "Action": "DeclareGoodGame",
+      "GoodGame": 6,
+      "GoodGameName": "NAPOLETANA",
+      "Player": 1,
+      "Sequence": 144,
+      "Source": "Player",
+      "Suit": 1
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 145,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 10,
+      "CardName": "Asso di coppe",
+      "Player": 1,
+      "Sequence": 146,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 147,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 148,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 15,
+      "CardName": "Sei di coppe",
+      "Player": 2,
+      "Sequence": 149,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 150,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 151,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 14,
+      "CardName": "Cinque di coppe",
+      "Player": 3,
+      "Sequence": 152,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 153,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 154,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 18,
+      "CardName": "Cavallo di coppe",
+      "Player": 0,
+      "Sequence": 155,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 156,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 157,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 158,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 17,
+      "CardName": "Fante di coppe",
+      "Player": 1,
+      "Sequence": 159,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 160,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 161,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 23,
+      "CardName": "Quattro di denari",
+      "Player": 2,
+      "Sequence": 162,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 163,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 164,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 16,
+      "CardName": "Sette di coppe",
+      "Player": 3,
+      "Sequence": 165,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 166,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 167,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 19,
+      "CardName": "Re di coppe",
+      "Player": 0,
+      "Sequence": 168,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 169,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 170,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 171,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 33,
+      "CardName": "Quattro di spade",
+      "Player": 0,
+      "Sequence": 172,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 173,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 174,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 35,
+      "CardName": "Sei di spade",
+      "Player": 1,
+      "Sequence": 175,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 176,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 6,
+      "SayWhat": "SP_HO_ILDUE",
+      "Sequence": 177,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 30,
+      "CardName": "Asso di spade",
+      "Player": 2,
+      "Sequence": 178,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 179,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 180,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 7,
+      "CardName": "Fante di bastoni",
+      "Player": 3,
+      "Sequence": 181,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 182,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 183,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 184,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 31,
+      "CardName": "Due di spade",
+      "Player": 2,
+      "Sequence": 185,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 186,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 187,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 20,
+      "CardName": "Asso di denari",
+      "Player": 3,
+      "Sequence": 188,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 189,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 190,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 37,
+      "CardName": "Fante di spade",
+      "Player": 0,
+      "Sequence": 191,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 192,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 193,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 38,
+      "CardName": "Cavallo di spade",
+      "Player": 1,
+      "Sequence": 194,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 195,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 196,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 6,
+      "SayWhat": "SP_HO_ILDUE",
+      "Sequence": 197,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 6,
+      "CardName": "Sette di bastoni",
+      "Player": 2,
+      "Sequence": 198,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 199,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 200,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 3,
+      "CardName": "Quattro di bastoni",
+      "Player": 3,
+      "Sequence": 201,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 202,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 6,
+      "SayWhat": "SP_HO_ILDUE",
+      "Sequence": 203,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 28,
+      "CardName": "Cavallo di denari",
+      "Player": 0,
+      "Sequence": 204,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 205,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 206,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 0,
+      "CardName": "Asso di bastoni",
+      "Player": 1,
+      "Sequence": 207,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 208,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 209,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 210,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 12,
+      "CardName": "Tre di coppe",
+      "Player": 1,
+      "Sequence": 211,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 212,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 213,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 36,
+      "CardName": "Sette di spade",
+      "Player": 2,
+      "Sequence": 214,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 215,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 216,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 13,
+      "CardName": "Quattro di coppe",
+      "Player": 3,
+      "Sequence": 217,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 218,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 219,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 39,
+      "CardName": "Re di spade",
+      "Player": 0,
+      "Sequence": 220,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 221,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 222,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 223,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 34,
+      "CardName": "Cinque di spade",
+      "Player": 1,
+      "Sequence": 224,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 225,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 226,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 1,
+      "CardName": "Due di bastoni",
+      "Player": 2,
+      "Sequence": 227,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 228,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 229,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 2,
+      "CardName": "Tre di bastoni",
+      "Player": 3,
+      "Sequence": 230,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 231,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 232,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 32,
+      "CardName": "Tre di spade",
+      "Player": 0,
+      "Sequence": 233,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 234,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 235,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 6,
+      "SayWhat": "SP_HO_ILDUE",
+      "Sequence": 236,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 25,
+      "CardName": "Sei di denari",
+      "Player": 0,
+      "Sequence": 237,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 238,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 239,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 26,
+      "CardName": "Sette di denari",
+      "Player": 1,
+      "Sequence": 240,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 241,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 242,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 9,
+      "CardName": "Re di bastoni",
+      "Player": 2,
+      "Sequence": 243,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 244,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 245,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 24,
+      "CardName": "Cinque di denari",
+      "Player": 3,
+      "Sequence": 246,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 247,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 248,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 249,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 5,
+      "CardName": "Sei di bastoni",
+      "Player": 1,
+      "Sequence": 250,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 251,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 252,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 8,
+      "CardName": "Cavallo di bastoni",
+      "Player": 2,
+      "Sequence": 253,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 254,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 255,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 29,
+      "CardName": "Re di denari",
+      "Player": 3,
+      "Sequence": 256,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 257,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 258,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 27,
+      "CardName": "Fante di denari",
+      "Player": 0,
+      "Sequence": 259,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 260,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 261,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 4,
+      "CardName": "Cinque di bastoni",
+      "Player": 2,
+      "Sequence": 262,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 263,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 22,
+      "CardName": "Tre di denari",
+      "Player": 3,
+      "Sequence": 264,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 265,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 21,
+      "CardName": "Due di denari",
+      "Player": 0,
+      "Sequence": 266,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 267,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 11,
+      "CardName": "Due di coppe",
+      "Player": 1,
+      "Sequence": 268,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 269,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Sequence": 270,
+      "Source": "Giocata",
+      "Team": 0
+    },
+    {
+      "Action": "Started",
+      "Player": 2,
+      "Sequence": 271,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        26,
+        36,
+        20,
+        32,
+        10,
+        35,
+        37,
+        9,
+        1,
+        22,
+        24,
+        3,
+        25,
+        11,
+        15,
+        8,
+        38,
+        5,
+        39,
+        4,
+        29,
+        30,
+        33,
+        31,
+        28,
+        19,
+        0,
+        23,
+        14,
+        21,
+        2,
+        12,
+        18,
+        17,
+        34,
+        6,
+        16,
+        7,
+        13,
+        27
+      ],
+      "Sequence": 272,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        27,
+        13,
+        7,
+        16,
+        6,
+        34,
+        17,
+        18,
+        12,
+        2
+      ],
+      "Player": 2,
+      "Sequence": 273,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        21,
+        14,
+        23,
+        0,
+        19,
+        28,
+        31,
+        33,
+        30,
+        29
+      ],
+      "Player": 3,
+      "Sequence": 274,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        4,
+        39,
+        5,
+        38,
+        8,
+        15,
+        11,
+        25,
+        3,
+        24
+      ],
+      "Player": 0,
+      "Sequence": 275,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        22,
+        1,
+        9,
+        37,
+        35,
+        10,
+        32,
+        20,
+        36,
+        26
+      ],
+      "Player": 1,
+      "Sequence": 276,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 277,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 278,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 6,
+      "CardName": "Sette di bastoni",
+      "Player": 2,
+      "Sequence": 279,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 280,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 281,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 0,
+      "CardName": "Asso di bastoni",
+      "Player": 3,
+      "Sequence": 282,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 283,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 284,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 5,
+      "CardName": "Sei di bastoni",
+      "Player": 0,
+      "Sequence": 285,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 286,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 287,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 1,
+      "CardName": "Due di bastoni",
+      "Player": 1,
+      "Sequence": 288,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 289,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 290,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 291,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 32,
+      "CardName": "Tre di spade",
+      "Player": 1,
+      "Sequence": 292,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 293,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 294,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 34,
+      "CardName": "Cinque di spade",
+      "Player": 2,
+      "Sequence": 295,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 296,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 6,
+      "SayWhat": "SP_HO_ILDUE",
+      "Sequence": 297,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 30,
+      "CardName": "Asso di spade",
+      "Player": 3,
+      "Sequence": 298,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 299,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 300,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 39,
+      "CardName": "Re di spade",
+      "Player": 0,
+      "Sequence": 301,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 302,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 303,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 304,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 20,
+      "CardName": "Asso di denari",
+      "Player": 1,
+      "Sequence": 305,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 306,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 307,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 27,
+      "CardName": "Fante di denari",
+      "Player": 2,
+      "Sequence": 308,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 309,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 6,
+      "SayWhat": "SP_HO_ILDUE",
+      "Sequence": 310,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 23,
+      "CardName": "Quattro di denari",
+      "Player": 3,
+      "Sequence": 311,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 312,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 313,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 24,
+      "CardName": "Cinque di denari",
+      "Player": 0,
+      "Sequence": 314,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 315,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 316,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 317,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 35,
+      "CardName": "Sei di spade",
+      "Player": 1,
+      "Sequence": 318,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 319,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 320,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 18,
+      "CardName": "Cavallo di coppe",
+      "Player": 2,
+      "Sequence": 321,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 322,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 323,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 31,
+      "CardName": "Due di spade",
+      "Player": 3,
+      "Sequence": 324,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 325,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 326,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 38,
+      "CardName": "Cavallo di spade",
+      "Player": 0,
+      "Sequence": 327,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 328,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 329,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 330,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 19,
+      "CardName": "Re di coppe",
+      "Player": 3,
+      "Sequence": 331,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 332,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 333,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 15,
+      "CardName": "Sei di coppe",
+      "Player": 0,
+      "Sequence": 334,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 335,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 336,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 10,
+      "CardName": "Asso di coppe",
+      "Player": 1,
+      "Sequence": 337,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 338,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 339,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 12,
+      "CardName": "Tre di coppe",
+      "Player": 2,
+      "Sequence": 340,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 341,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 342,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 343,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 17,
+      "CardName": "Fante di coppe",
+      "Player": 2,
+      "Sequence": 344,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 345,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 346,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 14,
+      "CardName": "Cinque di coppe",
+      "Player": 3,
+      "Sequence": 347,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 348,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 349,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 11,
+      "CardName": "Due di coppe",
+      "Player": 0,
+      "Sequence": 350,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 351,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 352,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 37,
+      "CardName": "Fante di spade",
+      "Player": 1,
+      "Sequence": 353,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 354,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 355,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 356,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 4,
+      "CardName": "Cinque di bastoni",
+      "Player": 0,
+      "Sequence": 357,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 358,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 359,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 9,
+      "CardName": "Re di bastoni",
+      "Player": 1,
+      "Sequence": 360,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 361,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 362,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 2,
+      "CardName": "Tre di bastoni",
+      "Player": 2,
+      "Sequence": 363,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 364,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 365,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 33,
+      "CardName": "Quattro di spade",
+      "Player": 3,
+      "Sequence": 366,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 367,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 368,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 369,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 13,
+      "CardName": "Quattro di coppe",
+      "Player": 2,
+      "Sequence": 370,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 371,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 6,
+      "SayWhat": "SP_HO_ILDUE",
+      "Sequence": 372,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 28,
+      "CardName": "Cavallo di denari",
+      "Player": 3,
+      "Sequence": 373,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 374,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 375,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 8,
+      "CardName": "Cavallo di bastoni",
+      "Player": 0,
+      "Sequence": 376,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 377,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 378,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 26,
+      "CardName": "Sette di denari",
+      "Player": 1,
+      "Sequence": 379,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 380,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 381,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 382,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 7,
+      "CardName": "Fante di bastoni",
+      "Player": 2,
+      "Sequence": 383,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 384,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 385,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 29,
+      "CardName": "Re di denari",
+      "Player": 3,
+      "Sequence": 386,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 387,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 388,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 3,
+      "CardName": "Quattro di bastoni",
+      "Player": 0,
+      "Sequence": 389,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 390,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 391,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 36,
+      "CardName": "Sette di spade",
+      "Player": 1,
+      "Sequence": 392,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 393,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 394,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 16,
+      "CardName": "Sette di coppe",
+      "Player": 2,
+      "Sequence": 395,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 396,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 21,
+      "CardName": "Due di denari",
+      "Player": 3,
+      "Sequence": 397,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 398,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 25,
+      "CardName": "Sei di denari",
+      "Player": 0,
+      "Sequence": 399,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 400,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 22,
+      "CardName": "Tre di denari",
+      "Player": 1,
+      "Sequence": 401,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 402,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Sequence": 403,
+      "Source": "Giocata",
+      "Team": 0
+    },
+    {
+      "Action": "Started",
+      "Player": 3,
+      "Sequence": 404,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        35,
+        33,
+        16,
+        13,
+        6,
+        26,
+        34,
+        28,
+        4,
+        5,
+        12,
+        18,
+        24,
+        19,
+        0,
+        23,
+        2,
+        32,
+        31,
+        15,
+        10,
+        9,
+        1,
+        27,
+        14,
+        3,
+        36,
+        20,
+        7,
+        38,
+        11,
+        39,
+        37,
+        29,
+        8,
+        22,
+        17,
+        21,
+        30,
+        25
+      ],
+      "Sequence": 405,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        25,
+        30,
+        21,
+        17,
+        22,
+        8,
+        29,
+        37,
+        39,
+        11
+      ],
+      "Player": 3,
+      "Sequence": 406,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        38,
+        7,
+        20,
+        36,
+        3,
+        14,
+        27,
+        1,
+        9,
+        10
+      ],
+      "Player": 0,
+      "Sequence": 407,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        15,
+        31,
+        32,
+        2,
+        23,
+        0,
+        19,
+        24,
+        18,
+        12
+      ],
+      "Player": 1,
+      "Sequence": 408,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        5,
+        4,
+        28,
+        34,
+        26,
+        6,
+        13,
+        16,
+        33,
+        35
+      ],
+      "Player": 2,
+      "Sequence": 409,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 410,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 411,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 21,
+      "CardName": "Due di denari",
+      "Player": 3,
+      "Sequence": 412,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 413,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 414,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 27,
+      "CardName": "Fante di denari",
+      "Player": 0,
+      "Sequence": 415,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 416,
+      "Source": "Engine"
+    },
+    {
+      "Action": "DeclareGoodGame",
+      "GoodGame": 0,
+      "GoodGameName": "TRE_TRE",
+      "Player": 1,
+      "Sequence": 417,
+      "Source": "Player",
+      "Suit": 2
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 418,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 23,
+      "CardName": "Quattro di denari",
+      "Player": 1,
+      "Sequence": 419,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 420,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 421,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 26,
+      "CardName": "Sette di denari",
+      "Player": 2,
+      "Sequence": 422,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 423,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 424,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 425,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 25,
+      "CardName": "Sei di denari",
+      "Player": 3,
+      "Sequence": 426,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 427,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 428,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 20,
+      "CardName": "Asso di denari",
+      "Player": 0,
+      "Sequence": 429,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 430,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 431,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 24,
+      "CardName": "Cinque di denari",
+      "Player": 1,
+      "Sequence": 432,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 433,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 434,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 28,
+      "CardName": "Cavallo di denari",
+      "Player": 2,
+      "Sequence": 435,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 436,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 437,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 438,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 1,
+      "CardName": "Due di bastoni",
+      "Player": 0,
+      "Sequence": 439,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 440,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 441,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 2,
+      "CardName": "Tre di bastoni",
+      "Player": 1,
+      "Sequence": 442,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 443,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 444,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 4,
+      "CardName": "Cinque di bastoni",
+      "Player": 2,
+      "Sequence": 445,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 446,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 447,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 8,
+      "CardName": "Cavallo di bastoni",
+      "Player": 3,
+      "Sequence": 448,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 449,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 450,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 451,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 15,
+      "CardName": "Sei di coppe",
+      "Player": 1,
+      "Sequence": 452,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 453,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 454,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 16,
+      "CardName": "Sette di coppe",
+      "Player": 2,
+      "Sequence": 455,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 456,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 457,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 17,
+      "CardName": "Fante di coppe",
+      "Player": 3,
+      "Sequence": 458,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 459,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 460,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 10,
+      "CardName": "Asso di coppe",
+      "Player": 0,
+      "Sequence": 461,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 462,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 463,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 464,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 7,
+      "CardName": "Fante di bastoni",
+      "Player": 0,
+      "Sequence": 465,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 466,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 467,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 0,
+      "CardName": "Asso di bastoni",
+      "Player": 1,
+      "Sequence": 468,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 469,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 470,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 5,
+      "CardName": "Sei di bastoni",
+      "Player": 2,
+      "Sequence": 471,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 472,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 473,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 22,
+      "CardName": "Tre di denari",
+      "Player": 3,
+      "Sequence": 474,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 475,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 476,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 477,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 18,
+      "CardName": "Cavallo di coppe",
+      "Player": 1,
+      "Sequence": 478,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 479,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 480,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 13,
+      "CardName": "Quattro di coppe",
+      "Player": 2,
+      "Sequence": 481,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 482,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 483,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 11,
+      "CardName": "Due di coppe",
+      "Player": 3,
+      "Sequence": 484,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 485,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 486,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 14,
+      "CardName": "Cinque di coppe",
+      "Player": 0,
+      "Sequence": 487,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 488,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 489,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 490,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 30,
+      "CardName": "Asso di spade",
+      "Player": 3,
+      "Sequence": 491,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 492,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 493,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 38,
+      "CardName": "Cavallo di spade",
+      "Player": 0,
+      "Sequence": 494,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 495,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 496,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 32,
+      "CardName": "Tre di spade",
+      "Player": 1,
+      "Sequence": 497,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 498,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 499,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 33,
+      "CardName": "Quattro di spade",
+      "Player": 2,
+      "Sequence": 500,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 501,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 502,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 503,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 19,
+      "CardName": "Re di coppe",
+      "Player": 1,
+      "Sequence": 504,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 505,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 506,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 35,
+      "CardName": "Sei di spade",
+      "Player": 2,
+      "Sequence": 507,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 508,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 509,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 29,
+      "CardName": "Re di denari",
+      "Player": 3,
+      "Sequence": 510,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 511,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 512,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 9,
+      "CardName": "Re di bastoni",
+      "Player": 0,
+      "Sequence": 513,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 514,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 515,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 516,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 31,
+      "CardName": "Due di spade",
+      "Player": 1,
+      "Sequence": 517,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 518,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 519,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 34,
+      "CardName": "Cinque di spade",
+      "Player": 2,
+      "Sequence": 520,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 521,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 522,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 39,
+      "CardName": "Re di spade",
+      "Player": 3,
+      "Sequence": 523,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 524,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 525,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 36,
+      "CardName": "Sette di spade",
+      "Player": 0,
+      "Sequence": 526,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 527,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 528,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 12,
+      "CardName": "Tre di coppe",
+      "Player": 1,
+      "Sequence": 529,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 530,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 6,
+      "CardName": "Sette di bastoni",
+      "Player": 2,
+      "Sequence": 531,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 532,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 37,
+      "CardName": "Fante di spade",
+      "Player": 3,
+      "Sequence": 533,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 534,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 3,
+      "CardName": "Quattro di bastoni",
+      "Player": 0,
+      "Sequence": 535,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 536,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Sequence": 537,
+      "Source": "Giocata",
+      "Team": 1
+    },
+    {
+      "Action": "Started",
+      "Player": 0,
+      "Sequence": 538,
+      "Source": "Giocata"
+    },
+    {
+      "Action": "ShuffledDeck",
+      "Mazzo": [
+        12,
+        21,
+        15,
+        17,
+        8,
+        26,
+        31,
+        7,
+        30,
+        24,
+        4,
+        16,
+        23,
+        9,
+        18,
+        28,
+        39,
+        32,
+        37,
+        27,
+        33,
+        5,
+        10,
+        3,
+        19,
+        11,
+        25,
+        38,
+        6,
+        0,
+        22,
+        35,
+        14,
+        34,
+        36,
+        2,
+        13,
+        29,
+        1,
+        20
+      ],
+      "Sequence": 539,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        20,
+        1,
+        29,
+        13,
+        2,
+        36,
+        34,
+        14,
+        35,
+        22
+      ],
+      "Player": 0,
+      "Sequence": 540,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        0,
+        6,
+        38,
+        25,
+        11,
+        19,
+        3,
+        10,
+        5,
+        33
+      ],
+      "Player": 1,
+      "Sequence": 541,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        27,
+        37,
+        32,
+        39,
+        28,
+        18,
+        9,
+        23,
+        16,
+        4
+      ],
+      "Player": 2,
+      "Sequence": 542,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Deal",
+      "Cards": [
+        24,
+        30,
+        7,
+        31,
+        26,
+        8,
+        17,
+        15,
+        21,
+        12
+      ],
+      "Player": 3,
+      "Sequence": 543,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 544,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 545,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 13,
+      "CardName": "Quattro di coppe",
+      "Player": 0,
+      "Sequence": 546,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 547,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 7,
+      "SayWhat": "SP_HO_ASSO",
+      "Sequence": 548,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 11,
+      "CardName": "Due di coppe",
+      "Player": 1,
+      "Sequence": 549,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 550,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 551,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 18,
+      "CardName": "Cavallo di coppe",
+      "Player": 2,
+      "Sequence": 552,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 553,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 554,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 17,
+      "CardName": "Fante di coppe",
+      "Player": 3,
+      "Sequence": 555,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 556,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 557,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 558,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 38,
+      "CardName": "Cavallo di spade",
+      "Player": 1,
+      "Sequence": 559,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 560,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 561,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 37,
+      "CardName": "Fante di spade",
+      "Player": 2,
+      "Sequence": 562,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 563,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 564,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 31,
+      "CardName": "Due di spade",
+      "Player": 3,
+      "Sequence": 565,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 566,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 567,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 36,
+      "CardName": "Sette di spade",
+      "Player": 0,
+      "Sequence": 568,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 569,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 570,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 571,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 7,
+      "CardName": "Fante di bastoni",
+      "Player": 3,
+      "Sequence": 572,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 573,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 574,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 2,
+      "CardName": "Tre di bastoni",
+      "Player": 0,
+      "Sequence": 575,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 576,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 7,
+      "SayWhat": "SP_HO_ASSO",
+      "Sequence": 577,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 6,
+      "CardName": "Sette di bastoni",
+      "Player": 1,
+      "Sequence": 578,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 579,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 580,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 9,
+      "CardName": "Re di bastoni",
+      "Player": 2,
+      "Sequence": 581,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 582,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 583,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 584,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 35,
+      "CardName": "Sei di spade",
+      "Player": 0,
+      "Sequence": 585,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 586,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 587,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 33,
+      "CardName": "Quattro di spade",
+      "Player": 1,
+      "Sequence": 588,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 589,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 590,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 39,
+      "CardName": "Re di spade",
+      "Player": 2,
+      "Sequence": 591,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 592,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 593,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 30,
+      "CardName": "Asso di spade",
+      "Player": 3,
+      "Sequence": 594,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 595,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 596,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 597,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 8,
+      "CardName": "Cavallo di bastoni",
+      "Player": 3,
+      "Sequence": 598,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 599,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 600,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 1,
+      "CardName": "Due di bastoni",
+      "Player": 0,
+      "Sequence": 601,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 602,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 603,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 0,
+      "CardName": "Asso di bastoni",
+      "Player": 1,
+      "Sequence": 604,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 605,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 606,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 4,
+      "CardName": "Cinque di bastoni",
+      "Player": 2,
+      "Sequence": 607,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 608,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 609,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 5,
+      "SayWhat": "SP_HO_ILTRE",
+      "Sequence": 610,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 29,
+      "CardName": "Re di denari",
+      "Player": 0,
+      "Sequence": 611,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 612,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 613,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 25,
+      "CardName": "Sei di denari",
+      "Player": 1,
+      "Sequence": 614,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 615,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 2,
+      "SayWhat": "SP_STRISCIO_NEHOTANTE",
+      "Sequence": 616,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 28,
+      "CardName": "Cavallo di denari",
+      "Player": 2,
+      "Sequence": 617,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 618,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 6,
+      "SayWhat": "SP_HO_ILDUE",
+      "Sequence": 619,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 26,
+      "CardName": "Sette di denari",
+      "Player": 3,
+      "Sequence": 620,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 621,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 622,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 623,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 20,
+      "CardName": "Asso di denari",
+      "Player": 0,
+      "Sequence": 624,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 625,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 626,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 5,
+      "CardName": "Sei di bastoni",
+      "Player": 1,
+      "Sequence": 627,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 628,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 629,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 27,
+      "CardName": "Fante di denari",
+      "Player": 2,
+      "Sequence": 630,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 631,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 632,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 21,
+      "CardName": "Due di denari",
+      "Player": 3,
+      "Sequence": 633,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 634,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 635,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 636,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 24,
+      "CardName": "Cinque di denari",
+      "Player": 3,
+      "Sequence": 637,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 638,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 639,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 22,
+      "CardName": "Tre di denari",
+      "Player": 0,
+      "Sequence": 640,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 641,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 642,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 3,
+      "CardName": "Quattro di bastoni",
+      "Player": 1,
+      "Sequence": 643,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 644,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 645,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 23,
+      "CardName": "Quattro di denari",
+      "Player": 2,
+      "Sequence": 646,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 647,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 648,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 0,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 649,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 14,
+      "CardName": "Cinque di coppe",
+      "Player": 0,
+      "Sequence": 650,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 651,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 1,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 652,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 10,
+      "CardName": "Asso di coppe",
+      "Player": 1,
+      "Sequence": 653,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 654,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 2,
+      "Say": 0,
+      "SayWhat": "SP_VOLO",
+      "Sequence": 655,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 16,
+      "CardName": "Sette di coppe",
+      "Player": 2,
+      "Sequence": 656,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 657,
+      "Source": "Engine"
+    },
+    {
+      "Action": "Say",
+      "Player": 3,
+      "Say": 3,
+      "SayWhat": "SP_PUNTO_ANCORAUNA",
+      "Sequence": 658,
+      "Source": "Player"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 12,
+      "CardName": "Tre di coppe",
+      "Player": 3,
+      "Sequence": 659,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 660,
+      "Source": "Engine"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 3,
+      "Sequence": 661,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 15,
+      "CardName": "Sei di coppe",
+      "Player": 3,
+      "Sequence": 662,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 0,
+      "Sequence": 663,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 34,
+      "CardName": "Cinque di spade",
+      "Player": 0,
+      "Sequence": 664,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 1,
+      "Sequence": 665,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 19,
+      "CardName": "Re di coppe",
+      "Player": 1,
+      "Sequence": 666,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_WAITPL_TOPLAY",
+      "Parameter": 2,
+      "Sequence": 667,
+      "Source": "Engine"
+    },
+    {
+      "Action": "PlayCard",
+      "Card": 32,
+      "CardName": "Tre di spade",
+      "Player": 2,
+      "Sequence": 668,
+      "Source": "Player"
+    },
+    {
+      "Action": "MANO_END",
+      "Sequence": 669,
+      "Source": "Engine"
+    },
+    {
+      "Action": "EndedWithWinner",
+      "Sequence": 670,
+      "Source": "Giocata",
+      "Team": 1
+    },
+    {
+      "Action": "Ended",
+      "Sequence": 671,
+      "Source": "Partita"
+    }
+  ],
+  "FormatVersion": 1,
+  "Outcome": "Guido and Ernesto - Rensu and Silvio 33:34",
+  "Players": [
+    {
+      "Ix": 0,
+      "Name": "Guido"
+    },
+    {
+      "Ix": 1,
+      "Name": "Rensu"
+    },
+    {
+      "Ix": 2,
+      "Name": "Ernesto"
+    },
+    {
+      "Ix": 3,
+      "Name": "Silvio"
+    }
+  ]
+}

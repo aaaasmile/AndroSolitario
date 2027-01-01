@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "AlgSupport.h"
+#include "GameActionReplayer.h"
 #include "Mazzo.h"
 
 using namespace tressette;
@@ -10,6 +11,7 @@ using namespace tressette;
 TressetteCore::TressetteCore() {
     _p_PlayersOnTable = NULL;
     _p_Mazzo = NULL;
+    _p_GameActionReplayer = NULL;
     _isGoodGamesEnabled = true;
 }
 
@@ -36,8 +38,8 @@ PartitaCb TressetteCore::prepPartitaDelegator() {
 // trait Partita - end
 
 // trait Giocata - start
-static void fncBind_GiocataStarted(void* self, Uint8 playerStartIx) {
-    ((TressetteCore*)self)->Giocata_Start(playerStartIx);
+static LPErrInApp fncBind_GiocataStarted(void* self, Uint8 playerStartIx) {
+    return ((TressetteCore*)self)->Giocata_Start(playerStartIx);
 }
 static void fncBind_GiocataEndedWinner(void* self, Uint8) {
     ((TressetteCore*)self)->Giocata_End();
@@ -135,6 +137,14 @@ LPErrInApp TressetteCore::NewMatch() {
                                      numPlayers);
     }
 
+    GameActionReplayer::MatchData matchData = {NOT_VALID_INDEX, 0};
+    if (_p_GameActionReplayer != NULL) {
+        LPErrInApp error = _p_GameActionReplayer->GetMatchData(matchData);
+        if (error != NULL) {
+            return error;
+        }
+    }
+
     _vctAlgPlayer.clear();
     for (Uint8 i = 0; i < NUM_PLAYERS; i++) {
         Player* pPlayer = GetPlayer(i);
@@ -154,7 +164,12 @@ LPErrInApp TressetteCore::NewMatch() {
     _mano.Init(NUM_PLAYERS);
     _matchStateWithScore.MatchStart();
 
-    const Uint8 playerStartIx = static_cast<Uint8>(SDL_rand(NUM_PLAYERS));
+    Uint8 playerStartIx = matchData.playerStartIx;
+    if (_p_GameActionReplayer != NULL) {
+        _matchStateWithScore.SetScoreGoal(matchData.scoreGoal);
+    } else {
+        playerStartIx = static_cast<Uint8>(SDL_rand(NUM_PLAYERS));
+    }
     _p_PlayersOnTable->SetFirstOnMatch(playerStartIx);
     return _partita.NewPartita(playerStartIx);
 }
@@ -190,6 +205,7 @@ void TressetteCore::PartitaStarted(Uint8 playerStartIx) {
     TRACE_DEBUG("[TressetteCore] PartitaStarted, player %d\n", playerStartIx);
     invjson::Value::Object details;
     details["Player"] = invjson::Value(static_cast<int>(playerStartIx));
+    details["ScoreGoal"] = invjson::Value(_matchStateWithScore.GetScoreGoal());
     _gameActionRecorder.RecordAction("Engine", "MatchStarted", details);
 
     for (I_ALG_Player* pAlg : _vctAlgPlayer) {
@@ -242,11 +258,32 @@ void TressetteCore::startMano(Uint8 playerIx) {
 }
 
 // Giocata callbacks - start
-void TressetteCore::Giocata_Start(Uint8 playerStartIx) {
-    TRACE_DEBUG("[TressetteCore] Giocata_Start, player %d\n", playerStartIx);
+LPErrInApp TressetteCore::prepareDeck(Uint8 playerStartIx) {
     _p_Mazzo->Reset();
-    _p_Mazzo->Shuffle();
-    LPErrInApp error =
+    if (_p_GameActionReplayer == NULL) {
+        _p_Mazzo->Shuffle();
+        return NULL;
+    }
+    GameActionReplayer::GiocataData giocataData;
+    LPErrInApp error = _p_GameActionReplayer->GetNextGiocataData(giocataData);
+    if (error != NULL) {
+        return error;
+    }
+    if (giocataData.playerStartIx != playerStartIx) {
+        return ERR_UTIL::ErrorCreate(
+            "The recorded giocata does not start with player %d",
+            playerStartIx);
+    }
+    return _p_Mazzo->SetCardIndexOrder(giocataData.deckOrder);
+}
+
+LPErrInApp TressetteCore::Giocata_Start(Uint8 playerStartIx) {
+    TRACE_DEBUG("[TressetteCore] Giocata_Start, player %d\n", playerStartIx);
+    LPErrInApp error = prepareDeck(playerStartIx);
+    if (error != NULL) {
+        return error;
+    }
+    error =
         _gameActionRecorder.RecordGiocataDeck(_p_Mazzo->GetCardIndexOrder());
     if (error != NULL) {
         TRACE("[TressetteCore] Unable to write the recording: %s\n",
@@ -281,6 +318,7 @@ void TressetteCore::Giocata_Start(Uint8 playerStartIx) {
         _vctAlgPlayer[i]->ALG_NewGiocata(_vctCardsInHand[i], playerStartIx);
     }
     startMano(playerStartIx);
+    return NULL;
 }
 
 void TressetteCore::Giocata_End() {

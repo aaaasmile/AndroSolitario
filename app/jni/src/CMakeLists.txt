@@ -80,9 +80,11 @@ if(TRESSETTEPRJ)
 # build only the target TressetteTests
 list(APPEND SOURCES
         GameGfx/Tressette/Core/AlgPlayer.cpp
+        GameGfx/Tressette/Core/AlgPlayerAuto.cpp
         GameGfx/Tressette/Core/AlgSupport.cpp
         GameGfx/Tressette/Core/CardSpec.cpp
         GameGfx/Tressette/Core/GameActionRecorder.cpp
+        GameGfx/Tressette/Core/GameActionReplayer.cpp
         GameGfx/Tressette/Core/Giocata.cpp
         GameGfx/Tressette/Core/Mano.cpp
         GameGfx/Tressette/Core/MatchStateWithScore.cpp

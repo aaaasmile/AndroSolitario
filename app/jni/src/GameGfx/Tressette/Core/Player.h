@@ -9,6 +9,8 @@
 
 namespace tressette {
 
+class GameActionReplayer;
+
 // Copies share the same algorithm
 class Player {
     typedef std::vector<std::shared_ptr<I_ALG_Player>> VCT_PALG;
@@ -18,6 +20,8 @@ class Player {
     void CleanUp();
     // With pAlg NULL the player creates and owns an AlgPlayer
     void Init(I_ALG_Player* pAlg, eTypeOfPLayer kind, LPCSTR name, Uint8 index);
+    LPErrInApp InitFromActionPlayer(GameActionReplayer& replayer,
+                                    Uint8 playerIx);
     void SetName(LPCSTR name) { _playerName = std::string(name); }
     std::string GetName() const { return _playerName; }
     void SetType(eTypeOfPLayer kind) { _kind = kind; }

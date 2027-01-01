@@ -19,9 +19,11 @@ set(TEST_LIB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../Lib)
 # Implementation files needed for linking
 set(TEST_IMPL_SOURCES
     ${TEST_TRESSETTE_DIR}/Core/AlgPlayer.cpp
+    ${TEST_TRESSETTE_DIR}/Core/AlgPlayerAuto.cpp
     ${TEST_TRESSETTE_DIR}/Core/AlgSupport.cpp
     ${TEST_TRESSETTE_DIR}/Core/CardSpec.cpp
     ${TEST_TRESSETTE_DIR}/Core/GameActionRecorder.cpp
+    ${TEST_TRESSETTE_DIR}/Core/GameActionReplayer.cpp
     ${TEST_TRESSETTE_DIR}/Core/Giocata.cpp
     ${TEST_TRESSETTE_DIR}/Core/Mano.cpp
     ${TEST_TRESSETTE_DIR}/Core/MatchStateWithScore.cpp
@@ -47,11 +49,22 @@ set(TEST_SOURCES
     test_giocata.cpp
     test_score.cpp
     test_recorder.cpp
+    test_action_replayer.cpp
     test_match.cpp
     ${TEST_IMPL_SOURCES}
 )
 
 add_executable(${PROJECT_NAME} ${TEST_SOURCES})
+
+# Recording of testSimpleMatch, replayed by testReplayMatch
+get_filename_component(
+    TRESSETTE_TEST_MATCH_FIXTURE
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../../matches/Tressette-match-1500.json_ref"
+    ABSOLUTE
+)
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    "TRESSETTE_TEST_MATCH_FIXTURE=\"${TRESSETTE_TEST_MATCH_FIXTURE}\""
+)
 
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${TEST_TRESSETTE_DIR}

@@ -226,11 +226,17 @@ Other tests:
 - `AbandonGame` gives the match to the other team;
 - two runs with the same seed give the same score.
 
-### Phase 5: replay
+### Phase 5: replay (done)
 
 `GameActionReplayer` and `AlgPlayerAuto`, with the action types `PlayCard`, `DeclareGoodGame` and `Say`. A declaration or a signal does not queue any action, so `ALG_HaveToPlay` goes on reading until it has played a card (Invido has the same case with `SP_CHIAMADIPIU`).
 
-Save a recording of `testSimpleMatch` as `matches/Tressette-match-<id>.json_ref`: `matches/*.json` is ignored by git, `.json_ref` is not. `testReplayMatch` replays it and compares the final score.
+A recording of `testSimpleMatch` is saved as `matches/Tressette-match-1500.json_ref` (1500 is the seed): `matches/*.json` is ignored by git, `.json_ref` is not. `testReplayMatch` replays it, checks the final score and compares the recording of the replay with the original, action by action.
+
+- `MatchStarted` also records `ScoreGoal`, and the replay uses it: with another goal the match would end at a different giocata.
+- `GiocataStarted` returns `LPErrInApp`: if the recording has no deck left, or the giocata starts with another player, `NextAction` returns the error.
+- An abandoned match is replayed up to the abandon, then `NextAction` returns an error because no action is left.
+
+If a change of the rules or of the recorded actions makes the reference file obsolete, copy a new recording of `testSimpleMatch` over it. A new algorithm does not need it: the replay does not use `AlgPlayer`.
 
 ### Phase 6: playing strength
 

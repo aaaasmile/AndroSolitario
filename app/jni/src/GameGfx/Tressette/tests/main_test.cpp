@@ -10,6 +10,7 @@ void testMano();
 void testGiocata();
 void testScore();
 void testGameActionRecorder();
+void testGameActionReplayer();
 void testMatch();
 
 int main(int argc, char* argv[]) {
@@ -25,6 +26,7 @@ int main(int argc, char* argv[]) {
         testGiocata();
         testScore();
         testGameActionRecorder();
+        testGameActionReplayer();
         testMatch();
     } catch (const std::exception& e) {
         std::cerr << "Test failed with exception: " << e.what() << std::endl;

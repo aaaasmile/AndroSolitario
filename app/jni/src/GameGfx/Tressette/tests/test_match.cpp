@@ -2,10 +2,12 @@
 #include <cassert>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 #include "../Core/AlgPlayer.h"
 #include "../Core/AlgSupport.h"
+#include "../Core/GameActionReplayer.h"
 #include "../Core/Mazzo.h"
 #include "../Core/TressetteCore.h"
 
@@ -242,6 +244,118 @@ static void testSimpleMatch() {
               << score.GetPointsPlayer(1) << " in "
               << score.GetNumGiocateInCurrMatch() << " giocate, " << numActions
               << " actions" << std::endl;
+}
+
+static std::string readFile(const std::string& path) {
+    size_t dataSize = 0;
+    void* pData = SDL_LoadFile(path.c_str(), &dataSize);
+    assert(pData != NULL);
+    const std::string text((const char*)pData, dataSize);
+    SDL_free(pData);
+    return text;
+}
+
+// Plays the match with a recorder and returns the path of the recording. The
+// directory must be empty
+static std::string playRecorded(TressetteCore& core, PlayersOnTable& table,
+                                Mazzo& mazzo, const char* directory) {
+    core.SetRecordingLocation(directory, "Tressette");
+    core.Init(&table, &mazzo);
+    LPErrInApp error = core.NewMatch();
+    assert(error == NULL);
+    for (int i = 0; core.IsMatchOnGoing(); i++) {
+        bool hasAction = false;
+        error = core.NextAction(hasAction);
+        if (error != NULL) {
+            throw std::runtime_error(error->ErrorText);
+        }
+        if (!hasAction || i > MAX_NUM_ACTIONS) {
+            throw std::runtime_error("Recorded match does not end");
+        }
+    }
+
+    int count = 0;
+    char** files = SDL_GlobDirectory(directory, "*.json", 0, &count);
+    assert(files != NULL && count == 1);
+    const std::string path = std::string(directory) + "/" + files[0];
+    SDL_free(files);
+    return path;
+}
+
+static void removeRecording(const std::string& path, const char* directory) {
+    bool isRemoved = SDL_RemovePath(path.c_str());
+    assert(isRemoved);
+    isRemoved = SDL_RemovePath(directory);
+    assert(isRemoved);
+}
+
+// The replay writes its own recording, that must be equal to the first one:
+// same cards, signals, good games, tricks and final score
+static void checkReplay(const std::string& path, int points0, int points1) {
+    GameActionReplayer replayer;
+    LPErrInApp error = replayer.LoadFile(path);
+    if (error != NULL) {
+        throw std::runtime_error(error->ErrorText);
+    }
+    PlayersOnTable table;
+    for (Uint8 i = 0; i < NUM_PLAYERS; i++) {
+        Player player;
+        error = player.InitFromActionPlayer(replayer, i);
+        assert(error == NULL);
+        table.AddPlayer(player);
+    }
+    Mazzo mazzo;
+    TressetteCore core;
+    core.SetGameActionReplayer(replayer);
+    const char* directory = "TressetteReplayTest";
+    const std::string replayPath = playRecorded(core, table, mazzo, directory);
+
+    MatchStateWithScore& score = *core.GetMatchStateWithScoreInstance();
+    checkFinalScore(score);
+    assert(score.GetPointsPlayer(0) == points0);
+    assert(score.GetPointsPlayer(1) == points1);
+    assert(replayer.IsComplete());
+
+    // Parsed, because git can change the line ends of the file in matches
+    const invjson::ParseResult first = invjson::Parse(readFile(path));
+    const invjson::ParseResult second = invjson::Parse(readFile(replayPath));
+    assert(first.success && second.success);
+    assert(invjson::Stringify(first.value) == invjson::Stringify(second.value));
+    removeRecording(replayPath, directory);
+
+    // The recording is used only once: a second match has no deck
+    error = core.NewMatch();
+    assert(error == NULL);
+    bool hasAction = false;
+    for (int i = 0; i < 5 && error == NULL; i++) {
+        error = core.NextAction(hasAction);
+    }
+    assert(error != NULL);
+}
+
+static void testReplayMatch() {
+    std::cout << "Running replay match test..." << std::endl;
+    checkReplay(TRESSETTE_TEST_MATCH_FIXTURE, 33, 34);
+
+    // Other matches, also with a goal that is not the default one
+    for (int seed = 1; seed <= 6; seed++) {
+        PlayersOnTable table;
+        for (Uint8 i = 0; i < NUM_PLAYERS; i++) {
+            Player player;
+            player.Init(NULL, PT_MACHINE, "Guido", i);
+            table.AddPlayer(player);
+        }
+        Mazzo mazzo;
+        mazzo.SetRandomSeed(seed);
+        TressetteCore core;
+        MatchStateWithScore& score = *core.GetMatchStateWithScoreInstance();
+        score.SetScoreGoal(seed % 2 == 0 ? 11 : 51);
+        const char* directory = "TressetteRecordTest";
+        const std::string path = playRecorded(core, table, mazzo, directory);
+        checkReplay(path, score.GetPointsPlayer(0), score.GetPointsPlayer(1));
+        removeRecording(path, directory);
+    }
+    std::cout << "Replay match PASSED" << std::endl;
 }
 
 static void testManyMatches() {
@@ -543,6 +657,7 @@ static void testNewMatchErrors() {
 void testMatch() {
     std::cout << "Running Match tests..." << std::endl;
     testSimpleMatch();
+    testReplayMatch();
     testManyMatches();
     testSameSeed();
     testStartPlayer();

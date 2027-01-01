@@ -1,6 +1,8 @@
 #include "Player.h"
 
 #include "AlgPlayer.h"
+#include "AlgPlayerAuto.h"
+#include "GameActionReplayer.h"
 
 using namespace tressette;
 
@@ -31,4 +33,18 @@ void Player::Init(I_ALG_Player* pAlg, eTypeOfPLayer kind, LPCSTR name,
     _playerName = std::string(name);
     _index = index;
     _level = STANDARD;
+}
+
+LPErrInApp Player::InitFromActionPlayer(GameActionReplayer& replayer,
+                                        Uint8 playerIx) {
+    std::string name;
+    LPErrInApp error = replayer.GetPlayerName(playerIx, name);
+    if (error != NULL) {
+        return error;
+    }
+    std::shared_ptr<I_ALG_Player> algorithm(
+        new AlgPlayerAuto(replayer, playerIx));
+    Init(algorithm.get(), PT_AUTO, name.c_str(), playerIx);
+    _vctAlgToDestroy.push_back(algorithm);
+    return NULL;
 }
