@@ -2,12 +2,20 @@
 #include <iostream>
 
 void testBuildConfig();
+void testCardSpec();
+void testMazzo();
+void testPlayersOnTable();
+void testAlgSupport();
 
 int main(int argc, char* argv[]) {
     std::cout << "=== Tressette Unit Tests Runner ===" << std::endl;
 
     try {
         testBuildConfig();
+        testCardSpec();
+        testMazzo();
+        testPlayersOnTable();
+        testAlgSupport();
     } catch (const std::exception& e) {
         std::cerr << "Test failed with exception: " << e.what() << std::endl;
         return 1;

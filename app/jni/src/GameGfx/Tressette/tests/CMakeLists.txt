@@ -18,6 +18,13 @@ set(TEST_LIB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../Lib)
 
 # Implementation files needed for linking
 set(TEST_IMPL_SOURCES
+    ${TEST_TRESSETTE_DIR}/Core/AlgPlayer.cpp
+    ${TEST_TRESSETTE_DIR}/Core/AlgSupport.cpp
+    ${TEST_TRESSETTE_DIR}/Core/CardSpec.cpp
+    ${TEST_TRESSETTE_DIR}/Core/Mazzo.cpp
+    ${TEST_TRESSETTE_DIR}/Core/Player.cpp
+    ${TEST_TRESSETTE_DIR}/Core/PlayersOnTable.cpp
+    ${TEST_TRESSETTE_DIR}/Core/PlayerStatistic.cpp
     ${TEST_APP_DIR}/ErrorInfo.cpp
     ${TEST_APP_DIR}/../UnixSys/UnixsysTrace.cpp
     ${TEST_LIB_DIR}/Json/Json.cpp
@@ -26,6 +33,10 @@ set(TEST_IMPL_SOURCES
 set(TEST_SOURCES
     main_test.cpp
     test_build_config.cpp
+    test_card.cpp
+    test_mazzo.cpp
+    test_playersontable.cpp
+    test_algsupport.cpp
     ${TEST_IMPL_SOURCES}
 )
 

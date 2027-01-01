@@ -79,6 +79,13 @@ if(TRESSETTEPRJ)
 # Without Tressette/Gfx the app does not link (CreateGameSelector is missing):
 # build only the target TressetteTests
 list(APPEND SOURCES
+        GameGfx/Tressette/Core/AlgPlayer.cpp
+        GameGfx/Tressette/Core/AlgSupport.cpp
+        GameGfx/Tressette/Core/CardSpec.cpp
+        GameGfx/Tressette/Core/Mazzo.cpp
+        GameGfx/Tressette/Core/Player.cpp
+        GameGfx/Tressette/Core/PlayersOnTable.cpp
+        GameGfx/Tressette/Core/PlayerStatistic.cpp
         Lib/Json/Json.cpp)
 endif()
 

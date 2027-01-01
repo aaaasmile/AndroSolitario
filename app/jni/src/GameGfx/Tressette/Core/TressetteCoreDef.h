@@ -1,0 +1,130 @@
+#ifndef _C_CORETRESSETTEDEF_H_
+#define _C_CORETRESSETTEDEF_H_
+
+#include <SDL3/SDL.h>
+
+#include <vector>
+
+namespace tressette {
+
+enum eGameConst {
+    PLAYER_ME = 0,
+    PLAYER_OPPONENT = 1,
+    PLAYER_PARTNER = 2,
+    PLAYER_OPPONENT_2 = 3,
+    NUM_CARDS = 40,
+    NUM_CARDS_SUIT = 10,
+    NUM_SUITS = 4,
+    NUM_CARDS_HAND = 10,
+    NUM_HANDS = 10,
+    NUM_CARDS_PLAYED = 4,
+    NUM_PLAYERS = 4,
+    NUM_TEAMS = 2,
+    SCORE_GOAL = 33,
+    NOT_VALID_INDEX = 255,
+    PLAYER1 = 0,
+    PLAYER2 = 1,
+    PLAYER3 = 2,
+    PLAYER4 = 3
+};
+enum ePartitaStatus {
+    WAIT_NEW_PARTITA = 0,
+    PARTITA_ONGOING = 1,
+    PARTITA_END = 2
+};
+enum eGiocataStatus { WAIT_NEW_GIOCATA = 0, GIOCATA_ONGOING = 1 };
+enum eManoStatus {
+    MNST_WAIT_NEW_MANO = 0,
+    MNST_WAIT_PLAY_PLAYER_1 = 1,
+    MNST_WAIT_PLAY_PLAYER_2 = 2,
+    MNST_WAIT_PLAY_PLAYER_3 = 3,
+    MNST_WAIT_PLAY_PLAYER_4 = 4,
+    MNST_MANO_END = 5
+};
+enum eGameLevel {
+    DUMMY = 0,
+    BEGINNER = 1,
+    STANDARD = 2,
+    ADVANCED = 3,
+    NIGHTMARE = 4
+};
+enum eTypeOfPLayer { PT_LOCAL, PT_MACHINE, PT_AUTO };
+
+enum eSayPlayer {
+    SP_VOLO = 0,
+    SP_BUSSO_LAMIGLIORE = 1,
+    SP_STRISCIO_NEHOTANTE = 2,
+    SP_PUNTO_ANCORAUNA = 3,
+    SP_VIA_DAQUESTOGIOCO = 4,
+    SP_HO_ILTRE = 5,
+    SP_HO_ILDUE = 6,
+    SP_HO_ASSO = 7
+};
+
+inline const char* GeteSayPlayerToString(eSayPlayer say) {
+    switch (say) {
+        case SP_VOLO:
+            return "SP_VOLO";
+        case SP_BUSSO_LAMIGLIORE:
+            return "SP_BUSSO_LAMIGLIORE";
+        case SP_STRISCIO_NEHOTANTE:
+            return "SP_STRISCIO_NEHOTANTE";
+        case SP_PUNTO_ANCORAUNA:
+            return "SP_PUNTO_ANCORAUNA";
+        case SP_VIA_DAQUESTOGIOCO:
+            return "SP_VIA_DAQUESTOGIOCO";
+        case SP_HO_ILTRE:
+            return "SP_HO_ILTRE";
+        case SP_HO_ILDUE:
+            return "SP_HO_ILDUE";
+        case SP_HO_ASSO:
+            return "SP_HO_ASSO";
+    }
+    return "UNKNOWN_eSayPlayer";
+}
+
+enum eDeclGoodGame {
+    TRE_TRE = 0,
+    TRE_DUE = 1,
+    TRE_ASSI = 2,
+    QUATTRO_TRE = 3,
+    QUATTRO_DUE = 4,
+    QUATTRO_ASSI = 5,
+    NAPOLETANA = 6
+};
+
+inline const char* GeteDeclGoodGameToString(eDeclGoodGame goodGame) {
+    switch (goodGame) {
+        case TRE_TRE:
+            return "TRE_TRE";
+        case TRE_DUE:
+            return "TRE_DUE";
+        case TRE_ASSI:
+            return "TRE_ASSI";
+        case QUATTRO_TRE:
+            return "QUATTRO_TRE";
+        case QUATTRO_DUE:
+            return "QUATTRO_DUE";
+        case QUATTRO_ASSI:
+            return "QUATTRO_ASSI";
+        case NAPOLETANA:
+            return "NAPOLETANA";
+    }
+    return "UNKNOWN_eDeclGoodGame";
+}
+
+// suitIx is the missing suit for three of a kind, the suit of the combination
+// for a napoletana, NOT_VALID_INDEX for four of a kind
+struct GoodGameDetail {
+    eDeclGoodGame goodGame;
+    Uint8 suitIx;
+    bool operator==(const GoodGameDetail& r) const {
+        return goodGame == r.goodGame && suitIx == r.suitIx;
+    }
+};
+
+typedef std::vector<eSayPlayer> VCT_COMMANDS;
+typedef std::vector<GoodGameDetail> VCT_GOODGAMEDETAIL;
+
+}  // namespace tressette
+#endif

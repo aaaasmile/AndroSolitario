@@ -187,7 +187,7 @@ Each phase ends with a build and the tests listed. Commit after each one.
 
 Done when `TressetteTests.exe` builds and runs, and Invido still builds and passes its tests.
 
-### Phase 2: cards and players
+### Phase 2: cards and players (done)
 
 `TressetteCoreDef.h`, `CardSpec`, `Mazzo`, `AlgCoreInterface.h`, `Player`, `PlayersOnTable`, `PlayerStatistic`, `AlgSupport`. `Player::Init` needs an `AlgPlayer`, so add it here with empty methods.
 
