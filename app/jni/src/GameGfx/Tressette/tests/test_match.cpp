@@ -102,6 +102,7 @@ struct TestTable {
             players[i].isManual = isManual;
             Player player;
             player.Init(&players[i], PT_MACHINE, names[i], i);
+            player.SetLevel(DUMMY);
             table.AddPlayer(player);
         }
         core.Init(&table, &mazzo);
@@ -211,6 +212,7 @@ static void testSimpleMatch() {
     for (Uint8 i = 0; i < NUM_PLAYERS; i++) {
         Player player;
         player.Init(NULL, PT_MACHINE, names[i], i);
+        player.SetLevel(DUMMY);
         table.AddPlayer(player);
     }
     Mazzo mazzo;
@@ -337,12 +339,14 @@ static void testReplayMatch() {
     std::cout << "Running replay match test..." << std::endl;
     checkReplay(TRESSETTE_TEST_MATCH_FIXTURE, 33, 34);
 
-    // Other matches, also with a goal that is not the default one
+    // Other matches, also with a goal that is not the default one. The first
+    // is of the strong players
     for (int seed = 1; seed <= 6; seed++) {
         PlayersOnTable table;
         for (Uint8 i = 0; i < NUM_PLAYERS; i++) {
             Player player;
             player.Init(NULL, PT_MACHINE, "Guido", i);
+            player.SetLevel(seed == 1 ? STANDARD : DUMMY);
             table.AddPlayer(player);
         }
         Mazzo mazzo;
@@ -356,6 +360,49 @@ static void testReplayMatch() {
         removeRecording(path, directory);
     }
     std::cout << "Replay match PASSED" << std::endl;
+}
+
+// Each pair of matches has the same seed, with the strong team on the other
+// side
+static void testStrongAgainstRandom() {
+    const int numMatches = 10;
+    int numWon = 0;
+    Uint64 maxTime = 0;
+    for (int i = 0; i < numMatches; i++) {
+        const int strongTeam = i % NUM_TEAMS;
+        PlayersOnTable table;
+        for (Uint8 k = 0; k < NUM_PLAYERS; k++) {
+            Player player;
+            player.Init(NULL, PT_MACHINE, "Guido", k);
+            player.SetLevel(k % NUM_TEAMS == strongTeam ? STANDARD : DUMMY);
+            table.AddPlayer(player);
+        }
+        Mazzo mazzo;
+        mazzo.SetRandomSeed(100 + i / 2);
+        TressetteCore core;
+        core.Init(&table, &mazzo);
+        LPErrInApp error = core.NewMatch();
+        assert(error == NULL);
+        for (int k = 0; core.IsMatchOnGoing(); k++) {
+            bool hasAction = false;
+            const Uint64 startTime = SDL_GetTicksNS();
+            error = core.NextAction(hasAction);
+            maxTime = std::max(maxTime, SDL_GetTicksNS() - startTime);
+            if (error != NULL) {
+                throw std::runtime_error(error->ErrorText);
+            }
+            if (!hasAction || k > MAX_NUM_ACTIONS) {
+                throw std::runtime_error("Strong match does not end");
+            }
+        }
+        MatchStateWithScore& score = *core.GetMatchStateWithScoreInstance();
+        checkFinalScore(score);
+        numWon += score.GetMatchWinner() == strongTeam ? 1 : 0;
+    }
+    std::cout << "Strong players won " << numWon << " of " << numMatches
+              << " matches, the longest move took " << maxTime / 1000000
+              << " ms" << std::endl;
+    assert(numWon >= 8);
 }
 
 static void testManyMatches() {
@@ -658,6 +705,7 @@ void testMatch() {
     std::cout << "Running Match tests..." << std::endl;
     testSimpleMatch();
     testReplayMatch();
+    testStrongAgainstRandom();
     testManyMatches();
     testSameSeed();
     testStartPlayer();

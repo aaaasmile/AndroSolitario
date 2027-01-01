@@ -157,6 +157,7 @@ LPErrInApp TressetteCore::NewMatch() {
         pAlg->ALG_SetOpponentIndex((i + 1) % NUM_PLAYERS);
         pAlg->ALG_SetOpponentIndex((i + 3) % NUM_PLAYERS);
         pAlg->ALG_SetAssociateIndex((i + 2) % NUM_PLAYERS);
+        pAlg->ALG_SetLevel(pPlayer->GetLevel());
         _vctAlgPlayer.push_back(pAlg);
     }
 

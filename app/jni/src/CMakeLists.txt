@@ -86,6 +86,7 @@ list(APPEND SOURCES
         GameGfx/Tressette/Core/GameActionRecorder.cpp
         GameGfx/Tressette/Core/GameActionReplayer.cpp
         GameGfx/Tressette/Core/Giocata.cpp
+        GameGfx/Tressette/Core/HiddenHands.cpp
         GameGfx/Tressette/Core/Mano.cpp
         GameGfx/Tressette/Core/MatchStateWithScore.cpp
         GameGfx/Tressette/Core/Mazzo.cpp
@@ -93,6 +94,9 @@ list(APPEND SOURCES
         GameGfx/Tressette/Core/Player.cpp
         GameGfx/Tressette/Core/PlayersOnTable.cpp
         GameGfx/Tressette/Core/PlayerStatistic.cpp
+        GameGfx/Tressette/Core/SearchAlpha/AlgABSolver.cpp
+        GameGfx/Tressette/Core/SearchAlpha/Hand.cpp
+        GameGfx/Tressette/Core/SearchAlpha/StateAB.cpp
         GameGfx/Tressette/Core/TressetteCore.cpp
         Lib/Json/Json.cpp)
 endif()

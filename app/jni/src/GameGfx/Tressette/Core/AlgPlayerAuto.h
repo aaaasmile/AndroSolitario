@@ -18,6 +18,7 @@ class AlgPlayerAuto : public I_ALG_Player {
     virtual void ALG_SetPlayerIndex(Uint8 playerIx);
     virtual void ALG_SetOpponentIndex(Uint8 playerIx) {}
     virtual void ALG_SetAssociateIndex(Uint8 playerIx) {}
+    virtual void ALG_SetLevel(eGameLevel level) {}
     virtual void ALG_NewMatch(int numPlayers) {}
     virtual void ALG_NewGiocata(const VCT_CARDSPEC& vctCards,
                                 Uint8 playerStartIx) {}

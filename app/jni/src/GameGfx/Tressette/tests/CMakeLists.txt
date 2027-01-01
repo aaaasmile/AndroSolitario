@@ -25,6 +25,7 @@ set(TEST_IMPL_SOURCES
     ${TEST_TRESSETTE_DIR}/Core/GameActionRecorder.cpp
     ${TEST_TRESSETTE_DIR}/Core/GameActionReplayer.cpp
     ${TEST_TRESSETTE_DIR}/Core/Giocata.cpp
+    ${TEST_TRESSETTE_DIR}/Core/HiddenHands.cpp
     ${TEST_TRESSETTE_DIR}/Core/Mano.cpp
     ${TEST_TRESSETTE_DIR}/Core/MatchStateWithScore.cpp
     ${TEST_TRESSETTE_DIR}/Core/Mazzo.cpp
@@ -32,6 +33,9 @@ set(TEST_IMPL_SOURCES
     ${TEST_TRESSETTE_DIR}/Core/Player.cpp
     ${TEST_TRESSETTE_DIR}/Core/PlayersOnTable.cpp
     ${TEST_TRESSETTE_DIR}/Core/PlayerStatistic.cpp
+    ${TEST_TRESSETTE_DIR}/Core/SearchAlpha/AlgABSolver.cpp
+    ${TEST_TRESSETTE_DIR}/Core/SearchAlpha/Hand.cpp
+    ${TEST_TRESSETTE_DIR}/Core/SearchAlpha/StateAB.cpp
     ${TEST_TRESSETTE_DIR}/Core/TressetteCore.cpp
     ${TEST_APP_DIR}/ErrorInfo.cpp
     ${TEST_APP_DIR}/../UnixSys/UnixsysTrace.cpp
@@ -45,6 +49,8 @@ set(TEST_SOURCES
     test_mazzo.cpp
     test_playersontable.cpp
     test_algsupport.cpp
+    test_searchalpha.cpp
+    test_algplayer.cpp
     test_mano.cpp
     test_giocata.cpp
     test_score.cpp
@@ -55,6 +61,16 @@ set(TEST_SOURCES
 )
 
 add_executable(${PROJECT_NAME} ${TEST_SOURCES})
+
+# The matches of the strong players are too slow without optimization
+if(NOT MSVC)
+    set_source_files_properties(
+        ${TEST_TRESSETTE_DIR}/Core/SearchAlpha/AlgABSolver.cpp
+        ${TEST_TRESSETTE_DIR}/Core/SearchAlpha/Hand.cpp
+        ${TEST_TRESSETTE_DIR}/Core/SearchAlpha/StateAB.cpp
+        PROPERTIES COMPILE_OPTIONS "-O2"
+    )
+endif()
 
 # Recording of testSimpleMatch, replayed by testReplayMatch
 get_filename_component(

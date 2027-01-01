@@ -6,6 +6,8 @@ void testCardSpec();
 void testMazzo();
 void testPlayersOnTable();
 void testAlgSupport();
+void testSearchAlpha();
+void testAlgPlayer();
 void testMano();
 void testGiocata();
 void testScore();
@@ -22,6 +24,8 @@ int main(int argc, char* argv[]) {
         testMazzo();
         testPlayersOnTable();
         testAlgSupport();
+        testSearchAlpha();
+        testAlgPlayer();
         testMano();
         testGiocata();
         testScore();

@@ -40,8 +40,8 @@ The full conventions (types, errors, what is excluded) are in the skill [tresset
 app/jni/src/GameGfx/Tressette/
   Core/   AlgCoreInterface.h  AlgPlayer  AlgPlayerAuto  AlgSupport  CardSpec
           GameActionRecorder  GameActionReplayer  Giocata  Mano
-          MatchStateWithScore  Mazzo  Partita  Player  PlayersOnTable
-          PlayerStatistic  Probability  TressetteCore  TressetteCoreDef.h
+          HiddenHands  MatchStateWithScore  Mazzo  Partita  Player
+          PlayersOnTable  PlayerStatistic  SearchAlpha/  TressetteCore  TressetteCoreDef.h
           TressetteTraits.h
   Gfx/    CreditsTressetteView  GameSelectorTressette  HighScoreTressetteGfx
           OptionsTressetteGfx  TressetteGfx
@@ -68,9 +68,11 @@ app/jni/src/GameGfx/Tressette/
 | `AlgSupport` | none | `AlgSupport` (only the good games) |
 | `AlgPlayer` | none | `cAlgDefault`, `AlgCompareFunct.h` |
 | `AlgPlayerAuto`, `GameActionRecorder`, `GameActionReplayer` | same names | none |
-| `PlayerStatistic`, `Probability` | same names | `cPlayerStatistic`, `cProbality` |
+| `PlayerStatistic` | same name | `cPlayerStatistic` |
+| `SearchAlpha/` | none | `MySearchAlpha` |
+| `HiddenHands` | none | none |
 
-Not ported: `cAlgPlugin`, `fuzzy.h`, `save_utility.h`, `ErrorMsg.h` and `TraceService` (the one in `App` is used).
+Not ported: `cAlgPlugin`, `cProbality`, `fuzzy.h`, `save_utility.h`, `ErrorMsg.h` and `TraceService` (the one in `App` is used).
 
 ## Interfaces
 
@@ -104,6 +106,7 @@ class I_ALG_Player {
     virtual void ALG_SetPlayerIndex(Uint8 playerIx) = 0;
     virtual void ALG_SetOpponentIndex(Uint8 playerIx) = 0;
     virtual void ALG_SetAssociateIndex(Uint8 playerIx) = 0;
+    virtual void ALG_SetLevel(eGameLevel level) = 0;
     virtual void ALG_NewMatch(int numPlayers) = 0;
     virtual void ALG_NewGiocata(const VCT_CARDSPEC& vctCards,
                                 Uint8 playerStartIx) = 0;
@@ -172,8 +175,11 @@ The other local types (neutro, Chitarella, romana) show a signal only if it is t
 | SDL2 `cCore::isDeclarationInPlayerHand` | computes the good games, then always returns `TRUE` | compare with the list, refuse if missing |
 | SDL2 `cCore::DeclareGoodGame` | no check of the turn or of repeated declarations: points can be added twice | check both |
 | SDL2 `cMatchPoints::GiocataEnd` | never sets the giocata winner | set it: one team always has more of the 11 points |
-| SDL2 `cAlgDefault::useAlphaBeta` | computes the depth but never passes it to the solver | pass it (phase 6) |
-| SDL2 `cAlgDefault::isFuoriBigger` | always returns `TRUE` | write the real check (phase 6) |
+| SDL2 `cAlgDefault::useAlphaBeta` | computes the depth but never passes it to the solver | the solver looks one trick further at each step |
+| SDL2 `cStateAB::EvaluateState` | gives only the points of one team, but the search needs opposite values for the two teams | difference of the points |
+| SDL2 `cAlgABSolver::alphaBeta` | every position of the search overwrites the best line, so the card played can be a wrong one | a score for each card of the first move |
+| SDL2 `cAlgDefault::otherPlayersCardRandom` | one random deal, also impossible ones (a suit that the player has not) | `HiddenHands`, several deals |
+| SDL2 `cAlgDefault::isFuoriBigger` | always returns `TRUE` | `HiddenHands::CanBeat` |
 | Invido `InvidoCore::Giocata_Start` | a loop variable hides the parameter `playerIx`, so `ALG_NewGiocata` receives the index of the receiving player, not of the starting one | pass the starting player |
 
 ## Phases
@@ -238,13 +244,15 @@ A recording of `testSimpleMatch` is saved as `matches/Tressette-match-1500.json_
 
 If a change of the rules or of the recorded actions makes the reference file obsolete, copy a new recording of `testSimpleMatch` over it. A new algorithm does not need it: the replay does not use `AlgPlayer`.
 
-### Phase 6: playing strength
+### Phase 6: playing strength (done)
 
-- Port to `AlgPlayer` the rules of `cAlgDefault`, including the answer to the partner's "busso": play the highest card of the suit.
-- Port `MySearchAlpha` to `Core/SearchAlpha`: `AlgABSolver`, `StateAB`, `Hand`, `CardItem`, `TrickHistoryItem`. Limit the search by number of positions instead of time, so that tests can be repeated, and measure the time of a move: the solver runs in the main loop and blocks the window and the browser while it thinks.
-- Keep the random player as a level, and use it in `testSimpleMatch`.
-- Test: in a fixed set of matches the new player wins against the random one.
-- `Probability`: only the solver level could use it. Skip it if nothing does.
+- `AlgPlayer` has the rules of `cAlgDefault`: the opening by length of the suits, the napoletana, the answer to the partner's "busso" (the highest card of the suit), the asso to a partner who surely takes. Without a rule it searches the best card.
+- `Core/SearchAlpha` is `MySearchAlpha`: `AlgABSolver`, `StateAB`, `Hand`. `CardItem` and `TrickHistoryItem` are not needed: a card is a number inside the solver and only the trick on the table is kept. The limit is a number of positions, so tests can be repeated.
+- `Core/HiddenHands` is new: it keeps what is known of the other hands (cards played, suits that a player could not follow, declared good games) and deals the rest at random.
+- For each move the search runs on 20 possible deals with 8000 positions each (`NUM_DEALS`, `MAX_POSITIONS_DEAL` in `AlgPlayer.cpp`), and the best card on average is played. On the PC a move takes about 6 ms on average. Measure it again in the browser and on a phone in phases 7 and 8: lower `MAX_POSITIONS_DEAL` if the animations stop.
+- The level of the `Player` reaches the algorithm with `ALG_SetLevel`, called by `NewMatch`. `DUMMY` is the random player, used in most tests; all the other levels are the strong player.
+- `testStrongAgainstRandom`: the strong team must win at least 8 of 10 fixed matches.
+- `Probability` is not ported: nothing uses it.
 
 ### Phase 7: graphics
 

@@ -39,7 +39,7 @@ Remove the `c` prefix from file and class names: `cPlayersOnTable.cpp` / `cPlaye
 | `cAlgDefault` | `AlgPlayer` |
 | `AlgPlayerInterface.h` and the interfaces in `InfoComm.h` | `AlgCoreInterface.h` |
 | `CoreEnv.h` and the enums in `InfoComm.h` | `TressetteCoreDef.h` |
-| `cProbality` | `Probability` |
+| `MySearchAlpha` (`cAlgABSolver`, `cStateAB`, `cHand`) | `SearchAlpha/` (`AlgABSolver`, `StateAB`, `Hand`) |
 | `cGameMainGfx` | `TressetteGfx` |
 
 ### Class members

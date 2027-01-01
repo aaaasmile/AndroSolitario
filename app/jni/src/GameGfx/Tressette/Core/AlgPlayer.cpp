@@ -3,13 +3,23 @@
 #include <algorithm>
 
 #include "AlgSupport.h"
+#include "SearchAlpha/AlgABSolver.h"
 
 using namespace tressette;
+
+// The cards of the others are not known: the same move is searched with several
+// possible deals, and the card that is the best on average is played
+static const int NUM_DEALS = 20;
+static const int MAX_POSITIONS_DEAL = 8000;
 
 AlgPlayer::AlgPlayer() {
     _p_CoreGame = NULL;
     _myIndex = NOT_VALID_INDEX;
     _numTricksPlayed = 0;
+    _trickStartIx = NOT_VALID_INDEX;
+    _level = STANDARD;
+    _isPartnerBusso = false;
+    std::fill(_vctHasNapola, _vctHasNapola + NUM_SUITS, false);
 }
 
 AlgPlayer::~AlgPlayer() {}
@@ -24,6 +34,8 @@ void AlgPlayer::ALG_SetOpponentIndex(Uint8 playerIx) {}
 
 void AlgPlayer::ALG_SetAssociateIndex(Uint8 playerIx) {}
 
+void AlgPlayer::ALG_SetLevel(eGameLevel level) { _level = level; }
+
 void AlgPlayer::ALG_NewMatch(int numPlayers) {}
 
 void AlgPlayer::ALG_NewGiocata(const VCT_CARDSPEC& vctCards,
@@ -31,10 +43,21 @@ void AlgPlayer::ALG_NewGiocata(const VCT_CARDSPEC& vctCards,
     _vctMyCards = vctCards;
     _vctCardsOnTrick.clear();
     _numTricksPlayed = 0;
+    _isPartnerBusso = false;
+    _hiddenHands.NewGiocata(_myIndex, vctCards);
+    for (int suit = 0; suit < NUM_SUITS; suit++) {
+        _vctHasNapola[suit] =
+            pizzicoOfSuit(static_cast<eSUIT>(suit)) == PIZZ_NAPOLA;
+    }
 }
 
 void AlgPlayer::ALG_PlayerHasPlayed(Uint8 playerIx, const CardSpec& cardSpec) {
+    if (_vctCardsOnTrick.empty()) {
+        _trickStartIx = playerIx;
+    }
     _vctCardsOnTrick.push_back(cardSpec);
+    _hiddenHands.CardPlayed(playerIx, cardSpec,
+                            _vctCardsOnTrick.front().GetSuit());
     if (playerIx == _myIndex) {
         _vctMyCards.erase(
             std::remove(_vctMyCards.begin(), _vctMyCards.end(), cardSpec),
@@ -44,12 +67,20 @@ void AlgPlayer::ALG_PlayerHasPlayed(Uint8 playerIx, const CardSpec& cardSpec) {
 
 void AlgPlayer::ALG_PLayerDeclareGoodGame(Uint8 playerIx,
                                           eDeclGoodGame goodGame,
-                                          Uint8 suitIx) {}
+                                          Uint8 suitIx) {
+    _hiddenHands.GoodGameDeclared(playerIx, goodGame, suitIx);
+}
 
-void AlgPlayer::ALG_PlayerHasSaid(Uint8 playerIx, eSayPlayer eSay) {}
+void AlgPlayer::ALG_PlayerHasSaid(Uint8 playerIx, eSayPlayer eSay) {
+    const int partnerIx = (_myIndex + 2) % NUM_PLAYERS;
+    if (playerIx == partnerIx && eSay == SP_BUSSO_LAMIGLIORE) {
+        _isPartnerBusso = true;
+    }
+}
 
 void AlgPlayer::ALG_ManoEnd(I_MatchScore* pScore) {
     _vctCardsOnTrick.clear();
+    _isPartnerBusso = false;
     _numTricksPlayed++;
 }
 
@@ -64,7 +95,7 @@ LPErrInApp AlgPlayer::ALG_HaveToPlay() {
     if (_numTricksPlayed == 0) {
         declareGoodGames();
     }
-    const CardSpec cardToPlay = chooseRandomCard();
+    const CardSpec cardToPlay = chooseCard();
     signal(cardToPlay);
     if (!_p_CoreGame->PlayCard(_myIndex, cardToPlay)) {
         return ERR_UTIL::ErrorCreate("The core has refused the card %s",
@@ -83,6 +114,14 @@ VCT_CARDSPEC AlgPlayer::cardsOfSuit(eSUIT suit) const {
     return vctCards;
 }
 
+VCT_CARDSPEC AlgPlayer::admittedCards() const {
+    VCT_CARDSPEC vctAdmitted;
+    if (!_vctCardsOnTrick.empty()) {
+        vctAdmitted = cardsOfSuit(_vctCardsOnTrick.front().GetSuit());
+    }
+    return vctAdmitted.empty() ? _vctMyCards : vctAdmitted;
+}
+
 void AlgPlayer::declareGoodGames() {
     VCT_GOODGAMEDETAIL vctGoodGames;
     AlgSupport::GetAvailbDeclGoodGames(_vctMyCards, vctGoodGames);
@@ -93,14 +132,231 @@ void AlgPlayer::declareGoodGames() {
 }
 
 CardSpec AlgPlayer::chooseRandomCard() const {
-    VCT_CARDSPEC vctAdmitted;
-    if (!_vctCardsOnTrick.empty()) {
-        vctAdmitted = cardsOfSuit(_vctCardsOnTrick.front().GetSuit());
-    }
-    if (vctAdmitted.empty()) {
-        vctAdmitted = _vctMyCards;
-    }
+    const VCT_CARDSPEC vctAdmitted = admittedCards();
     return vctAdmitted[SDL_rand(static_cast<Sint32>(vctAdmitted.size()))];
+}
+
+CardSpec AlgPlayer::chooseCard() const {
+    if (_level == DUMMY) {
+        return chooseRandomCard();
+    }
+    const VCT_CARDSPEC vctAdmitted = admittedCards();
+    if (vctAdmitted.size() == 1) {
+        return vctAdmitted.front();
+    }
+    CardSpec card;
+    const bool isChosen =
+        _vctCardsOnTrick.empty() ? chooseFirstCard(card) : chooseNextCard(card);
+    return isChosen ? card : searchBestCard();
+}
+
+static bool isWeaker(const CardSpec& a, const CardSpec& b) {
+    return a.GetRank() < b.GetRank();
+}
+
+static CardSpec strongestCard(const VCT_CARDSPEC& vctCards) {
+    return *std::max_element(vctCards.begin(), vctCards.end(), isWeaker);
+}
+
+static bool isAsso(const CardSpec& card) { return card.GetRank() == RANK_ASSO; }
+
+static bool isPizzico(const CardSpec& card) {
+    return card.GetRank() >= RANK_ASSO;
+}
+
+bool AlgPlayer::chooseFirstCard(CardSpec& card) const {
+    if (chooseNapola(card)) {
+        return true;
+    }
+    if (_numTricksPlayed > 0) {
+        return false;
+    }
+    card = chooseOpening();
+    return true;
+}
+
+// Who had a napoletana plays the suit to the end
+bool AlgPlayer::chooseNapola(CardSpec& card) const {
+    for (int suit = 0; suit < NUM_SUITS; suit++) {
+        const VCT_CARDSPEC vctCards = cardsOfSuit(static_cast<eSUIT>(suit));
+        if (_vctHasNapola[suit] && !vctCards.empty()) {
+            card = strongestCard(vctCards);
+            return true;
+        }
+    }
+    return false;
+}
+
+AlgPlayer::ePizzico AlgPlayer::pizzicoOfSuit(eSUIT suit) const {
+    bool hasTre = false;
+    bool hasDue = false;
+    bool hasAsso = false;
+    for (const CardSpec& card : cardsOfSuit(suit)) {
+        hasTre = hasTre || card.GetRank() == RANK_TRE;
+        hasDue = hasDue || card.GetRank() == RANK_DUE;
+        hasAsso = hasAsso || isAsso(card);
+    }
+    if (hasTre && hasDue) {
+        return hasAsso ? PIZZ_NAPOLA : PIZZ_VENTICINQUE;
+    }
+    if (hasTre) {
+        return hasAsso ? PIZZ_VENTINOVE : PIZZ_TRE;
+    }
+    if (hasDue) {
+        return hasAsso ? PIZZ_VENTOTTO : PIZZ_DUE;
+    }
+    return hasAsso ? PIZZ_ASSO : PIZZ_NONE;
+}
+
+// With the same length, the suit with the best pizzico
+eSUIT AlgPlayer::longestSuit(const bool (&isExcluded)[NUM_SUITS]) const {
+    int bestSuit = NUM_SUITS;
+    size_t bestLength = 0;
+    ePizzico bestPizzico = PIZZ_NONE;
+    for (int i = 0; i < NUM_SUITS; i++) {
+        const eSUIT suit = static_cast<eSUIT>(i);
+        const size_t length = cardsOfSuit(suit).size();
+        const ePizzico pizzico = pizzicoOfSuit(suit);
+        if (isExcluded[i] || length < bestLength ||
+            (length == bestLength && bestSuit < NUM_SUITS &&
+             pizzico >= bestPizzico)) {
+            continue;
+        }
+        bestSuit = i;
+        bestLength = length;
+        bestPizzico = pizzico;
+    }
+    SDL_assert(bestSuit < NUM_SUITS);
+    return static_cast<eSUIT>(bestSuit);
+}
+
+// The strongest card that is not asso, 2 or 3
+CardSpec AlgPlayer::bestScartino(eSUIT suit) const {
+    VCT_CARDSPEC vctCards = cardsOfSuit(suit);
+    const CardSpec strongest = strongestCard(vctCards);
+    vctCards.erase(std::remove_if(vctCards.begin(), vctCards.end(), isPizzico),
+                   vctCards.end());
+    return vctCards.empty() ? strongest : strongestCard(vctCards);
+}
+
+// First card of the giocata. It depends on the length of the suits
+CardSpec AlgPlayer::chooseOpening() const {
+    bool isExcluded[NUM_SUITS] = {};
+    size_t vctLength[NUM_SUITS];
+    for (int suit = 0; suit < NUM_SUITS; suit++) {
+        vctLength[suit] = cardsOfSuit(static_cast<eSUIT>(suit)).size();
+    }
+    std::sort(vctLength, vctLength + NUM_SUITS);
+    const size_t longest = vctLength[NUM_SUITS - 1];
+    const size_t second = vctLength[NUM_SUITS - 2];
+    eSUIT suit = longestSuit(isExcluded);
+
+    if (longest > 4 || second == 4) {
+        // Strong hand. An asso or a 2 alone is not played now
+        const ePizzico pizzico = pizzicoOfSuit(suit);
+        return pizzico == PIZZ_ASSO || pizzico == PIZZ_DUE
+                   ? bestScartino(suit)
+                   : strongestCard(cardsOfSuit(suit));
+    }
+    if (longest == 4) {
+        return pizzicoOfSuit(suit) == PIZZ_VENTICINQUE
+                   ? strongestCard(cardsOfSuit(suit))
+                   : bestScartino(suit);
+    }
+
+    // Weak hand: a suit without the asso, if there is one
+    const eSUIT initialSuit = suit;
+    for (int i = 0; i < NUM_SUITS; i++) {
+        const VCT_CARDSPEC vctSuit = cardsOfSuit(suit);
+        if (std::none_of(vctSuit.begin(), vctSuit.end(), isAsso)) {
+            return bestScartino(suit);
+        }
+        isExcluded[suit] = true;
+        if (i < NUM_SUITS - 1) {
+            suit = longestSuit(isExcluded);
+        }
+    }
+    return bestScartino(initialSuit);
+}
+
+bool AlgPlayer::chooseNextCard(CardSpec& card) const {
+    const VCT_CARDSPEC vctSuit =
+        cardsOfSuit(_vctCardsOnTrick.front().GetSuit());
+    if (_isPartnerBusso && !vctSuit.empty()) {
+        card = strongestCard(vctSuit);
+        return true;
+    }
+    if (isPartnerTaking()) {
+        for (const CardSpec& myCard : admittedCards()) {
+            if (isAsso(myCard)) {
+                card = myCard;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// True only if no opponent that still has to play can take the trick
+bool AlgPlayer::isPartnerTaking() const {
+    const int numPlayed = static_cast<int>(_vctCardsOnTrick.size());
+    if (numPlayed < 2) {
+        return false;
+    }
+    int winnerPos = 0;
+    for (int i = 1; i < numPlayed; i++) {
+        if (_vctCardsOnTrick[i].GetSuit() ==
+                _vctCardsOnTrick[winnerPos].GetSuit() &&
+            isWeaker(_vctCardsOnTrick[winnerPos], _vctCardsOnTrick[i])) {
+            winnerPos = i;
+        }
+    }
+    if (winnerPos != numPlayed - 2) {
+        return false;
+    }
+    const Uint8 nextIx = (_myIndex + 1) % NUM_PLAYERS;
+    return numPlayed == NUM_PLAYERS - 1 ||
+           !_hiddenHands.CanBeat(nextIx, _vctCardsOnTrick[winnerPos]);
+}
+
+CardSpec AlgPlayer::searchBestCard() const {
+    const Uint8 startIx = _vctCardsOnTrick.empty() ? _myIndex : _trickStartIx;
+    AlgABSolver solver(MAX_POSITIONS_DEAL);
+    VCT_MOVESCORE vctTotals;
+    for (int i = 0; i < NUM_DEALS; i++) {
+        VCT_CARDSPEC vctHands[NUM_PLAYERS];
+        _hiddenHands.Deal(vctHands);
+        vctHands[_myIndex] = _vctMyCards;
+
+        StateAB state(startIx);
+        for (Uint8 player = 0; player < NUM_PLAYERS; player++) {
+            for (const CardSpec& card : vctHands[player]) {
+                state.AddCardToHand(player, card);
+            }
+        }
+        for (const CardSpec& card : _vctCardsOnTrick) {
+            state.AddCardOnTrick(card);
+        }
+
+        VCT_MOVESCORE vctScores;
+        solver.Solve(state, vctScores);
+        if (vctTotals.empty()) {
+            vctTotals = vctScores;
+            continue;
+        }
+        // The admitted cards, and their order, are the same in every deal
+        for (size_t k = 0; k < vctTotals.size(); k++) {
+            vctTotals[k].score += vctScores[k].score;
+        }
+    }
+    // With the same score, the weakest card
+    size_t best = 0;
+    for (size_t k = 1; k < vctTotals.size(); k++) {
+        if (vctTotals[k].score > vctTotals[best].score) {
+            best = k;
+        }
+    }
+    return vctTotals[best].card;
 }
 
 eSayPlayer AlgPlayer::chooseSignal(const CardSpec& cardToPlay) const {
@@ -120,11 +376,11 @@ eSayPlayer AlgPlayer::chooseSignal(const CardSpec& cardToPlay) const {
         }
     }
     switch (maxRank) {
-        case 13:
+        case RANK_TRE:
             return SP_HO_ILTRE;
-        case 12:
+        case RANK_DUE:
             return SP_HO_ILDUE;
-        case 11:
+        case RANK_ASSO:
             return SP_HO_ASSO;
         default:
             return SP_STRISCIO_NEHOTANTE;

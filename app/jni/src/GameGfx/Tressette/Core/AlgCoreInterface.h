@@ -40,6 +40,7 @@ class I_ALG_Player {
     virtual void ALG_SetPlayerIndex(Uint8 playerIx) = 0;
     virtual void ALG_SetOpponentIndex(Uint8 playerIx) = 0;
     virtual void ALG_SetAssociateIndex(Uint8 playerIx) = 0;
+    virtual void ALG_SetLevel(eGameLevel level) = 0;
     virtual void ALG_NewMatch(int numPlayers) = 0;
     virtual void ALG_NewGiocata(const VCT_CARDSPEC& vctCards,
                                 Uint8 playerStartIx) = 0;
