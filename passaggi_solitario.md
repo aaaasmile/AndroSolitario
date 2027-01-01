@@ -131,7 +131,7 @@ Gli asset li ho copiati con un post build command.
     rm -r buildsolitario
     cmake -S app/jni/ -B buildsolitario  -DSDL_WAYLAND=OFF -DSOLITARIOPRJ=ON
     cmake --build buildsolitario
-    cd build 
+    cd buildsolitario 
     .\solitario.exe
     ninja
 
@@ -149,18 +149,7 @@ I vari files, compresi i logs, vanno a finire in C:\Users\igor\.solitario030002
 
 Nota che in Windows le librerie die SDL sono tutte Dll.
 
-## Compilazione con target Windows (MySys2) con Antigravity (extension clangd)
-Il software usa l'extension clangd che è molto diversa da quella di Visual Studio Code.
-I comandi da usare sono:
 
-    rm -r build
-    cmake -S app/jni/ -B build  -DSDL_WAYLAND=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DSOLITARIOPRJ=ON
-    cmake --build build
-    cd build 
-    .\solitario.exe
-    ninja
-Nota che -DCMAKE_EXPORT_COMPILE_COMMANDS=ON è fondamentale per l'estension clangd in quanto non 
-usa configurazioni come quelle descritte in c_cpp_properties.json, ma deve essere dentro la directory build.
 
 
 ### Creare una versione Windows (release setup)
