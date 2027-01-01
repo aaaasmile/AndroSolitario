@@ -208,7 +208,7 @@ Tests:
 - `test_giocata`: start, winner, start again; `NewGiocata` during a giocata returns an error.
 - `test_score`: who takes the trick, also with other suits; 11 points in total; incomplete groups of pezze give nothing; the last trick; the default goal of 33 and a different one; a draw above the goal continues.
 
-### Phase 4: core and `testSimpleMatch` (first goal)
+### Phase 4: core and `testSimpleMatch` (first goal, done)
 
 `TressetteCore`, `GameActionRecorder`, and an `AlgPlayer` that declares its good games, chooses a random admitted card (from `playRandom`, using `SDL_rand`), sends the signal for that card (from `signalSomething`, Breda type) and plays it.
 
@@ -246,7 +246,7 @@ Copy `Invido/Gfx` and adapt. Order: `GameSelectorTressette`, `CreditsTressetteVi
 
 - Create `app/src/main/assets/tressette` with `images` and `music`, from `bin-data-ref/data` of the SDL2 repository. This folder is ignored by git.
 - `App`: `GameTypeEnum::Tressette` in `GameSettings.h` and the prefix `game_tressette_` for the browser storage in `GameSettings.cpp`. Without it Tressette would overwrite the settings of Solitario.
-- Options: names of the 4 players, good games on or off, goal of the match (default 33).
+- Options: names of the 4 players, good games on or off (`TressetteCore::SetGoodGamesEnabled`), goal of the match (default 33).
 - `TressetteGfx` is the largest part, because Invido has 2 players with 3 cards. Needed: 4 positions, a hand of 10 cards, also in narrow portrait, a table for 4 cards, 8 command buttons for the signals, one balloon for each player for signals and good games, the score by team. Use `cGameMainGfx` for the layout and the messages, and Invido for the states: no waiting loops, animations advance in `HandleIterate`.
 - Reuse the `DELAY_ACTION` state ([delay-status.md](../invido-cpp-sdl3/delay-status.md)).
 

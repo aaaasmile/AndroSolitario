@@ -51,6 +51,8 @@ class MatchStateWithScore : public I_MatchScore {
     int GetCurrNumCardPlayed() const {
         return static_cast<int>(_vctCardPlayed.size());
     }
+    // Cards of the current trick, in the order they were played
+    const VCT_CARDPLAYED& GetCardsOnTrick() const { return _vctCardPlayed; }
     size_t GetNumGiocateInCurrMatch() const { return _vctGiocataInfo.size(); }
     bool GetGiocataInfo(size_t giocataIx, GiocataInfo& giocataInfo) const;
 

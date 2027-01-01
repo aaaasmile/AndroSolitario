@@ -33,7 +33,8 @@ static void testPlayerAlgorithm() {
     Player copy = player;
     player.CleanUp();
     assert(player.GetAlg() == NULL);
-    assert(copy.GetAlg()->ALG_HaveToPlay() == NULL);
+    // Without a core there is nothing to play
+    assert(copy.GetAlg()->ALG_HaveToPlay() != NULL);
 }
 
 static void testOrderFromEachStart() {

@@ -21,6 +21,7 @@ set(TEST_IMPL_SOURCES
     ${TEST_TRESSETTE_DIR}/Core/AlgPlayer.cpp
     ${TEST_TRESSETTE_DIR}/Core/AlgSupport.cpp
     ${TEST_TRESSETTE_DIR}/Core/CardSpec.cpp
+    ${TEST_TRESSETTE_DIR}/Core/GameActionRecorder.cpp
     ${TEST_TRESSETTE_DIR}/Core/Giocata.cpp
     ${TEST_TRESSETTE_DIR}/Core/Mano.cpp
     ${TEST_TRESSETTE_DIR}/Core/MatchStateWithScore.cpp
@@ -29,6 +30,7 @@ set(TEST_IMPL_SOURCES
     ${TEST_TRESSETTE_DIR}/Core/Player.cpp
     ${TEST_TRESSETTE_DIR}/Core/PlayersOnTable.cpp
     ${TEST_TRESSETTE_DIR}/Core/PlayerStatistic.cpp
+    ${TEST_TRESSETTE_DIR}/Core/TressetteCore.cpp
     ${TEST_APP_DIR}/ErrorInfo.cpp
     ${TEST_APP_DIR}/../UnixSys/UnixsysTrace.cpp
     ${TEST_LIB_DIR}/Json/Json.cpp
@@ -44,6 +46,8 @@ set(TEST_SOURCES
     test_mano.cpp
     test_giocata.cpp
     test_score.cpp
+    test_recorder.cpp
+    test_match.cpp
     ${TEST_IMPL_SOURCES}
 )
 

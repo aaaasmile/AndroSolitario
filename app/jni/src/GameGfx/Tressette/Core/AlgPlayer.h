@@ -5,7 +5,8 @@
 
 namespace tressette {
 
-// Placeholder: it does not play yet, every method is empty (port plan, phase 4)
+// Declares its good games and plays a random admitted card, after the signal
+// that describes it
 class AlgPlayer : public I_ALG_Player {
    public:
     AlgPlayer();
@@ -29,6 +30,20 @@ class AlgPlayer : public I_ALG_Player {
     virtual void ALG_MatchEnd(I_MatchScore* pScore);
     virtual LPErrInApp ALG_HaveToPlay();
     // interface I_ALG_Player - end
+
+   private:
+    VCT_CARDSPEC cardsOfSuit(eSUIT suit) const;
+    void declareGoodGames();
+    CardSpec chooseRandomCard() const;
+    eSayPlayer chooseSignal(const CardSpec& cardToPlay) const;
+    void signal(const CardSpec& cardToPlay);
+
+   private:
+    I_CORE_Game* _p_CoreGame;
+    Uint8 _myIndex;
+    VCT_CARDSPEC _vctMyCards;
+    VCT_CARDSPEC _vctCardsOnTrick;
+    int _numTricksPlayed;
 };
 
 }  // namespace tressette

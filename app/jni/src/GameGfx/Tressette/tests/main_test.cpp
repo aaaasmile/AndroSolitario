@@ -9,6 +9,8 @@ void testAlgSupport();
 void testMano();
 void testGiocata();
 void testScore();
+void testGameActionRecorder();
+void testMatch();
 
 int main(int argc, char* argv[]) {
     std::cout << "=== Tressette Unit Tests Runner ===" << std::endl;
@@ -22,6 +24,8 @@ int main(int argc, char* argv[]) {
         testMano();
         testGiocata();
         testScore();
+        testGameActionRecorder();
+        testMatch();
     } catch (const std::exception& e) {
         std::cerr << "Test failed with exception: " << e.what() << std::endl;
         return 1;

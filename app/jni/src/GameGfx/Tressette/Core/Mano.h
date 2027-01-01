@@ -26,6 +26,7 @@ class Mano {
     void SetManoCB(ManoCb& manoCb) { _manoCb = manoCb; }
     void Init(int numPlayers);
     LPErrInApp NewMano(Uint8 playerIx);
+    bool IsOnTurn(Uint8 playerIx) const;
     bool Player_PlayACard(Uint8 playerIx);
     // The player is on turn and has not sent a signal in this trick
     bool IsSayAdmitted(Uint8 playerIx) const;
@@ -36,7 +37,6 @@ class Mano {
     eManoStatus GetState() const { return _manoState; }
 
    private:
-    bool isOnTurn(Uint8 playerIx) const;
     void waitPlayer(Uint8 playerIx);
 
    private:

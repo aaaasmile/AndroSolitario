@@ -79,13 +79,13 @@ void Mano::waitPlayer(Uint8 playerIx) {
     _deqNextAction.push_back({MANO_WAITPL_TOPLAY, playerIx});
 }
 
-bool Mano::isOnTurn(Uint8 playerIx) const {
+bool Mano::IsOnTurn(Uint8 playerIx) const {
     return playerIx < _numPlayers && _manoState == waitStateOf(playerIx) &&
            _deqNextAction.empty();
 }
 
 bool Mano::Player_PlayACard(Uint8 playerIx) {
-    if (!isOnTurn(playerIx)) {
+    if (!IsOnTurn(playerIx)) {
         TRACE_DEBUG("[Mano] Player %d is not allowed to play, state %d\n",
                     playerIx, _manoState);
         return false;
@@ -102,7 +102,7 @@ bool Mano::Player_PlayACard(Uint8 playerIx) {
 }
 
 bool Mano::IsSayAdmitted(Uint8 playerIx) const {
-    return isOnTurn(playerIx) && !_isSaidOnTurn;
+    return IsOnTurn(playerIx) && !_isSaidOnTurn;
 }
 
 bool Mano::Player_Say(Uint8 playerIx) {

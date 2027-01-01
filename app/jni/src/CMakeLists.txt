@@ -82,6 +82,7 @@ list(APPEND SOURCES
         GameGfx/Tressette/Core/AlgPlayer.cpp
         GameGfx/Tressette/Core/AlgSupport.cpp
         GameGfx/Tressette/Core/CardSpec.cpp
+        GameGfx/Tressette/Core/GameActionRecorder.cpp
         GameGfx/Tressette/Core/Giocata.cpp
         GameGfx/Tressette/Core/Mano.cpp
         GameGfx/Tressette/Core/MatchStateWithScore.cpp
@@ -90,6 +91,7 @@ list(APPEND SOURCES
         GameGfx/Tressette/Core/Player.cpp
         GameGfx/Tressette/Core/PlayersOnTable.cpp
         GameGfx/Tressette/Core/PlayerStatistic.cpp
+        GameGfx/Tressette/Core/TressetteCore.cpp
         Lib/Json/Json.cpp)
 endif()
 
