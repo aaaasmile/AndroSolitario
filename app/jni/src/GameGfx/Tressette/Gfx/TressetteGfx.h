@@ -177,6 +177,7 @@ class TressetteGfx : public I_ALG_Player {
     void showMsgBox(const std::vector<std::string>& vctLines, bool isYesNo);
     std::string getString(Languages::eStringID id) const;
     std::string getTeamName(Uint8 teamIx) const;
+    std::string getScoreName(bool isUs) const;
     std::string getTeamPointsText(Languages::eStringID labelId, int pointsUs,
                                   int pointsThem) const;
     LPErrInApp saveMatchHighScore(Uint8 teamWinnerIx);

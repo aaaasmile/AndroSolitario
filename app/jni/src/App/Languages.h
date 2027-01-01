@@ -134,8 +134,6 @@ class Languages {
         ID_TRE_COPPE,
         ID_TRE_DENARI,
         ID_TRE_SPADE,
-        ID_TRE_NOI,
-        ID_TRE_LORO,
         ID_TRE_AND,
         ID_TRE_WINNERS,
         ID_TRE_PUNTIGIOCATA,

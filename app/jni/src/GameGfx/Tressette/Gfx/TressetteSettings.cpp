@@ -10,7 +10,7 @@ static const char* const g_GoodGamesKey = "GoodGames";
 static const char* const g_ScoreGoalKey = "ScoreGoal";
 static const char* const g_PlayerNameKeys[NUM_PLAYERS] = {
     "", "PlayerName2", "PlayerName3", "PlayerName4"};
-static const char* const g_DefaultNames[NUM_PLAYERS] = {"Remigio", "Bombolo",
+static const char* const g_DefaultNames[NUM_PLAYERS] = {"Virginio", "Bombolo",
                                                         "Socio", "Cucciolo"};
 static const int g_ScoreGoals[] = {11, 21, SCORE_GOAL, 41, 51};
 

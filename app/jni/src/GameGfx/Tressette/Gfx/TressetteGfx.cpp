@@ -93,6 +93,24 @@ static void animInfo_StartMove(LPanimInfo self, Uint64 durationMs) {
     self->isSceneSaved = false;
 }
 
+static std::string shortenText(const std::string& text, int maxWidth,
+                               TTF_Font* pFont) {
+    std::string result = text;
+    std::string base = text;
+    int width = 0;
+    TTF_GetStringSize(pFont, result.c_str(), 0, &width, NULL);
+    while (width > maxWidth && !base.empty()) {
+        // remove a whole UTF-8 character
+        while (base.size() > 1 && (base.back() & 0xC0) == 0x80) {
+            base.pop_back();
+        }
+        base.pop_back();
+        result = base + "...";
+        TTF_GetStringSize(pFont, result.c_str(), 0, &width, NULL);
+    }
+    return result;
+}
+
 static void invertColors(SDL_Surface* pSurface, const SDL_Rect& rct) {
     for (int y = rct.y; y < rct.y + rct.h; y++) {
         for (int x = rct.x; x < rct.x + rct.w; x++) {
@@ -1343,7 +1361,7 @@ void TressetteGfx::drawScore() {
         const Uint8 teamIx = (teamUs + i) % NUM_TEAMS;
         int y = rct.y + 5;
         drawCenteredText(
-            getString(i == 0 ? Languages::ID_TRE_NOI : Languages::ID_TRE_LORO),
+            shortenText(getScoreName(i == 0), rct.w / 2 - 10, _p_FontText),
             vctCenterX[i], y, _p_FontText, GFX_UTIL_COLOR::White);
         y += smallLineH;
         drawCenteredText(
@@ -1700,13 +1718,21 @@ std::string TressetteGfx::getTeamName(Uint8 teamIx) const {
            _p_TressetteCore->GetPlayer(teamIx + NUM_TEAMS)->GetName();
 }
 
+// In the score a team has the name of one player, as in SDL2: the gui player,
+// and for the opponents the player on the left
+std::string TressetteGfx::getScoreName(bool isUs) const {
+    const Uint8 playerIx =
+        isUs ? _playerGuiIndex : (_playerGuiIndex + PLAYER4) % NUM_PLAYERS;
+    return _p_TressetteCore->GetPlayer(playerIx)->GetName();
+}
+
 std::string TressetteGfx::getTeamPointsText(Languages::eStringID labelId,
                                             int pointsUs,
                                             int pointsThem) const {
     char buff[256];
     snprintf(buff, sizeof(buff), "%s: %s %d, %s %d", getString(labelId).c_str(),
-             getString(Languages::ID_TRE_NOI).c_str(), pointsUs,
-             getString(Languages::ID_TRE_LORO).c_str(), pointsThem);
+             getScoreName(true).c_str(), pointsUs, getScoreName(false).c_str(),
+             pointsThem);
     return buff;
 }
 

@@ -306,6 +306,9 @@ Done when a whole match can be played on Windows and `cmake --build buildtresset
 - Still to measure: the time of a move in the browser and on a phone. They are built in phase 8.
 - `decks/trieste_cards.pac` had wrong court cards in all the games (bastoni twice, no spade). It is fixed, but `assets` is ignored by git: the corrected file (184526 bytes) must be copied by hand to other places, such as `artifact_external`.
 
+- Default names: Virginio (you), Bombolo (right), Socio (partner), Cucciolo (left). SDL2 had Remigio for the first one.
+- The score box and the message at the end of a giocata do not use "Noi" and "Loro": a team has the name of one player, as in SDL2. It is player 1 for our team and player 4 (index 3, on the left) for the opponents (`getScoreName`). A name too long for the score box is shortened with "...".
+
 #### Playing a card
 
 Changed after the first version of the phase, that had drag and drop and showed the command buttons during the whole turn.
