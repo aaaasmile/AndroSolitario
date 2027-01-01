@@ -304,7 +304,7 @@ Done when a whole match can be played on Windows and `cmake --build buildtresset
 - The good games of the user are declared automatically in the first trick.
 - The app compiles `SearchAlpha` with `-O2` also in debug, as the tests do.
 - Still to measure: the time of a move in the browser and on a phone. They are built in phase 8.
-- `decks/trieste_cards.pac` has wrong court cards (bastoni twice, no spade). It is an error of the shared file, in all the games.
+- `decks/trieste_cards.pac` had wrong court cards in all the games (bastoni twice, no spade). It is fixed, but `assets` is ignored by git: the corrected file (184526 bytes) must be copied by hand to other places, such as `artifact_external`.
 
 ### Phase 8: other platforms
 
