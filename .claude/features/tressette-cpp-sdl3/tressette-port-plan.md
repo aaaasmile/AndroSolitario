@@ -176,7 +176,7 @@ The other local types (neutro, Chitarella, romana) show a signal only if it is t
 
 ## Phases
 
-Each phase ends with a build and the tests listed. Commit after each one.
+Each phase ends with a build and the tests listed. Never commit automatically, at any phase: the user reviews the changes and commits them.
 
 ### Phase 1: build (done)
 
