@@ -179,3 +179,10 @@ Le risorse specifiche dell'Invido (nome della app) sono in app/src/invido/res.
 Nota il comando source. Esso viene usato in quanto le variabili definite rimangono definite all'interno
 dello script.
 
+## Release Apk
+
+    ./gradlew assembleInvidoRelease
+L'apk viene scritto in
+
+    app/build/outputs/apk/invido/release/
+
