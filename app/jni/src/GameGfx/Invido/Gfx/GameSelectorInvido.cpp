@@ -846,7 +846,8 @@ GameHelpPagesCb GameSelectorInvido::PrepareGameHelpPages() {
 static void registerInvidoMusicFiles(void*, MusicManager* pMusicManager) {
     // Oggs
     pMusicManager->AddSoundFileName(MusicManager::MUSIC_INIT_SND,
-                                    DATA_PREFIX "music/wolmer-invido.ogg");
+                                    DATA_PREFIX
+                                    "invido/music/wolmer-invido.ogg");
     pMusicManager->AddSoundFileName(MusicManager::MUSIC_CREDITS_SND,
                                     DATA_PREFIX "music/watermusic.ogg");
     // Wav
