@@ -11,7 +11,7 @@ Nota che i comandi vanno messi nel terminal di Visual Code previo il settings de
     cmake --build buildtressette
     cd buildtressette
     .\tressette.exe
-    .\TressetteTest.exe
+    .\TressetteTests.exe
 Quando poi cambi un sorgente usa:
 
     .\ninja
@@ -20,7 +20,7 @@ Quando poi cambi un sorgente usa:
 Le unit test si trovano nella sottodirectory tests. Esse vengono compilati con
 
     -DBUILD_TRESSETTE_TESTS=ON
-E in buildtressette subdir ci sarà il file TressetteTest.exe.
+E in buildtressette subdir ci sarà il file TressetteTests.exe.
 
 ## Sorgenti e selezione
 L'idea è quella di avere tutti i files compilati (Solitario, Invido e Tressette) e poi attraverso
