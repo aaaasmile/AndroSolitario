@@ -28,6 +28,24 @@ la classe GameSelector si esegue lo switch del gioco.
 Quindi genero singoli giochi che hanno delle parti esclusive e in una sola istanza. Questo per facilitare la distribuzione
 dei file singoli (web, itch, android). 
 
+### EMS in windows
+Per avere il comando emcc nel mio terminal PowerShell di Visual Code:
+
+    . C:\msys64\home\igor\emsdk\emsdk_env.ps1
+    
+Ora nella root di questo progetto:
+
+    rm -r -R build-tressette-web
+    emcmake cmake app/jni/ -DSDL_WAYLAND=OFF -B build-tressette-web -G Ninja -DSDLTTF_VENDORED=ON -DINVIDOPRJ=ON
+    cmake --build build-tressette-web
+Per vedere la app nel browser, bisogna far partire il web server in un terminal di Visual Code:
+
+    cd .\build-tressette-web\ 
+    python -m http.server
+
+Nel browser al link:
+    http://localhost:8000/index.html
+
 ## Windows Release
 Questo il comando per creare un setup per windows.
 
