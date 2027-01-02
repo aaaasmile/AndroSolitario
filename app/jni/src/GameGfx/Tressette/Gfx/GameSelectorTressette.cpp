@@ -311,6 +311,30 @@ static void fncBind_GetHelpPagesTressetteENG(void*,
     pages.push_back(page);
 
     page = HelpPage();
+    page.Title = "Neutral variant (without a homeland)";
+    helpText(page,
+             "Since Tressette is a local game, it is difficult to define a "
+             "set of rules that suits the north of Italy as well as the "
+             "south. Just look at the rules given by Wikipedia.it, or by "
+             "Pagat. Actually this variant should not even exist, but as it "
+             "is not possible to implement all the variants at once, it is "
+             "better to have one that lets you play without any local "
+             "rules.");
+    helpNewLine(page);
+    helpText(page, "These are the supported signals:");
+    helpNewLine(page);
+    helpText(page, " - Busso: invites the partner to play their best card.");
+    helpText(page, " - Volo: the last card of the suit of the trick.");
+    helpText(page,
+             " - Liscio: when the player has other low cards of the same "
+             "suit.");
+    helpNewLine(page);
+    helpText(page,
+             "False signals are not possible, and you can signal your cards "
+             "on your turn.");
+    pages.push_back(page);
+
+    page = HelpPage();
     page.Title = "Chitarrella variant (by Domenico Starna)";
     helpText(page,
              "Chitarrella, pseudonym of an unknown author, wrote around "
@@ -725,6 +749,31 @@ static void fncBind_GetHelpPagesTressetteITA(void*,
              " - Punta l'asso: il giocatore punta la carta col pollice e "
              "non dice nulla. Significa che egli ha l'asso nel seme della "
              "mano.");
+    pages.push_back(page);
+
+    page = HelpPage();
+    page.Title = "Variante Neutra (senza patria)";
+    helpText(page,
+             "Partendo dal presupposto che il tressette è un gioco locale, "
+             "diventa difficile definire un insieme di regole del gioco che "
+             "vadano bene al nord come al sud dell'Italia. Basta vedere le "
+             "regole definite da Wikipedia.it, oppure da Pagat. In realtà "
+             "questa variante non dovrebbe neanche esserci, ma visto che "
+             "non è possibile implementare tutte le varianti in una volta "
+             "sola, meglio averne una che possa permettere di giocare anche "
+             "senza localizzazione.");
+    helpNewLine(page);
+    helpText(page, "Questi sono i segnali supportati:");
+    helpNewLine(page);
+    helpText(page, " - Busso: invita il compagno a giocare la carta migliore.");
+    helpText(page, " - Volo: l'ultima carta del seme della mano.");
+    helpText(page,
+             " - Liscio: quando il giocatore possiede altre carte basse "
+             "dello stesso seme.");
+    helpNewLine(page);
+    helpText(page,
+             "Non è possibile effettuare segnali falsi ed è possibile "
+             "segnalare le carte al proprio turno.");
     pages.push_back(page);
 
     page = HelpPage();
