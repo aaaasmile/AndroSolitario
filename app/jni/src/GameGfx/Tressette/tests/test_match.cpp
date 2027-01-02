@@ -546,19 +546,16 @@ static void testGoodGames() {
             } else {
                 for (const GoodGameDetail& gg : goodGames) {
                     int before = t.score().GetPointsPlayer(ix);
-                    bool isFour = gg.goodGame == QUATTRO_TRE ||
-                                  gg.goodGame == QUATTRO_DUE ||
-                                  gg.goodGame == QUATTRO_ASSI;
                     bool declared =
                         t.core.DeclareGoodGame(ix, gg.goodGame, gg.suitIx);
                     assert(declared);
                     numDeclared++;
-                    int points = before + (isFour ? 4 : 3);
-                    assert(t.score().GetPointsPlayer(ix) == points);
+                    // The score changes only at the end of the giocata
+                    assert(t.score().GetPointsPlayer(ix) == before);
                     declared =
                         t.core.DeclareGoodGame(ix, gg.goodGame, gg.suitIx);
                     assert(!declared);
-                    assert(t.score().GetPointsPlayer(ix) == points);
+                    assert(t.score().GetPointsPlayer(ix) == before);
                 }
             }
             t.playLowCard(ix);

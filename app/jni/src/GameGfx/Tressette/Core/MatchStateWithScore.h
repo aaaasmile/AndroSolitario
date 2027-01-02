@@ -42,7 +42,8 @@ class MatchStateWithScore : public I_MatchScore {
     void MatchStart();
     void GiocataStart();
     void PlayerPlay(Uint8 playerIx, const CardSpec& cardSpec);
-    // The caller has already checked that the declaration is admitted
+    // The caller has already checked that the declaration is admitted. The
+    // points go to the team at the end of the giocata
     void DeclareGoodGame(Uint8 playerIx, eDeclGoodGame goodGame);
     // Assigns the trick. After the last one it also ends the giocata
     void ManoEnd();

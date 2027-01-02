@@ -66,9 +66,7 @@ void MatchStateWithScore::PlayerPlay(Uint8 playerIx, const CardSpec& cardSpec) {
 void MatchStateWithScore::DeclareGoodGame(Uint8 playerIx,
                                           eDeclGoodGame goodGame) {
     const Uint8 teamIx = GetTeamOfPlayer(playerIx);
-    const int points = getGoodGamePoints(goodGame);
-    _currGiocataInfo.goodGamePoints[teamIx] += points;
-    _vctTeamPoints[teamIx] += points;
+    _currGiocataInfo.goodGamePoints[teamIx] += getGoodGamePoints(goodGame);
 }
 
 void MatchStateWithScore::ManoEnd() {
@@ -109,7 +107,8 @@ void MatchStateWithScore::giocataEnd() {
     _vctGiocataInfo.push_back(_currGiocataInfo);
 
     for (int team = 0; team < NUM_TEAMS; team++) {
-        _vctTeamPoints[team] += points[team];
+        _vctTeamPoints[team] +=
+            points[team] + _currGiocataInfo.goodGamePoints[team];
     }
 
     // With equal points above the goal another giocata is played

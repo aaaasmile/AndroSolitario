@@ -57,7 +57,10 @@ static void playGiocataWithOneTrick(MatchStateWithScore& score,
     }
     assert(tricks.size() == NUM_HANDS - 1);
 
-    score.GiocataStart();
+    // After MatchStart the giocata is ready, maybe with good games declared
+    if (score.IsGiocataEnd()) {
+        score.GiocataStart();
+    }
     if (!isLast) {
         playTrickWonBy(score, 2, special);
     }
@@ -174,12 +177,20 @@ static void testGoodGamePoints() {
     score.SetScoreGoal(4);
     score.MatchStart();
     score.DeclareGoodGame(2, TRE_ASSI);
-    assertPoints(score, 3, 0);
+    assertPoints(score, 0, 0);
     score.DeclareGoodGame(0, QUATTRO_DUE);
     score.DeclareGoodGame(3, NAPOLETANA);
-    assertPoints(score, 7, 3);
-    // Above the goal, but the match ends only with the giocata
+    // The points count only at the end of the giocata
+    assertPoints(score, 0, 0);
     assert(!score.IsMatchEnd());
+    playGiocataWithOneTrick(score, NO_POINTS, true);
+    assertPoints(score, 1 + 7, 10 + 3);
+    GiocataInfo info;
+    assert(score.GetGiocataInfo(0, info));
+    assert(info.points[0] == 1 && info.points[1] == 10);
+    assert(info.goodGamePoints[0] == 7 && info.goodGamePoints[1] == 3);
+    assert(score.IsMatchEnd());
+    assert(score.GetMatchWinner() == 1);
 
     // Good games are for the match, they do not change the giocata winner
     score.SetScoreGoal(SCORE_GOAL);
@@ -187,7 +198,6 @@ static void testGoodGamePoints() {
     assertPoints(score, 0, 0);
     playGiocataWithOneTrick(score, NO_POINTS, true);
     assert(score.GetGiocataWinner() == 1);
-    GiocataInfo info;
     score.GetGiocataInfo(0, info);
     assert(info.goodGamePoints[0] == 0 && info.goodGamePoints[1] == 0);
 }
