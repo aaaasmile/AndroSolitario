@@ -3,12 +3,14 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../Core/AlgPlayer.h"
 #include "../Core/AlgSupport.h"
 #include "../Core/GameActionReplayer.h"
 #include "../Core/Mazzo.h"
+#include "../Core/SignalRules.h"
 #include "../Core/TressetteCore.h"
 
 using namespace tressette;
@@ -93,7 +95,7 @@ class ManualPlayer : public AlgPlayer {
 
 // Four manual players at the table
 struct TestTable {
-    TestTable(int seed, bool isManual) {
+    TestTable(int seed, bool isManual, eVariant variant = VR_BREDA) {
         mazzo.Init();
         mazzo.SetRandomSeed(seed);
         const char* names[NUM_PLAYERS] = {"Guido", "Rensu", "Ernesto",
@@ -106,6 +108,7 @@ struct TestTable {
             table.AddPlayer(player);
         }
         core.Init(&table, &mazzo);
+        core.SetVariant(variant);
         LPErrInApp error = core.NewMatch();
         assert(error == NULL);
     }
@@ -163,7 +166,7 @@ struct TestTable {
     }
 
     // Keeps asso, 2 and 3 as long as possible
-    void playLowCard(Uint8 playerIx) {
+    CardSpec lowCard(Uint8 playerIx) {
         VCT_CARDSPEC admitted = admittedCards(playerIx);
         CardSpec lowest = admitted[0];
         for (const CardSpec& card : admitted) {
@@ -171,7 +174,10 @@ struct TestTable {
                 lowest = card;
             }
         }
-        bool played = core.PlayCard(playerIx, lowest);
+        return lowest;
+    }
+    void playLowCard(Uint8 playerIx) {
+        bool played = core.PlayCard(playerIx, lowCard(playerIx));
         assert(played);
     }
 
@@ -195,7 +201,12 @@ static void checkFinalScore(MatchStateWithScore& score) {
         GiocataInfo info;
         bool isFound = score.GetGiocataInfo(i, info);
         assert(isFound);
-        assert(info.points[0] + info.points[1] == 11);
+        const int sum = info.points[0] + info.points[1];
+        // In Romana the good games can end the match after the first trick
+        const bool isEarlyEnd = score.GetVariant() == VR_ROMANA &&
+                                i + 1 == score.GetNumGiocateInCurrMatch() &&
+                                sum == 0;
+        assert(sum == 11 || isEarlyEnd);
         for (int team = 0; team < NUM_TEAMS; team++) {
             totals[team] += info.points[team] + info.goodGamePoints[team];
         }
@@ -204,8 +215,9 @@ static void checkFinalScore(MatchStateWithScore& score) {
     assert(totals[1] == score.GetPointsPlayer(1));
 }
 
-static void testSimpleMatch() {
-    std::cout << "Running simple match test..." << std::endl;
+static void testSimpleMatch(eVariant variant) {
+    std::cout << "Running simple match test, variant " << variant << "..."
+              << std::endl;
 
     PlayersOnTable table;
     const char* names[NUM_PLAYERS] = {"Guido", "Rensu", "Ernesto", "Silvio"};
@@ -220,7 +232,11 @@ static void testSimpleMatch() {
     mazzo.SetRandomSeed(1500);
 
     TressetteCore core;
-    core.SetRecordingLocation("matches", "Tressette");
+    // Only Breda is saved: its recording is the one of testReplayMatch
+    if (variant == VR_BREDA) {
+        core.SetRecordingLocation("matches", "Tressette");
+    }
+    core.SetVariant(variant);
     core.Init(&table, &mazzo);
     LPErrInApp error = core.NewMatch();
     assert(error == NULL);
@@ -293,7 +309,8 @@ static void removeRecording(const std::string& path, const char* directory) {
 
 // The replay writes its own recording, that must be equal to the first one:
 // same cards, signals, good games, tricks and final score
-static void checkReplay(const std::string& path, int points0, int points1) {
+static void checkReplay(const std::string& path, int points0, int points1,
+                        bool isSameFormat = true) {
     GameActionReplayer replayer;
     LPErrInApp error = replayer.LoadFile(path);
     if (error != NULL) {
@@ -322,7 +339,10 @@ static void checkReplay(const std::string& path, int points0, int points1) {
     const invjson::ParseResult first = invjson::Parse(readFile(path));
     const invjson::ParseResult second = invjson::Parse(readFile(replayPath));
     assert(first.success && second.success);
-    assert(invjson::Stringify(first.value) == invjson::Stringify(second.value));
+    if (isSameFormat) {
+        assert(invjson::Stringify(first.value) ==
+               invjson::Stringify(second.value));
+    }
     removeRecording(replayPath, directory);
 
     // The recording is used only once: a second match has no deck
@@ -339,9 +359,28 @@ static void testReplayMatch() {
     std::cout << "Running replay match test..." << std::endl;
     checkReplay(TRESSETTE_TEST_MATCH_FIXTURE, 33, 34);
 
+    // The same match without the variant, as in the old recordings
+    invjson::ParseResult old =
+        invjson::Parse(readFile(TRESSETTE_TEST_MATCH_FIXTURE));
+    assert(old.success);
+    bool isRemoved = false;
+    for (invjson::Value& action : old.value["Actions"].AsArray()) {
+        isRemoved = action.AsObject().erase("Variant") > 0 || isRemoved;
+    }
+    assert(isRemoved);
+    const std::string oldText = invjson::Stringify(old.value);
+    const char* oldPath = "TressetteOldRecording.json";
+    bool isSaved = SDL_SaveFile(oldPath, oldText.data(), oldText.size());
+    assert(isSaved);
+    checkReplay(oldPath, 33, 34, false);
+    isRemoved = SDL_RemovePath(oldPath);
+    assert(isRemoved);
+
     // Other matches, also with a goal that is not the default one. The first
-    // is of the strong players
-    for (int seed = 1; seed <= 6; seed++) {
+    // of each variant is of the strong players
+    for (int i = 0; i < 6 * NUM_VARIANTS; i++) {
+        const eVariant variant = static_cast<eVariant>(i / 6);
+        const int seed = 1 + i % 6;
         PlayersOnTable table;
         for (Uint8 i = 0; i < NUM_PLAYERS; i++) {
             Player player;
@@ -354,6 +393,7 @@ static void testReplayMatch() {
         TressetteCore core;
         MatchStateWithScore& score = *core.GetMatchStateWithScoreInstance();
         score.SetScoreGoal(seed % 2 == 0 ? 11 : 51);
+        core.SetVariant(variant);
         const char* directory = "TressetteRecordTest";
         const std::string path = playRecorded(core, table, mazzo, directory);
         checkReplay(path, score.GetPointsPlayer(0), score.GetPointsPlayer(1));
@@ -595,26 +635,31 @@ static void testSignals() {
     TestTable t(21, true);
     VCT_COMMANDS commands;
     int numSaid = 0;
+    int numRefused = 0;
     for (int trick = 0; trick < NUM_HANDS; trick++) {
         for (int i = 0; i < NUM_PLAYERS; i++) {
             Uint8 ix = t.waitTurn();
             Uint8 otherIx = (ix + 2) % NUM_PLAYERS;
-            t.core.GetAdmittedCommands(commands, otherIx);
+            t.core.GetAdmittedCommands(commands, otherIx,
+                                       t.players[otherIx].vctHand.empty()
+                                           ? CardSpec()
+                                           : t.players[otherIx].vctHand[0]);
             assert(commands.empty());
-            bool said = t.core.Say(otherIx, SP_VOLO);
+            bool said = t.core.Say(otherIx, SP_VOLO, CardSpec());
             assert(!said);
 
-            t.core.GetAdmittedCommands(commands, ix);
+            const CardSpec card = t.lowCard(ix);
+            t.core.GetAdmittedCommands(commands, ix, card);
             if (trick == NUM_HANDS - 1) {
                 assert(commands.empty());
-                said = t.core.Say(ix, SP_VOLO);
+                said = t.core.Say(ix, SP_VOLO, card);
                 assert(!said);
             } else {
                 assert(commands.size() == 8);
                 int points[] = {t.score().GetPointsPlayer(0),
                                 t.score().GetPointsPlayer(1)};
                 eSayPlayer eSay = commands[numSaid % commands.size()];
-                said = t.core.Say(ix, eSay);
+                said = t.core.Say(ix, eSay, card);
                 assert(said);
                 numSaid++;
                 for (const ManualPlayer& player : t.players) {
@@ -629,17 +674,186 @@ static void testSignals() {
                 bool hasAction = t.next();
                 assert(!hasAction);
 
-                t.core.GetAdmittedCommands(commands, ix);
+                t.core.GetAdmittedCommands(commands, ix, card);
                 assert(commands.empty());
-                said = t.core.Say(ix, SP_VOLO);
+                said = t.core.Say(ix, SP_VOLO, card);
                 assert(!said);
+                // Only the card of the signal
+                for (const CardSpec& other : t.admittedCards(ix)) {
+                    if (other != card) {
+                        bool played = t.core.PlayCard(ix, other);
+                        assert(!played);
+                        numRefused++;
+                    }
+                }
             }
             t.playLowCard(ix);
-            said = t.core.Say(ix, SP_VOLO);
+            said = t.core.Say(ix, SP_VOLO, card);
             assert(!said);
         }
     }
     assert(t.players[0].numSaid == numSaid);
+    assert(numRefused > 0);
+}
+
+// A card that is not admitted has no signals, also in Breda
+static void testSignalsOfWrongCard() {
+    TestTable t(11, true);
+    int numWrong = 0;
+    for (int i = 0; i < NUM_CARDS; i++) {
+        const Uint8 ix = t.waitTurn();
+        for (const CardSpec& card : t.players[ix].vctHand) {
+            if (!t.core.IsCardAdmitted(ix, card)) {
+                VCT_COMMANDS commands;
+                t.core.GetAdmittedCommands(commands, ix, card);
+                assert(commands.empty());
+                bool said = t.core.Say(ix, SP_VOLO, card);
+                assert(!said);
+                numWrong++;
+            }
+        }
+        t.playLowCard(ix);
+    }
+    assert(numWrong > 0);
+}
+
+// Every signal that is not in the list is refused
+static void testSignalsOfVariants() {
+    for (int i = 0; i < 20 * NUM_VARIANTS; i++) {
+        const eVariant variant = static_cast<eVariant>(i % NUM_VARIANTS);
+        TestTable t(1 + i, true, variant);
+        int numRefused = 0;
+        int numSaid = 0;
+        for (int k = 0; k < NUM_CARDS - NUM_PLAYERS; k++) {
+            const Uint8 ix = t.waitTurn();
+            const CardSpec card = t.lowCard(ix);
+            VCT_COMMANDS commands;
+            t.core.GetAdmittedCommands(commands, ix, card);
+            if (variant == VR_BREDA) {
+                assert(commands.size() == 8);
+            } else if (variant != VR_NEUTRA &&
+                       !t.score().GetCardsOnTrick().empty()) {
+                assert(commands.empty());
+            }
+            for (int say = SP_VOLO; say <= SP_PIOMBO_TREPALI; say++) {
+                const eSayPlayer eSay = static_cast<eSayPlayer>(say);
+                if (std::find(commands.begin(), commands.end(), eSay) ==
+                    commands.end()) {
+                    bool said = t.core.Say(ix, eSay, card);
+                    assert(!said);
+                    numRefused++;
+                }
+            }
+            if (!commands.empty()) {
+                bool said = t.core.Say(ix, commands.back(), card);
+                assert(said);
+                numSaid++;
+            }
+            t.playLowCard(ix);
+        }
+        assert(numRefused > 0 && numSaid > 0);
+        assert(t.players[0].numSaid == numSaid);
+    }
+}
+
+// In Romana a player says a signal only once in the same suit of a giocata.
+// In the next giocata it is admitted again
+static void testRepeatedSignal() {
+    int numRepeated = 0;
+    int numAgain = 0;
+    for (int seed = 1; seed <= 40; seed++) {
+        TestTable t(seed, true, VR_ROMANA);
+        t.score().SetScoreGoal(1000);
+        std::vector<std::pair<eSayPlayer, Uint8>> vctSaid[NUM_PLAYERS];
+        // Said again in the second giocata
+        int numSaidAgain = 0;
+        for (int giocata = 0; giocata < 2; giocata++) {
+            std::vector<std::pair<eSayPlayer, Uint8>> vctNow[NUM_PLAYERS];
+            for (int k = 0; k < NUM_CARDS; k++) {
+                const Uint8 ix = t.waitTurn();
+                const CardSpec card = t.lowCard(ix);
+                const bool isFirst = t.score().GetCardsOnTrick().empty();
+                VCT_COMMANDS expected;
+                SignalRules::GetSignals(
+                    VR_ROMANA, t.players[ix].vctHand, card,
+                    isFirst ? NULL
+                            : &t.score().GetCardsOnTrick().front().cardSpec,
+                    expected);
+                VCT_COMMANDS commands;
+                t.core.GetAdmittedCommands(commands, ix, card);
+                if (t.score().GetManoRound() == NUM_HANDS - 1) {
+                    assert(commands.empty());
+                    expected.clear();
+                }
+                for (eSayPlayer eSay : expected) {
+                    const std::pair<eSayPlayer, Uint8> said(
+                        eSay, SignalRules::GetSuitIxOfSignal(eSay, card));
+                    const bool isRepeated =
+                        std::find(vctNow[ix].begin(), vctNow[ix].end(), said) !=
+                        vctNow[ix].end();
+                    const bool isAdmitted =
+                        std::find(commands.begin(), commands.end(), eSay) !=
+                        commands.end();
+                    assert(isAdmitted == !isRepeated);
+                    if (isRepeated) {
+                        bool isSaid = t.core.Say(ix, eSay, card);
+                        assert(!isSaid);
+                        numRepeated++;
+                    }
+                }
+                if (!commands.empty()) {
+                    const eSayPlayer eSay = commands.front();
+                    bool isSaid = t.core.Say(ix, eSay, card);
+                    assert(isSaid);
+                    const std::pair<eSayPlayer, Uint8> said(
+                        eSay, SignalRules::GetSuitIxOfSignal(eSay, card));
+                    vctNow[ix].push_back(said);
+                    numSaidAgain +=
+                        std::find(vctSaid[ix].begin(), vctSaid[ix].end(),
+                                  said) != vctSaid[ix].end()
+                            ? 1
+                            : 0;
+                }
+                t.playLowCard(ix);
+            }
+            for (int i = 0; i < NUM_PLAYERS; i++) {
+                vctSaid[i] = vctNow[i];
+            }
+        }
+        numAgain += numSaidAgain;
+    }
+    assert(numRepeated > 0);
+    assert(numAgain > 0);
+}
+
+// Seeds of whole matches: some of them end with the good games
+static void testEarlyEndOfMatch() {
+    int numEarly = 0;
+    for (int seed = 1; seed <= 200; seed++) {
+        TestTable t(seed, false, VR_ROMANA);
+        t.score().SetScoreGoal(11);
+        int numCalls = 0;
+        while (t.core.IsMatchOnGoing()) {
+            const int giocataEnd = t.players[0].numGiocataEnd;
+            const int matchEnd = t.players[0].numMatchEnd;
+            bool hasAction = t.next();
+            assert(hasAction);
+            assert((t.players[0].numGiocataEnd - giocataEnd) +
+                       (t.players[0].numMatchEnd - matchEnd) <=
+                   1);
+            numCalls++;
+            assert(numCalls < MAX_NUM_ACTIONS);
+        }
+        checkFinalScore(t.score());
+        assert(t.players[0].numMatchEnd == 1);
+        if (!t.players[0].vctHand.empty()) {
+            assert(t.score().GetManoRound() == 1);
+            assert(t.players[0].vctHand.size() == NUM_CARDS_HAND - 1);
+            assert(t.score().GetMatchWinner() == t.score().GetGiocataWinner());
+            numEarly++;
+        }
+    }
+    assert(numEarly > 0);
 }
 
 static void testAbandonGame() {
@@ -702,7 +916,9 @@ static void testNewMatchErrors() {
 
 void testMatch() {
     std::cout << "Running Match tests..." << std::endl;
-    testSimpleMatch();
+    for (int variant = 0; variant < NUM_VARIANTS; variant++) {
+        testSimpleMatch(static_cast<eVariant>(variant));
+    }
     testReplayMatch();
     testStrongAgainstRandom();
     testManyMatches();
@@ -711,6 +927,10 @@ void testMatch() {
     testFollowSuit();
     testGoodGames();
     testSignals();
+    testSignalsOfWrongCard();
+    testSignalsOfVariants();
+    testRepeatedSignal();
+    testEarlyEndOfMatch();
     testAbandonGame();
     testNewMatchErrors();
     std::cout << "Match tests PASSED" << std::endl;

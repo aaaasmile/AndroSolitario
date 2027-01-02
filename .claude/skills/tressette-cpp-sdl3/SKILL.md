@@ -104,9 +104,11 @@ The only notification that Invido does not have is `ALG_PLayerDeclareGoodGame` (
 A player can send a signal to the partner (busso, volo, striscio, "ho il tre"...). It works like a call in Invido, without the response:
 
 - `eSayPlayer` has the SDL2 signals with the Invido prefix: `SP_VOLO`, `SP_BUSSO_LAMIGLIORE`, `SP_STRISCIO_NEHOTANTE`, and so on.
-- `I_CORE_Game::Say(playerIx, eSay)` returns `false` if the signal is not admitted. It is admitted on the player's turn, before the card, once in each trick, and not in the last trick.
+- `I_CORE_Game::Say(playerIx, eSay, cardToPlay)` returns `false` if the signal is not admitted. It is admitted on the player's turn, before the card, once in each trick, and not in the last trick. After it `PlayCard` accepts only `cardToPlay`.
 - An admitted signal sends `ALG_PlayerHasSaid` to every player. It queues no action and does not change turn or score: the same player must still play a card.
-- `GetAdmittedCommands(vct_Commands, playerIx)` gives the signals for the command buttons. It is empty when no signal is admitted.
+- `GetAdmittedCommands(vct_Commands, playerIx, cardToPlay)` gives the signals for the command buttons. It is empty when no signal is admitted, or when the card is not admitted.
+- The signals depend on the variant (`eVariant`: Breda, Neutra, Chitarella, Romana), set with `TressetteCore::SetVariant` before `NewMatch`. `SignalRules` has the rules, without state. Breda offers all its 8 signals with any card, the others only the signals that are true for `cardToPlay`. In Romana a player says a signal only once in the same suit of a giocata: this check is in the core.
+- The recordings contain the numbers of `eSayPlayer` and `eVariant`: add new values at the end. A recording without `Variant` is Breda.
 - In `TressetteGfx` signals are command buttons (`enableCmds`, `setCmdButton`, `ButCmdClicked`), as in Invido. Do not port the SDL2 popup menu (`showPopUpCallMenu`). The buttons are visible only when a card is selected, and a click sends the signal and then plays that card.
 
 ## Traits and Callbacks
@@ -137,9 +139,10 @@ The state machines do not know each other or the core: the SDL2 links `SetCore`,
 - `GetManoWinner()` returns a player index. `GetGiocataWinner()` and `GetMatchWinner()` return a team index, 0 or 1. `GetPointsPlayer(playerIx)` returns the points of the team of that player.
 - Rank in a suit, high to low: 3, 2, asso, re, cavallo, fante, 7, 6, 5, 4. Invido `CardSpec::GetPoints()` is this rank; in Tressette it is `GetRank()`, and `GetPoints()` is the value in thirds (asso 3; 2, 3 and figures 1; the others 0).
 - A player must follow the suit of the first card of the trick if they can. `PlayCard` returns `false` otherwise and changes nothing. The highest card of that suit takes the trick.
-- Points of a giocata for each team: 1 for each asso, 1 for every 3 complete pezze (2, 3, figures), 1 for the last trick. The sum of the two teams is **always 11**, so a draw is not possible. Good games are extra.
+- Points of a giocata for each team: 1 for each asso, 1 for every 3 complete pezze (2, 3, figures), 1 for the last trick. The sum of the two teams is **11**, so a draw is not possible. Good games are extra. The only exception is the early end of Romana (see below), where these points are 0.
 - The goal is 33 points by default (`SCORE_GOAL`). It is an option of the user, passed with `MatchStateWithScore::SetScoreGoal`.
 - The match ends at the end of a giocata when a team has reached the goal and has more points than the other. With equal points another giocata is played.
+- Romana: goal 41 (set by the options). If after the first trick a team reaches the goal with its points and the good games of the giocata, and has more points than the other, giocata and match end at once. `ALG_MatchEnd` still arrives one call after `ALG_GiocataEnd`.
 - The first player moves by one at each giocata. The winner of a trick starts the next one.
 - Good games: three of a kind among 3, 2 and assi, or a napoletana (asso, 2, 3 of one suit) give 3 points; four of a kind 4 points. A player declares only in the first trick, on their turn, before playing the card, and each combination once.
 

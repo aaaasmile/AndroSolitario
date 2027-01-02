@@ -8,6 +8,7 @@ void testPlayersOnTable();
 void testAlgSupport();
 void testSearchAlpha();
 void testAlgPlayer();
+void testSignalRules();
 void testMano();
 void testGiocata();
 void testScore();
@@ -26,6 +27,7 @@ int main(int argc, char* argv[]) {
         testAlgSupport();
         testSearchAlpha();
         testAlgPlayer();
+        testSignalRules();
         testMano();
         testGiocata();
         testScore();

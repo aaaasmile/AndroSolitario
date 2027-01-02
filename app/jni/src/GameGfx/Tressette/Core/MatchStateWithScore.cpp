@@ -31,6 +31,7 @@ static int getGoodGamePoints(eDeclGoodGame goodGame) {
 
 MatchStateWithScore::MatchStateWithScore() {
     _scoreGoal = SCORE_GOAL;
+    _variant = VR_BREDA;
     MatchStart();
 }
 
@@ -91,6 +92,8 @@ void MatchStateWithScore::ManoEnd() {
     _manoRound++;
     if (_manoRound == NUM_HANDS) {
         giocataEnd();
+    } else if (_manoRound == 1 && _variant == VR_ROMANA) {
+        checkMatchEndWithGoodGames();
     }
 }
 
@@ -102,22 +105,42 @@ void MatchStateWithScore::giocataEnd() {
     points[GetTeamOfPlayer(_playerManoWinIx)]++;
 
     // The points are 11 in total, so the teams can not have the same
-    _teamGiocataWinIx = points[0] > points[1] ? 0 : 1;
-    _currGiocataInfo.teamWinnerIx = _teamGiocataWinIx;
-    _vctGiocataInfo.push_back(_currGiocataInfo);
+    closeGiocata(points[0] > points[1] ? 0 : 1);
+}
 
+// The points of the giocata, still without the cards, can be enough
+void MatchStateWithScore::checkMatchEndWithGoodGames() {
+    int vctTotal[NUM_TEAMS];
     for (int team = 0; team < NUM_TEAMS; team++) {
-        _vctTeamPoints[team] +=
-            points[team] + _currGiocataInfo.goodGamePoints[team];
+        vctTotal[team] =
+            _vctTeamPoints[team] + _currGiocataInfo.goodGamePoints[team];
     }
+    const Uint8 teamWinnerIx = teamAtGoal(vctTotal);
+    if (teamWinnerIx != NOT_VALID_INDEX) {
+        closeGiocata(teamWinnerIx);
+    }
+}
 
-    // With equal points above the goal another giocata is played
-    if (_vctTeamPoints[0] != _vctTeamPoints[1]) {
-        const Uint8 teamAheadIx = _vctTeamPoints[0] > _vctTeamPoints[1] ? 0 : 1;
-        if (_vctTeamPoints[teamAheadIx] >= _scoreGoal) {
-            _teamMatchWinIx = teamAheadIx;
-        }
+void MatchStateWithScore::closeGiocata(Uint8 teamWinnerIx) {
+    _teamGiocataWinIx = teamWinnerIx;
+    _currGiocataInfo.teamWinnerIx = teamWinnerIx;
+    _vctGiocataInfo.push_back(_currGiocataInfo);
+    for (int team = 0; team < NUM_TEAMS; team++) {
+        _vctTeamPoints[team] += _currGiocataInfo.points[team] +
+                                _currGiocataInfo.goodGamePoints[team];
     }
+    _teamMatchWinIx = teamAtGoal(_vctTeamPoints);
+}
+
+// With equal points above the goal the match goes on
+Uint8 MatchStateWithScore::teamAtGoal(const int (&vctPoints)[NUM_TEAMS]) const {
+    if (vctPoints[0] == vctPoints[1]) {
+        return NOT_VALID_INDEX;
+    }
+    const Uint8 teamAheadIx = vctPoints[0] > vctPoints[1] ? 0 : 1;
+    return vctPoints[teamAheadIx] >= _scoreGoal
+               ? teamAheadIx
+               : static_cast<Uint8>(NOT_VALID_INDEX);
 }
 
 bool MatchStateWithScore::GetGiocataInfo(size_t giocataIx,

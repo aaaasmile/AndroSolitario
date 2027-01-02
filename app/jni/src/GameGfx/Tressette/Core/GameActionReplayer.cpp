@@ -53,7 +53,7 @@ GameActionReplayer::GameActionReplayer() { reset(); }
 
 void GameActionReplayer::reset() {
     _isLoaded = false;
-    _matchData = {NOT_VALID_INDEX, 0};
+    _matchData = {NOT_VALID_INDEX, 0, VR_BREDA};
     _vctPlayerNames.clear();
     _vctGiocateData.clear();
     _vctPlayerActions.clear();
@@ -144,14 +144,19 @@ LPErrInApp GameActionReplayer::loadActions(const invjson::Value& document) {
         int playerIx = 0;
         if (source == "Engine" && actionName == "MatchStarted") {
             int scoreGoal = 0;
+            int variant = VR_BREDA;
+            const invjson::Value* pVariant = entry.Find("Variant");
             if (_matchData.playerStartIx != NOT_VALID_INDEX ||
                 !readInteger(entry.Find("Player"), NUM_PLAYERS, playerIx) ||
                 !readInteger(entry.Find("ScoreGoal"),
-                             std::numeric_limits<int>::max(), scoreGoal)) {
+                             std::numeric_limits<int>::max(), scoreGoal) ||
+                (pVariant != NULL &&
+                 !readInteger(pVariant, NUM_VARIANTS, variant))) {
                 return invalidAction("MatchStarted is not valid", i);
             }
             _matchData.playerStartIx = static_cast<Uint8>(playerIx);
             _matchData.scoreGoal = scoreGoal;
+            _matchData.variant = static_cast<eVariant>(variant);
         } else if (source == "Giocata" && actionName == "Started") {
             if (pendingStartIx != NOT_VALID_INDEX ||
                 !readInteger(entry.Find("Player"), NUM_PLAYERS, playerIx)) {
@@ -212,7 +217,7 @@ LPErrInApp GameActionReplayer::loadPlayerAction(const invjson::Value& entry,
     if (actionName == "Say") {
         action.type = PlayerAction::Type::Say;
         valueKey = "Say";
-        valueLimit = SP_HO_ASSO + 1;
+        valueLimit = SP_PIOMBO_TREPALI + 1;
     } else if (actionName == "PlayCard") {
         action.type = PlayerAction::Type::PlayCard;
         valueKey = "Card";
@@ -287,6 +292,22 @@ LPErrInApp GameActionReplayer::PeekPlayerAction(Uint8 playerIx,
     }
     action = nextAction;
     return NULL;
+}
+
+LPErrInApp GameActionReplayer::PeekNextCard(Uint8 playerIx,
+                                            CardSpec& card) const {
+    for (size_t i = _nextActionIx; i < _vctPlayerActions.size(); i++) {
+        const PlayerAction& action = _vctPlayerActions[i];
+        if (action.playerIx != playerIx) {
+            break;
+        }
+        if (action.type == PlayerAction::Type::PlayCard) {
+            card.SetCardIndex(static_cast<Uint8>(action.value));
+            return NULL;
+        }
+    }
+    return ERR_UTIL::ErrorCreate("The replay has no next card for player %d",
+                                 playerIx);
 }
 
 void GameActionReplayer::ConsumePlayerAction() {

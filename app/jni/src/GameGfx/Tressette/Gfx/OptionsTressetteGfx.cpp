@@ -25,6 +25,10 @@ static const int NAME_ROW_HEIGHT = 66;
 static const size_t MAX_NAME_LENGTH = 20;
 static const int BACKGROUND_IMAGE_IX = 0;
 static const int BACKGROUND_GREEN_IX = 1;
+// the index in the combo is the value of eVariant
+static const Languages::eStringID g_VariantNames[NUM_VARIANTS] = {
+    Languages::ID_TRE_VR_BREDA, Languages::ID_TRE_VR_NEUTRA,
+    Languages::ID_TRE_VR_CHITARELLA, Languages::ID_TRE_VR_ROMANA};
 static const float TAROCK_SCALE_FACTOR = 0.7f;
 
 static const Languages::eStringID g_NameLabels[NUM_PLAYERS] = {
@@ -40,7 +44,7 @@ bool OptionsTressetteGfx::OptionValues::operator==(
     }
     return langIx == r.langIx && deckIx == r.deckIx &&
            backgroundIx == r.backgroundIx && goalIx == r.goalIx &&
-           isMusicEnabled == r.isMusicEnabled &&
+           variantIx == r.variantIx && isMusicEnabled == r.isMusicEnabled &&
            isGoodGamesEnabled == r.isGoodGamesEnabled;
 }
 
@@ -64,6 +68,9 @@ OptionsTressetteGfx::OptionsTressetteGfx() {
     _p_ComboDeck = NULL;
     _p_ComboBackground = NULL;
     _p_ComboGoal = NULL;
+    _p_ComboVariant = NULL;
+    _lastVariantIx = VR_BREDA;
+    _goalIxBeforeRomana = TressetteSettings::GetIndexOfScoreGoal(SCORE_GOAL);
     _p_KeyboardGfx = NULL;
     for (int i = 0; i < NUM_PLAYERS; i++) {
         _vctNameInput[i] = NULL;
@@ -103,6 +110,8 @@ void OptionsTressetteGfx::deleteControls() {
     _p_ComboBackground = NULL;
     delete _p_ComboGoal;
     _p_ComboGoal = NULL;
+    delete _p_ComboVariant;
+    _p_ComboVariant = NULL;
     delete _p_KeyboardGfx;
     _p_KeyboardGfx = NULL;
     for (int i = 0; i < NUM_PLAYERS; i++) {
@@ -223,6 +232,7 @@ LPErrInApp OptionsTressetteGfx::Initialize(SDL_Surface* pScreen,
     createCheckBox(&_p_CheckGoodGames, MYIDGOODGAMESCHK, leftX, firstRowY + 254,
                    nullCheckboxCb);
     createCombo(&_p_ComboDeck, MYIDCOMBODECK, leftX, firstRowY + 320);
+    createCombo(&_p_ComboVariant, MYIDCOMBOVARIANT, rightX, firstRowY + 320);
 
     for (int i = 0; i < NUM_PLAYERS; i++) {
         SDL_Rect rctName = {rightX, firstRowY + i * NAME_ROW_HEIGHT, CTRL_WIDTH,
@@ -234,8 +244,9 @@ LPErrInApp OptionsTressetteGfx::Initialize(SDL_Surface* pScreen,
     }
 
     ClickCb cbBtClicked = prepClickCb();
-    _rctBtKeyboard = {rightX, firstRowY + NUM_PLAYERS * NAME_ROW_HEIGHT, 60,
-                      34};
+    // just below the last name: the label of the variant follows
+    _rctBtKeyboard = {rightX, firstRowY + NUM_PLAYERS * NAME_ROW_HEIGHT - 16,
+                      60, 34};
     _p_BtToggleKeyboard = new ButtonGfx();
     _p_BtToggleKeyboard->InitializeAsSymbol(&_rctBtKeyboard, _p_Screen,
                                             _p_GameSettings->GetFontSymb(),
@@ -315,6 +326,7 @@ OptionsTressetteGfx::OptionValues OptionsTressetteGfx::valuesFromSettings()
             : BACKGROUND_IMAGE_IX;
     values.goalIx = TressetteSettings::GetIndexOfScoreGoal(
         TressetteSettings::GetScoreGoal());
+    values.variantIx = TressetteSettings::GetVariant();
     values.isMusicEnabled = _p_GameSettings->MusicEnabled;
     values.isGoodGamesEnabled = TressetteSettings::IsGoodGamesEnabled();
     for (Uint8 i = 0; i < NUM_PLAYERS; i++) {
@@ -330,6 +342,7 @@ OptionsTressetteGfx::OptionValues OptionsTressetteGfx::valuesFromControls()
     values.deckIx = _p_ComboDeck->GetSelectedIndex();
     values.backgroundIx = _p_ComboBackground->GetSelectedIndex();
     values.goalIx = _p_ComboGoal->GetSelectedIndex();
+    values.variantIx = _p_ComboVariant->GetSelectedIndex();
     values.isMusicEnabled = _p_CheckMusic->GetCheckState();
     values.isGoodGamesEnabled = _p_CheckGoodGames->GetCheckState();
     for (int i = 0; i < NUM_PLAYERS; i++) {
@@ -349,6 +362,8 @@ void OptionsTressetteGfx::valuesToControls(const OptionValues& values) {
             std::to_string(TressetteSettings::GetScoreGoalOnIndex(i)).c_str());
     }
     _p_ComboGoal->SelectIndex(values.goalIx);
+    _p_ComboVariant->SelectIndex(values.variantIx);
+    _lastVariantIx = values.variantIx;
 
     _p_ComboDeck->ClearLines();
     for (int i = 0; i < eDeckType::NUM_OF_DECK; i++) {
@@ -377,6 +392,11 @@ void OptionsTressetteGfx::setControlLocalCaptions() {
         pLanguages->GetCStringId(Languages::ID_TRE_BACKIMAGE));
     _p_ComboBackground->AddLineText(
         pLanguages->GetCStringId(Languages::ID_GREEN));
+
+    _p_ComboVariant->ClearLines();
+    for (Languages::eStringID nameId : g_VariantNames) {
+        _p_ComboVariant->AddLineText(pLanguages->GetCStringId(nameId));
+    }
 
     _p_ButtonOK->SetButtonText(pLanguages->GetCStringId(Languages::ID_OK));
     _p_CheckMusic->SetWindowText(
@@ -479,7 +499,7 @@ LPErrInApp OptionsTressetteGfx::HandleEvent(SDL_Event* pEvent,
         }
     }
     ComboGfx* vctCombo[] = {_p_ComboLang, _p_ComboBackground, _p_ComboGoal,
-                            _p_ComboDeck};
+                            _p_ComboDeck, _p_ComboVariant};
 #if HASTOUCH
     if (pEvent->type == SDL_EVENT_FINGER_DOWN) {
         _p_ButtonOK->FingerDown(pEvent);
@@ -576,6 +596,8 @@ LPErrInApp OptionsTressetteGfx::HandleIterate(bool& done) {
         return err;
     }
 
+    updateVariantSelection();
+
     SDL_FillSurfaceRect(
         _p_ShadowSrf, NULL,
         SDL_MapRGB(SDL_GetPixelFormatDetails(_p_ShadowSrf->format), NULL, 0, 0,
@@ -608,6 +630,9 @@ LPErrInApp OptionsTressetteGfx::HandleIterate(bool& done) {
     drawLabel(Languages::ID_CHOOSEDECK, _p_ComboDeck->PosX(),
               _p_ComboDeck->PosY());
     _p_ComboDeck->DrawButton(_p_ShadowSrf);
+    drawLabel(Languages::ID_TRE_OPT_VARIANT, _p_ComboVariant->PosX(),
+              _p_ComboVariant->PosY());
+    _p_ComboVariant->DrawButton(_p_ShadowSrf);
     const int deckIx = _p_ComboDeck->GetSelectedIndex();
     if (deckIx < 0 || deckIx >= eDeckType::NUM_OF_DECK) {
         return ERR_UTIL::ErrorCreate("Deck index out of range: %d", deckIx);
@@ -682,6 +707,7 @@ LPErrInApp OptionsTressetteGfx::OptionsEnd() {
     TRACE("Options End\n");
     _isInProgress = false;
 
+    updateVariantSelection();
     OptionValues values = valuesFromControls();
     for (Uint8 i = 0; i < NUM_PLAYERS; i++) {
         TressetteSettings::SetPlayerName(i, values.names[i]);
@@ -705,6 +731,7 @@ LPErrInApp OptionsTressetteGfx::OptionsEnd() {
     _p_GameSettings->DeckTypeVal.CopyFrom(deckType);
     TressetteSettings::SetScoreGoal(
         TressetteSettings::GetScoreGoalOnIndex(values.goalIx));
+    TressetteSettings::SetVariant(static_cast<eVariant>(values.variantIx));
     TressetteSettings::SetGoodGamesEnabled(values.isGoodGamesEnabled);
 
     err = _optDlgt.tc->SettingsChanged(
@@ -743,6 +770,24 @@ LPErrInApp OptionsTressetteGfx::updateBackgroundSelection() {
     }
     setBackgroundInGameSettings(backgroundIx);
     return _optDlgt.tc->ChangeGameSceneBackground(_optDlgt.self);
+}
+
+// Romana has its own goal, that the user can still change
+void OptionsTressetteGfx::updateVariantSelection() {
+    const int variantIx = _p_ComboVariant->GetSelectedIndex();
+    if (variantIx == _lastVariantIx) {
+        return;
+    }
+    const int romanaGoalIx =
+        TressetteSettings::GetIndexOfScoreGoal(SCORE_GOAL_ROMANA);
+    if (variantIx == VR_ROMANA) {
+        _goalIxBeforeRomana = _p_ComboGoal->GetSelectedIndex();
+        _p_ComboGoal->SelectIndex(romanaGoalIx);
+    } else if (_lastVariantIx == VR_ROMANA &&
+               _p_ComboGoal->GetSelectedIndex() == romanaGoalIx) {
+        _p_ComboGoal->SelectIndex(_goalIxBeforeRomana);
+    }
+    _lastVariantIx = variantIx;
 }
 
 void OptionsTressetteGfx::CheckboxMusicClicked(bool state) {

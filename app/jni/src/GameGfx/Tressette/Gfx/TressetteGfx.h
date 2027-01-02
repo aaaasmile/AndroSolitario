@@ -86,6 +86,7 @@ class TressetteGfx : public I_ALG_Player {
     void ALG_SetOpponentIndex(Uint8) {}
     void ALG_SetAssociateIndex(Uint8) {}
     void ALG_SetLevel(eGameLevel) {}
+    void ALG_SetVariant(eVariant variant) { _variant = variant; }
     void ALG_NewMatch(int) {}
     void ALG_NewGiocata(const VCT_CARDSPEC& vctCards, Uint8 playerStartIx);
     void ALG_PlayerHasPlayed(Uint8 playerIx, const CardSpec& cardSpec);
@@ -107,8 +108,10 @@ class TressetteGfx : public I_ALG_Player {
     void updateLayout();
     void placeScore();
     void placeCards();
+    void hideAllHands();
     void placeBalloons();
     LPErrInApp initButtons();
+    void initCmds();
     void initButton(ButtonGfx** ppButton, const SDL_Rect& rct, ClickCb cb,
                     Languages::eStringID captionId);
     SDL_Point handCardPos(Uint8 playerIx, int cardIx) const;
@@ -175,6 +178,8 @@ class TressetteGfx : public I_ALG_Player {
     // commands
     void enableCmds();
     void hideCmds();
+    std::string getNoCmdsHint() const;
+    void drawCmdsHint();
     void declareGoodGames();
 
     void showMsgBox(const std::vector<std::string>& vctLines, bool isYesNo);
@@ -219,6 +224,7 @@ class TressetteGfx : public I_ALG_Player {
     Uint8 _playerGuiIndex;
     Uint8 _playerWithMarkup;
     bool _isPlayerCanPlay;
+    eVariant _variant;
 
     // cards of the gui player, in the order of the hand
     CardSpec _vctPlayerCardSpecs[NUM_CARDS_HAND];
@@ -227,6 +233,10 @@ class TressetteGfx : public I_ALG_Player {
 
     ButtonGfx* _vctBtCmd[NUMOFBUTTON];
     eSayPlayer _vctCmdSay[NUMOFBUTTON];
+    // first row of the command buttons
+    SDL_Rect _rctCmds;
+    // in the place of the buttons, when the selected card has no signals
+    std::string _cmdsHint;
     SDL_Point _lastMousePt;
     ButtonGfx* _p_BtQuit;
     ButtonGfx* _p_BtNewGame;

@@ -125,9 +125,10 @@ static void fncBind_GetHelpPagesTressetteENG(void*,
              "The score box shows the points of the two teams and those of the "
              "last hands.");
     helpParagraph(page);
-    helpText(page,
-             "In the options you can change the names of the players, the deck "
-             "and the match goal, and turn off the good games.");
+    helpText(
+        page,
+        "In the options you can change the names of the players, the "
+        "deck, the match goal and the variant, and turn off the good games.");
     pages.push_back(page);
 
     page = HelpPage();
@@ -206,6 +207,45 @@ static void fncBind_GetHelpPagesTressetteENG(void*,
     pages.push_back(page);
 
     page = HelpPage();
+    page.Title = "Variants (1/2)";
+    helpText(page,
+             "The variant is chosen in the options and changes the signals. "
+             "The signals of the previous pages are those of Breda Cisoni, and "
+             "you can always send them. In the other variants you see only the "
+             "signals that are true for the selected card.");
+    helpParagraph(page);
+    helpText(page,
+             "Neutral: busso (only the first player of the trick), volo, "
+             "liscio (I have a lower card of the same suit).");
+    helpParagraph(page);
+    helpText(
+        page,
+        "Chitarrella: only the first player of the trick sends signals. Busso, "
+        "piombo (I have no other cards of this suit), striscio (the same as "
+        "liscio), striscio lungo (I have at least three cards of this suit).");
+    pages.push_back(page);
+
+    page = HelpPage();
+    page.Title = "Variants (2/2)";
+    helpText(page,
+             "Roman: only the first player of the trick sends signals, and "
+             "does not repeat the same signal in the same suit.");
+    helpNewLine(page);
+    helpText(page, " - La meglio: I have the ace with the 2 or the 3.");
+    helpText(page, " - I want the 25: I have the ace, I need the 2 and the 3.");
+    helpText(page, " - I have the 25: I have the 2 and the 3.");
+    helpText(page, " - Busso: I have the 3. Ribusso: I have the 2.");
+    helpText(page,
+             " - Volo, one more card, two, three, striscio lungo: how many low "
+             "cards I still have.");
+    helpText(page, " - Piombo, 1, 2 or 3 suits: how many suits I do not have.");
+    helpParagraph(page);
+    helpText(page,
+             "The match goal is 41 points. If a team reaches it with the good "
+             "games after the first trick, the match ends at once.");
+    pages.push_back(page);
+
+    page = HelpPage();
     page.Title = "About Tressette";
     helpText(page, "Author: Igor Sarzi Sartori");
     helpText(page, "Web: invido.it");
@@ -256,7 +296,8 @@ static void fncBind_GetHelpPagesTressetteITA(void*,
     helpParagraph(page);
     helpText(page,
              "Nelle opzioni si possono cambiare i nomi dei giocatori, il "
-             "mazzo, i punti della partita e si possono togliere le accuse.");
+             "mazzo, i punti della partita, la variante e si possono togliere "
+             "le accuse.");
     pages.push_back(page);
 
     page = HelpPage();
@@ -333,6 +374,45 @@ static void fncBind_GetHelpPagesTressetteITA(void*,
              "sto giocando.");
     helpParagraph(page);
     helpText(page, "Anche gli avversari sentono i segnali.");
+    pages.push_back(page);
+
+    page = HelpPage();
+    page.Title = "Varianti (1/2)";
+    helpText(page,
+             "La variante si sceglie nelle opzioni e cambia i segnali. I "
+             "segnali delle pagine precedenti sono quelli di Breda Cisoni, che "
+             "si possono sempre mandare. Nelle altre varianti compaiono solo i "
+             "segnali veri per la carta selezionata.");
+    helpParagraph(page);
+    helpText(page,
+             "Neutrale: busso (solo chi gioca per primo nella mano), volo, "
+             "liscio (ho una carta più bassa dello stesso seme).");
+    helpParagraph(page);
+    helpText(page,
+             "Chitarrella: segnala solo chi gioca per primo nella mano. Busso, "
+             "piombo (non ho altre carte di questo seme), striscio (come "
+             "liscio), striscio lungo (ho almeno tre carte di questo seme).");
+    pages.push_back(page);
+
+    page = HelpPage();
+    page.Title = "Varianti (2/2)";
+    helpText(page,
+             "Romana: segnala solo chi gioca per primo nella mano, e non "
+             "ripete lo stesso segnale nello stesso seme.");
+    helpNewLine(page);
+    helpText(page, " - La meglio: ho l'asso con il 2 o il 3.");
+    helpText(page, " - Voglio il 25: ho l'asso, mi servono il 2 e il 3.");
+    helpText(page, " - Ho il 25: ho il 2 e il 3.");
+    helpText(page, " - Busso: ho il 3. Ribusso: ho il 2.");
+    helpText(page,
+             " - Volo, un'altra carta, altre due, altre tre, striscio lungo: "
+             "quante carte basse mi restano.");
+    helpText(page,
+             " - Piombo a un palo, a due, a tre: quanti semi mi mancano.");
+    helpParagraph(page);
+    helpText(page,
+             "La partita è ai 41 punti. Se dopo la prima mano una coppia li "
+             "raggiunge con le accuse, la partita finisce subito.");
     pages.push_back(page);
 
     page = HelpPage();

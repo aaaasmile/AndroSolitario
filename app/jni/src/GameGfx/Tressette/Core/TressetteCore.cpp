@@ -5,6 +5,7 @@
 #include "AlgSupport.h"
 #include "GameActionReplayer.h"
 #include "Mazzo.h"
+#include "SignalRules.h"
 
 using namespace tressette;
 
@@ -13,6 +14,7 @@ TressetteCore::TressetteCore() {
     _p_Mazzo = NULL;
     _p_GameActionReplayer = NULL;
     _isGoodGamesEnabled = true;
+    _isCardBound = false;
 }
 
 TressetteCore::~TressetteCore() {}
@@ -121,6 +123,7 @@ void TressetteCore::resetStates() {
     _partita.Reset();
     _giocata.Reset();
     _mano.Reset();
+    _isCardBound = false;
 }
 
 LPErrInApp TressetteCore::NewMatch() {
@@ -137,12 +140,13 @@ LPErrInApp TressetteCore::NewMatch() {
                                      numPlayers);
     }
 
-    GameActionReplayer::MatchData matchData = {NOT_VALID_INDEX, 0};
+    GameActionReplayer::MatchData matchData = {NOT_VALID_INDEX, 0, VR_BREDA};
     if (_p_GameActionReplayer != NULL) {
         LPErrInApp error = _p_GameActionReplayer->GetMatchData(matchData);
         if (error != NULL) {
             return error;
         }
+        SetVariant(matchData.variant);
     }
 
     _vctAlgPlayer.clear();
@@ -158,6 +162,7 @@ LPErrInApp TressetteCore::NewMatch() {
         pAlg->ALG_SetOpponentIndex((i + 3) % NUM_PLAYERS);
         pAlg->ALG_SetAssociateIndex((i + 2) % NUM_PLAYERS);
         pAlg->ALG_SetLevel(pPlayer->GetLevel());
+        pAlg->ALG_SetVariant(GetVariant());
         _vctAlgPlayer.push_back(pAlg);
     }
 
@@ -207,6 +212,7 @@ void TressetteCore::PartitaStarted(Uint8 playerStartIx) {
     invjson::Value::Object details;
     details["Player"] = invjson::Value(static_cast<int>(playerStartIx));
     details["ScoreGoal"] = invjson::Value(_matchStateWithScore.GetScoreGoal());
+    details["Variant"] = invjson::Value(static_cast<int>(GetVariant()));
     _gameActionRecorder.RecordAction("Engine", "MatchStarted", details);
 
     for (I_ALG_Player* pAlg : _vctAlgPlayer) {
@@ -299,6 +305,7 @@ LPErrInApp TressetteCore::Giocata_Start(Uint8 playerStartIx) {
         VCT_CARDSPEC& vctCards = _vctCardsInHand[playerIx];
         vctCards.clear();
         _vctDeclared[playerIx].clear();
+        _vctSaid[playerIx].clear();
 
         invjson::Value dealtCards = invjson::Value::MakeArray();
         CardSpec card;
@@ -415,10 +422,12 @@ bool TressetteCore::PlayCard(Uint8 playerIx, const CardSpec& cardSpec) {
     TRACE_DEBUG("[TressetteCore] PlayCard, player %d, card: %s\n", playerIx,
                 cardPlayed.GetName().c_str());
     if (!_mano.IsOnTurn(playerIx) || !IsCardAdmitted(playerIx, cardPlayed) ||
+        (_isCardBound && _cardBound != cardPlayed) ||
         !_mano.Player_PlayACard(playerIx)) {
         return false;
     }
 
+    _isCardBound = false;
     _p_PlayersOnTable->SwitchToNextPlayer();
     _matchStateWithScore.PlayerPlay(playerIx, cardPlayed);
     removeCard(playerIx, cardPlayed);
@@ -471,30 +480,59 @@ bool TressetteCore::DeclareGoodGame(Uint8 playerIx, eDeclGoodGame goodGame,
     return true;
 }
 
+// Only Romana has this rule
+bool TressetteCore::isSignalRepeated(Uint8 playerIx, eSayPlayer eSay,
+                                     const CardSpec& cardToPlay) const {
+    if (GetVariant() != VR_ROMANA) {
+        return false;
+    }
+    const Uint8 suitIx = SignalRules::GetSuitIxOfSignal(eSay, cardToPlay);
+    for (const SignalSaid& said : _vctSaid[playerIx]) {
+        if (said.eSay == eSay && said.suitIx == suitIx) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void TressetteCore::GetAdmittedCommands(VCT_COMMANDS& vct_Commands,
-                                        Uint8 playerIx) {
+                                        Uint8 playerIx,
+                                        const CardSpec& cardToPlay) {
     vct_Commands.clear();
     // In the last trick a signal is useless
     if (!_mano.IsSayAdmitted(playerIx) ||
-        _matchStateWithScore.GetManoRound() >= NUM_HANDS - 1) {
+        _matchStateWithScore.GetManoRound() >= NUM_HANDS - 1 ||
+        !IsCardAdmitted(playerIx, cardToPlay)) {
         return;
     }
-    vct_Commands = {SP_BUSSO_LAMIGLIORE,   SP_VOLO,
-                    SP_STRISCIO_NEHOTANTE, SP_PUNTO_ANCORAUNA,
-                    SP_VIA_DAQUESTOGIOCO,  SP_HO_ILTRE,
-                    SP_HO_ILDUE,           SP_HO_ASSO};
+    const VCT_CARDPLAYED& vctOnTrick = _matchStateWithScore.GetCardsOnTrick();
+    const CardSpec* pFirstCard =
+        vctOnTrick.empty() ? NULL : &vctOnTrick.front().cardSpec;
+    VCT_COMMANDS vctSignals;
+    SignalRules::GetSignals(GetVariant(), _vctCardsInHand[playerIx], cardToPlay,
+                            pFirstCard, vctSignals);
+    for (eSayPlayer eSay : vctSignals) {
+        if (!isSignalRepeated(playerIx, eSay, cardToPlay)) {
+            vct_Commands.push_back(eSay);
+        }
+    }
 }
 
-bool TressetteCore::Say(Uint8 playerIx, eSayPlayer eSay) {
-    TRACE_DEBUG("[TressetteCore] Say, player %d: %s\n", playerIx,
-                GeteSayPlayerToString(eSay));
+bool TressetteCore::Say(Uint8 playerIx, eSayPlayer eSay,
+                        const CardSpec& cardToPlay) {
+    TRACE_DEBUG("[TressetteCore] Say, player %d: %s, card: %s\n", playerIx,
+                GeteSayPlayerToString(eSay), cardToPlay.GetName().c_str());
     VCT_COMMANDS vctAdmitted;
-    GetAdmittedCommands(vctAdmitted, playerIx);
+    GetAdmittedCommands(vctAdmitted, playerIx, cardToPlay);
     if (std::find(vctAdmitted.begin(), vctAdmitted.end(), eSay) ==
             vctAdmitted.end() ||
         !_mano.Player_Say(playerIx)) {
         return false;
     }
+    _isCardBound = true;
+    _cardBound = cardToPlay;
+    _vctSaid[playerIx].push_back(
+        {eSay, SignalRules::GetSuitIxOfSignal(eSay, cardToPlay)});
 
     invjson::Value::Object details;
     details["Player"] = invjson::Value(static_cast<int>(playerIx));

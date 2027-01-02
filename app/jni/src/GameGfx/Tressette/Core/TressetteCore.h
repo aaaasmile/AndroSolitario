@@ -29,11 +29,16 @@ class TressetteCore : public I_CORE_Game {
     void SetRecordingLocation(const std::string& directory,
                               const std::string& gameName);
     void SetRandomSeed(int val);
+    // Used from the next NewMatch
+    void SetVariant(eVariant variant) {
+        _matchStateWithScore.SetVariant(variant);
+    }
+    eVariant GetVariant() const { return _matchStateWithScore.GetVariant(); }
     void SetGoodGamesEnabled(bool isEnabled) {
         _isGoodGamesEnabled = isEnabled;
     }
-    // The matches take first player, goal and decks from the recording. The
-    // replayer must live longer than the core
+    // The matches take first player, goal, variant and decks from the
+    // recording. The replayer must live longer than the core
     void SetGameActionReplayer(GameActionReplayer& replayer) {
         _p_GameActionReplayer = &replayer;
     }
@@ -69,13 +74,21 @@ class TressetteCore : public I_CORE_Game {
     virtual bool PlayCard(Uint8 playerIx, const CardSpec& cardSpec);
     virtual bool DeclareGoodGame(Uint8 playerIx, eDeclGoodGame goodGame,
                                  Uint8 suitIx);
-    virtual bool Say(Uint8 playerIx, eSayPlayer eSay);
-    virtual void GetAdmittedCommands(VCT_COMMANDS& vct_Commands,
-                                     Uint8 playerIx);
+    virtual bool Say(Uint8 playerIx, eSayPlayer eSay,
+                     const CardSpec& cardToPlay);
+    virtual void GetAdmittedCommands(VCT_COMMANDS& vct_Commands, Uint8 playerIx,
+                                     const CardSpec& cardToPlay);
     virtual void AbandonGame(Uint8 playerIx);
     // interface I_CORE_Game - end
 
    private:
+    struct SignalSaid {
+        eSayPlayer eSay;
+        Uint8 suitIx;
+    };
+
+    bool isSignalRepeated(Uint8 playerIx, eSayPlayer eSay,
+                          const CardSpec& cardToPlay) const;
     void removeCard(Uint8 playerIx, const CardSpec& cardSpec);
     LPErrInApp prepareDeck(Uint8 playerStartIx);
     void resetStates();
@@ -102,6 +115,11 @@ class TressetteCore : public I_CORE_Game {
     std::vector<I_ALG_Player*> _vctAlgPlayer;
     VCT_CARDSPEC _vctCardsInHand[NUM_PLAYERS];
     VCT_GOODGAMEDETAIL _vctDeclared[NUM_PLAYERS];
+    // Signals of each player in the giocata
+    std::vector<SignalSaid> _vctSaid[NUM_PLAYERS];
+    // After a signal the player on turn can play only this card
+    bool _isCardBound;
+    CardSpec _cardBound;
 };
 
 }  // namespace tressette

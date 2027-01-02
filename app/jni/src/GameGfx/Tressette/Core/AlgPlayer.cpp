@@ -4,6 +4,7 @@
 
 #include "AlgSupport.h"
 #include "SearchAlpha/AlgABSolver.h"
+#include "SignalRules.h"
 
 using namespace tressette;
 
@@ -18,7 +19,8 @@ AlgPlayer::AlgPlayer() {
     _numTricksPlayed = 0;
     _trickStartIx = NOT_VALID_INDEX;
     _level = STANDARD;
-    _isPartnerBusso = false;
+    _variant = VR_BREDA;
+    _isBestCardAsked = false;
     std::fill(_vctHasNapola, _vctHasNapola + NUM_SUITS, false);
 }
 
@@ -36,6 +38,8 @@ void AlgPlayer::ALG_SetAssociateIndex(Uint8 playerIx) {}
 
 void AlgPlayer::ALG_SetLevel(eGameLevel level) { _level = level; }
 
+void AlgPlayer::ALG_SetVariant(eVariant variant) { _variant = variant; }
+
 void AlgPlayer::ALG_NewMatch(int numPlayers) {}
 
 void AlgPlayer::ALG_NewGiocata(const VCT_CARDSPEC& vctCards,
@@ -43,7 +47,7 @@ void AlgPlayer::ALG_NewGiocata(const VCT_CARDSPEC& vctCards,
     _vctMyCards = vctCards;
     _vctCardsOnTrick.clear();
     _numTricksPlayed = 0;
-    _isPartnerBusso = false;
+    _isBestCardAsked = false;
     _hiddenHands.NewGiocata(_myIndex, vctCards);
     for (int suit = 0; suit < NUM_SUITS; suit++) {
         _vctHasNapola[suit] =
@@ -73,14 +77,23 @@ void AlgPlayer::ALG_PLayerDeclareGoodGame(Uint8 playerIx,
 
 void AlgPlayer::ALG_PlayerHasSaid(Uint8 playerIx, eSayPlayer eSay) {
     const int partnerIx = (_myIndex + 2) % NUM_PLAYERS;
-    if (playerIx == partnerIx && eSay == SP_BUSSO_LAMIGLIORE) {
-        _isPartnerBusso = true;
+    if (playerIx != partnerIx) {
+        return;
+    }
+    switch (eSay) {
+        case SP_BUSSO_LAMIGLIORE:
+        case SP_LAMIGLIORE:
+        case SP_VOGLIO_ILVENTICINQUE:
+            _isBestCardAsked = true;
+            break;
+        default:
+            break;
     }
 }
 
 void AlgPlayer::ALG_ManoEnd(I_MatchScore* pScore) {
     _vctCardsOnTrick.clear();
-    _isPartnerBusso = false;
+    _isBestCardAsked = false;
     _numTricksPlayed++;
 }
 
@@ -282,7 +295,7 @@ CardSpec AlgPlayer::chooseOpening() const {
 bool AlgPlayer::chooseNextCard(CardSpec& card) const {
     const VCT_CARDSPEC vctSuit =
         cardsOfSuit(_vctCardsOnTrick.front().GetSuit());
-    if (_isPartnerBusso && !vctSuit.empty()) {
+    if (_isBestCardAsked && !vctSuit.empty()) {
         card = strongestCard(vctSuit);
         return true;
     }
@@ -359,7 +372,7 @@ CardSpec AlgPlayer::searchBestCard() const {
     return vctTotals[best].card;
 }
 
-eSayPlayer AlgPlayer::chooseSignal(const CardSpec& cardToPlay) const {
+eSayPlayer AlgPlayer::chooseBredaSignal(const CardSpec& cardToPlay) const {
     const VCT_CARDSPEC vctSameSuit = cardsOfSuit(cardToPlay.GetSuit());
     if (vctSameSuit.size() == 1) {
         return SP_VOLO;
@@ -387,12 +400,32 @@ eSayPlayer AlgPlayer::chooseSignal(const CardSpec& cardToPlay) const {
     }
 }
 
+bool AlgPlayer::chooseSignal(const VCT_COMMANDS& vctAdmitted,
+                             const CardSpec& cardToPlay,
+                             eSayPlayer& eSay) const {
+    if (_variant == VR_BREDA) {
+        eSay = chooseBredaSignal(cardToPlay);
+        return std::find(vctAdmitted.begin(), vctAdmitted.end(), eSay) !=
+               vctAdmitted.end();
+    }
+    // The most important one comes first
+    for (eSayPlayer admitted : vctAdmitted) {
+        // Always offered to the first player, but it asks for the best card
+        if (admitted == SP_BUSSO_LAMIGLIORE &&
+            !SignalRules::IsLaMeglio(_vctMyCards, cardToPlay)) {
+            continue;
+        }
+        eSay = admitted;
+        return true;
+    }
+    return false;
+}
+
 void AlgPlayer::signal(const CardSpec& cardToPlay) {
     VCT_COMMANDS vctAdmitted;
-    _p_CoreGame->GetAdmittedCommands(vctAdmitted, _myIndex);
-    const eSayPlayer eSay = chooseSignal(cardToPlay);
-    if (std::find(vctAdmitted.begin(), vctAdmitted.end(), eSay) !=
-        vctAdmitted.end()) {
-        _p_CoreGame->Say(_myIndex, eSay);
+    _p_CoreGame->GetAdmittedCommands(vctAdmitted, _myIndex, cardToPlay);
+    eSayPlayer eSay = SP_VOLO;
+    if (chooseSignal(vctAdmitted, cardToPlay, eSay)) {
+        _p_CoreGame->Say(_myIndex, eSay, cardToPlay);
     }
 }

@@ -5,7 +5,7 @@
 
 using namespace tressette;
 
-// Accepts everything and keeps the last card
+// Accepts everything and keeps the last card and the last signal
 class TableCore : public I_CORE_Game {
    public:
     virtual bool PlayCard(Uint8, const CardSpec& card) {
@@ -13,13 +13,21 @@ class TableCore : public I_CORE_Game {
         return true;
     }
     virtual bool DeclareGoodGame(Uint8, eDeclGoodGame, Uint8) { return true; }
-    virtual bool Say(Uint8, eSayPlayer) { return true; }
-    virtual void GetAdmittedCommands(VCT_COMMANDS& vctCommands, Uint8) {
-        vctCommands.clear();
+    virtual bool Say(Uint8, eSayPlayer eSay, const CardSpec& card) {
+        vctSaid.push_back(eSay);
+        cardSaid = card;
+        return true;
+    }
+    virtual void GetAdmittedCommands(VCT_COMMANDS& vctCommands, Uint8,
+                                     const CardSpec&) {
+        vctCommands = vctAdmitted;
     }
     virtual void AbandonGame(Uint8) {}
 
     CardSpec cardPlayed;
+    CardSpec cardSaid;
+    VCT_COMMANDS vctAdmitted;
+    VCT_COMMANDS vctSaid;
 };
 
 static CardSpec cardOf(eSUIT suit, int number) {
@@ -119,6 +127,70 @@ static void testAnswerToBusso() {
     assert(other.core.cardPlayed.GetPoints() == 0);
 }
 
+static void testAnswerInRomana() {
+    const eSayPlayer vctAsking[] = {SP_LAMIGLIORE, SP_VOGLIO_ILVENTICINQUE};
+    for (eSayPlayer eSay : vctAsking) {
+        PlayerAtTable t(g_MixedHand);
+        t.player.ALG_PlayerHasSaid(2, eSay);
+        t.player.ALG_PlayerHasPlayed(2, cardOf(COPPE, 6));
+        t.player.ALG_PlayerHasPlayed(3, cardOf(COPPE, 3));
+        assert(t.isPlaying(cardOf(COPPE, 2)));
+    }
+    // It does not ask for the best card: the trick is lost
+    PlayerAtTable t(g_MixedHand);
+    t.player.ALG_PlayerHasSaid(2, SP_BUSSO_ILTRE);
+    t.player.ALG_PlayerHasPlayed(1, cardOf(COPPE, 3));
+    t.player.ALG_PlayerHasPlayed(2, cardOf(COPPE, 6));
+    t.player.ALG_PlayerHasPlayed(3, cardOf(COPPE, 7));
+    LPErrInApp error = t.player.ALG_HaveToPlay();
+    assert(error == NULL);
+    assert(t.core.cardPlayed.GetPoints() == 0);
+}
+
+// Signals of the opening of the giocata
+static VCT_COMMANDS signalsWith(eVariant variant, const VCT_CARDSPEC& vctCards,
+                                const CardSpec& expectedCard,
+                                const VCT_COMMANDS& vctAdmitted) {
+    PlayerAtTable t(vctCards);
+    t.player.ALG_SetVariant(variant);
+    t.core.vctAdmitted = vctAdmitted;
+    const bool isExpected = t.isPlaying(expectedCard);
+    assert(isExpected);
+    assert(t.core.vctSaid.empty() || t.core.cardSaid == expectedCard);
+    return t.core.vctSaid;
+}
+
+static void testChooseSignal() {
+    // It opens with the 6 of denari from asso, 3, 6 and 5
+    const VCT_CARDSPEC vctLaMeglio = {cardOf(DENARI, 1), cardOf(DENARI, 3),
+                                      cardOf(DENARI, 5), cardOf(DENARI, 6),
+                                      cardOf(COPPE, 1),  cardOf(COPPE, 4),
+                                      cardOf(COPPE, 10), cardOf(SPADE, 4),
+                                      cardOf(SPADE, 5),  cardOf(BASTONI, 10)};
+    const CardSpec six = cardOf(DENARI, 6);
+    // The same without the 3
+    VCT_CARDSPEC vctOnlyAsso = vctLaMeglio;
+    vctOnlyAsso[1] = cardOf(DENARI, 4);
+
+    const VCT_COMMANDS vctAdmitted = {SP_BUSSO_LAMIGLIORE,
+                                      SP_STRISCIO_NEHOTANTE,
+                                      SP_LISCIO_NEHOANCORAPIUBASSE};
+    assert(signalsWith(VR_CHITARELLA, vctLaMeglio, six, vctAdmitted) ==
+           VCT_COMMANDS({SP_BUSSO_LAMIGLIORE}));
+    assert(signalsWith(VR_CHITARELLA, vctOnlyAsso, six, vctAdmitted) ==
+           VCT_COMMANDS({SP_STRISCIO_NEHOTANTE}));
+    assert(signalsWith(VR_NEUTRA, vctOnlyAsso, six, {SP_BUSSO_LAMIGLIORE})
+               .empty());
+    assert(signalsWith(VR_ROMANA, vctOnlyAsso, six,
+                       {SP_VOGLIO_ILVENTICINQUE, SP_PIOMBO_UNPALO}) ==
+           VCT_COMMANDS({SP_VOGLIO_ILVENTICINQUE}));
+    assert(signalsWith(VR_ROMANA, vctOnlyAsso, six, {}).empty());
+    // Breda has its own rule: the best card that stays in the hand
+    assert(signalsWith(VR_BREDA, vctLaMeglio, six,
+                       {SP_BUSSO_LAMIGLIORE, SP_HO_ILTRE}) ==
+           VCT_COMMANDS({SP_HO_ILTRE}));
+}
+
 static void testAssoToPartner() {
     // Last to play, the partner takes
     PlayerAtTable last(g_MixedHand);
@@ -152,6 +224,8 @@ void testAlgPlayer() {
     std::cout << "Running AlgPlayer tests..." << std::endl;
     testOpening();
     testAnswerToBusso();
+    testAnswerInRomana();
+    testChooseSignal();
     testAssoToPartner();
     testNothingToPlay();
     std::cout << "AlgPlayer tests PASSED" << std::endl;

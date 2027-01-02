@@ -12,9 +12,11 @@ class I_CORE_Game {
     virtual bool PlayCard(Uint8 playerIx, const CardSpec& cardSpec) = 0;
     virtual bool DeclareGoodGame(Uint8 playerIx, eDeclGoodGame goodGame,
                                  Uint8 suitIx) = 0;
-    virtual bool Say(Uint8 playerIx, eSayPlayer eSay) = 0;
-    virtual void GetAdmittedCommands(VCT_COMMANDS& vct_Commands,
-                                     Uint8 playerIx) = 0;
+    // cardToPlay is the card that the player plays after the signal
+    virtual bool Say(Uint8 playerIx, eSayPlayer eSay,
+                     const CardSpec& cardToPlay) = 0;
+    virtual void GetAdmittedCommands(VCT_COMMANDS& vct_Commands, Uint8 playerIx,
+                                     const CardSpec& cardToPlay) = 0;
     virtual void AbandonGame(Uint8 playerIx) = 0;
 };
 
@@ -41,6 +43,7 @@ class I_ALG_Player {
     virtual void ALG_SetOpponentIndex(Uint8 playerIx) = 0;
     virtual void ALG_SetAssociateIndex(Uint8 playerIx) = 0;
     virtual void ALG_SetLevel(eGameLevel level) = 0;
+    virtual void ALG_SetVariant(eVariant variant) = 0;
     virtual void ALG_NewMatch(int numPlayers) = 0;
     virtual void ALG_NewGiocata(const VCT_CARDSPEC& vctCards,
                                 Uint8 playerStartIx) = 0;

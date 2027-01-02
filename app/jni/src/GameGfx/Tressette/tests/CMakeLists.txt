@@ -36,6 +36,7 @@ set(TEST_IMPL_SOURCES
     ${TEST_TRESSETTE_DIR}/Core/SearchAlpha/AlgABSolver.cpp
     ${TEST_TRESSETTE_DIR}/Core/SearchAlpha/Hand.cpp
     ${TEST_TRESSETTE_DIR}/Core/SearchAlpha/StateAB.cpp
+    ${TEST_TRESSETTE_DIR}/Core/SignalRules.cpp
     ${TEST_TRESSETTE_DIR}/Core/TressetteCore.cpp
     ${TEST_APP_DIR}/ErrorInfo.cpp
     ${TEST_APP_DIR}/../UnixSys/UnixsysTrace.cpp
@@ -51,6 +52,7 @@ set(TEST_SOURCES
     test_algsupport.cpp
     test_searchalpha.cpp
     test_algplayer.cpp
+    test_signalrules.cpp
     test_mano.cpp
     test_giocata.cpp
     test_score.cpp

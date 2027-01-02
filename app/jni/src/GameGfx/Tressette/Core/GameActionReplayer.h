@@ -6,13 +6,15 @@
 #include <vector>
 
 #include "../../../Lib/Json/Json.h"
+#include "CardSpec.h"
 #include "ErrorInfo.h"
 #include "TressetteCoreDef.h"
 
 namespace tressette {
 
 // Reads a file of GameActionRecorder. The core takes from it the first player,
-// the goal and the decks, AlgPlayerAuto the actions of the players.
+// the goal, the variant and the decks, AlgPlayerAuto the actions of the
+// players.
 class GameActionReplayer {
    public:
     struct PlayerAction {
@@ -36,6 +38,8 @@ class GameActionReplayer {
     struct MatchData {
         Uint8 playerStartIx;
         int scoreGoal;
+        // Breda in the old recordings, that do not have it
+        eVariant variant;
     };
 
     GameActionReplayer();
@@ -48,6 +52,8 @@ class GameActionReplayer {
     // Error if the next action is missing or belongs to another player. The
     // action stays the next one until ConsumePlayerAction
     LPErrInApp PeekPlayerAction(Uint8 playerIx, PlayerAction& action) const;
+    // The next card of the player: a recorded signal does not have its card
+    LPErrInApp PeekNextCard(Uint8 playerIx, CardSpec& card) const;
     void ConsumePlayerAction();
     // All the decks and all the actions have been used
     bool IsComplete() const;

@@ -148,14 +148,16 @@ static victoryInfo g_victoryInfo;
 
 static void victoryInfo_Reset(LPvictoryInfo self) { *self = victoryInfo(); }
 
-static Languages::eStringID sayToStringId(eSayPlayer eSay) {
+// The same signal can have another name in another variant
+static Languages::eStringID sayToStringId(eSayPlayer eSay, eVariant variant) {
     switch (eSay) {
         case SP_VOLO:
             return Languages::ID_TRE_VOLO;
         case SP_BUSSO_LAMIGLIORE:
             return Languages::ID_TRE_BUSSO;
         case SP_STRISCIO_NEHOTANTE:
-            return Languages::ID_TRE_STRISCIO;
+            return variant == VR_BREDA ? Languages::ID_TRE_STRISCIO
+                                       : Languages::ID_TRE_STRISCIOLUNGO;
         case SP_PUNTO_ANCORAUNA:
             return Languages::ID_TRE_PUNTO;
         case SP_VIA_DAQUESTOGIOCO:
@@ -166,6 +168,35 @@ static Languages::eStringID sayToStringId(eSayPlayer eSay) {
             return Languages::ID_TRE_HOILDUE;
         case SP_HO_ASSO:
             return Languages::ID_TRE_HOLASSO;
+        case SP_LISCIO_NEHOANCORAPIUBASSE:
+            return variant == VR_CHITARELLA ? Languages::ID_TRE_STRISCIO
+                                            : Languages::ID_TRE_LISCIO;
+        case SP_PIOMBO:
+            return Languages::ID_TRE_PIOMBO;
+        case SP_LAMIGLIORE:
+            return Languages::ID_TRE_LAMEGLIO;
+        case SP_VOGLIO_ILVENTICINQUE:
+            return Languages::ID_TRE_VOGLIO25;
+        case SP_HO_ILVENTICINQUE:
+            return Languages::ID_TRE_HO25;
+        case SP_BUSSO_ILTRE:
+            return Languages::ID_TRE_BUSSO;
+        case SP_RIBUSSO_ILDUE:
+            return Languages::ID_TRE_RIBUSSO;
+        case SP_ALTRA_CARTA:
+            return Languages::ID_TRE_ALTRACARTA;
+        case SP_ALTRE_DUE:
+            return Languages::ID_TRE_ALTREDUE;
+        case SP_ALTRE_TRE:
+            return Languages::ID_TRE_ALTRETRE;
+        case SP_ALTRE_LUNGO:
+            return Languages::ID_TRE_STRISCIOLUNGO;
+        case SP_PIOMBO_UNPALO:
+            return Languages::ID_TRE_PIOMBO1;
+        case SP_PIOMBO_DUEPALI:
+            return Languages::ID_TRE_PIOMBO2;
+        case SP_PIOMBO_TREPALI:
+            return Languages::ID_TRE_PIOMBO3;
     }
     SDL_assert(0);
     return Languages::ID_TRE_BUSSO;
@@ -277,10 +308,12 @@ TressetteGfx::TressetteGfx() {
     _playerGuiIndex = PLAYER_ME;
     _playerWithMarkup = NOT_VALID_INDEX;
     _isPlayerCanPlay = false;
+    _variant = VR_BREDA;
     for (int i = 0; i < NUMOFBUTTON; i++) {
         _vctBtCmd[i] = NULL;
         _vctCmdSay[i] = SP_VOLO;
     }
+    _rctCmds = {0, 0, 0, 0};
     _lastMousePt = {-1, -1};
     _p_BtQuit = NULL;
     _p_BtNewGame = NULL;
@@ -639,18 +672,24 @@ void TressetteGfx::initButton(ButtonGfx** ppButton, const SDL_Rect& rct,
     (*ppButton)->SetVisibleState(ButtonGfx::VISIBLE);
 }
 
-LPErrInApp TressetteGfx::initButtons() {
+// Breda has 8 signals, the other variants at most 3 but with longer texts
+void TressetteGfx::initCmds() {
     const int spacing = 10;
-    const int buttonsPerRow = 4;
     const bool isPortrait = _p_Screen->h > _p_Screen->w;
+    const bool isBreda = _variant == VR_BREDA;
+    const int buttonsPerRow = isBreda ? 4 : 3;
 
-    SDL_Rect rct = {0, 0, isPortrait ? 160 : 124, 34};
+    SDL_Rect rct = {0, 0, 170, 34};
+    if (isBreda) {
+        rct.w = isPortrait ? 160 : 124;
+    }
     const int rowWidth = buttonsPerRow * (rct.w + spacing) - spacing;
     const int firstX = (_p_Screen->w - rowWidth) / 2;
     const int firstY = isPortrait
                            ? _vctHandPos[PLAYER1].y + _cardHeight + 12
                            : _vctHandPos[PLAYER1].y - selectedCardRaise() -
                                  2 * (rct.h + spacing);
+    _rctCmds = {firstX, firstY, rowWidth, rct.h};
     ClickCb cbCmd = prepClickCmdCb();
     for (int i = 0; i < NUMOFBUTTON; i++) {
         rct.x = firstX + (i % buttonsPerRow) * (rct.w + spacing);
@@ -662,7 +701,14 @@ LPErrInApp TressetteGfx::initButtons() {
         _vctBtCmd[i]->SetNormalTextColor(GFX_UTIL_COLOR::White);
     }
     hideCmds();
+}
 
+LPErrInApp TressetteGfx::initButtons() {
+    const int spacing = 10;
+    const bool isPortrait = _p_Screen->h > _p_Screen->w;
+    initCmds();
+
+    SDL_Rect rct = {0, 0, 0, 34};
     const int fullscreenWidth = 60;
     rct.w = 130;
     rct.y = isPortrait ? _p_Screen->h - 50 : _p_Screen->h - 44;
@@ -703,7 +749,8 @@ LPErrInApp TressetteGfx::Show() {
 
 LPErrInApp TressetteGfx::startNewMatch() {
     resetPendingActions();
-    hideCmds();
+    _variant = TressetteSettings::GetVariant();
+    initCmds();
     _playerWithMarkup = NOT_VALID_INDEX;
     for (int i = 0; i < NUM_PLAYERS; i++) {
         for (int j = 0; j < NUM_CARDS_HAND; j++) {
@@ -735,6 +782,7 @@ LPErrInApp TressetteGfx::startNewMatch() {
     _p_TressetteCore->Init(&_playersOnTable, &_mazzo);
     _p_TressetteCore->SetGoodGamesEnabled(
         TressetteSettings::IsGoodGamesEnabled());
+    _p_TressetteCore->SetVariant(_variant);
     _p_MatchStateWithScore = _p_TressetteCore->GetMatchStateWithScoreInstance();
     _p_MatchStateWithScore->SetScoreGoal(TressetteSettings::GetScoreGoal());
     return _p_TressetteCore->NewMatch();
@@ -1343,9 +1391,27 @@ void TressetteGfx::drawButtons() {
     for (int i = 0; i < NUMOFBUTTON; i++) {
         _vctBtCmd[i]->DrawButton(_p_Screen);
     }
+    drawCmdsHint();
     _p_BtQuit->DrawButton(_p_Screen);
     _p_BtNewGame->DrawButton(_p_Screen);
     _p_BtToggleFullscreen->DrawButton(_p_Screen);
+}
+
+void TressetteGfx::drawCmdsHint() {
+    if (_cmdsHint.empty()) {
+        return;
+    }
+    int tx = 0;
+    int ty = 0;
+    TTF_GetStringSize(_p_FontMedium, _cmdsHint.c_str(), 0, &tx, &ty);
+    const int width = tx + 20;
+    const int centerX = _rctCmds.x + _rctCmds.w / 2;
+    GFX_UTIL::FillRect(_p_Screen, centerX - width / 2, _rctCmds.y, width,
+                       _rctCmds.h,
+                       SDL_MapRGB(SDL_GetPixelFormatDetails(_p_Screen->format),
+                                  NULL, 10, 21, 14));
+    drawCenteredText(_cmdsHint, centerX, _rctCmds.y + (_rctCmds.h - ty) / 2,
+                     _p_FontMedium, GFX_UTIL_COLOR::White);
 }
 
 void TressetteGfx::renderPlayerName(Uint8 playerIx) {
@@ -1665,22 +1731,39 @@ void TressetteGfx::clearBalloons() {
 }
 
 void TressetteGfx::enableCmds() {
+    SDL_assert(_selectedCardIx >= 0);
     VCT_COMMANDS vctCommands;
-    _p_CoreGame->GetAdmittedCommands(vctCommands, _playerGuiIndex);
+    _p_CoreGame->GetAdmittedCommands(vctCommands, _playerGuiIndex,
+                                     _vctPlayerCardSpecs[_selectedCardIx]);
     SDL_assert(vctCommands.size() <= NUMOFBUTTON);
     hideCmds();
     for (size_t i = 0; i < vctCommands.size() && i < NUMOFBUTTON; i++) {
         _vctCmdSay[i] = vctCommands[i];
         _vctBtCmd[i]->SetButtonText(
-            getString(sayToStringId(vctCommands[i])).c_str());
+            getString(sayToStringId(vctCommands[i], _variant)).c_str());
         _vctBtCmd[i]->Enable(true);
         _vctBtCmd[i]->SetVisibleState(ButtonGfx::VISIBLE);
         // a hidden button does not follow the mouse
         _vctBtCmd[i]->MouseMove(NULL, _lastMousePt);
     }
+    if (vctCommands.empty()) {
+        _cmdsHint = getNoCmdsHint();
+    }
+}
+
+// Breda has no signals only in the last trick, where no variant has them
+std::string TressetteGfx::getNoCmdsHint() const {
+    if (_p_MatchStateWithScore->GetManoRound() >= NUM_HANDS - 1) {
+        return "";
+    }
+    const bool isOnlyFirst = _variant == VR_CHITARELLA || _variant == VR_ROMANA;
+    const bool isFirst = _p_MatchStateWithScore->GetCurrNumCardPlayed() == 0;
+    return getString(isOnlyFirst && !isFirst ? Languages::ID_TRE_HINT_ONLYFIRST
+                                             : Languages::ID_TRE_HINT_NOSIGNAL);
 }
 
 void TressetteGfx::hideCmds() {
+    _cmdsHint.clear();
     for (int i = 0; i < NUMOFBUTTON; i++) {
         _vctBtCmd[i]->Enable(false);
         _vctBtCmd[i]->SetVisibleState(ButtonGfx::INVISIBLE);
@@ -1694,7 +1777,8 @@ void TressetteGfx::ButCmdClicked(int buttonIx) {
     }
     // The core admits a signal only before the card. The signal starts a delay,
     // so the card does not pass from playCard, that waits for the end of it
-    if (_p_CoreGame->Say(_playerGuiIndex, _vctCmdSay[buttonIx])) {
+    if (_p_CoreGame->Say(_playerGuiIndex, _vctCmdSay[buttonIx],
+                         _vctPlayerCardSpecs[_selectedCardIx])) {
         sendCardToCore(_selectedCardIx);
     }
 }
@@ -1803,6 +1887,14 @@ std::string TressetteGfx::getTeamPointsText(Languages::eStringID labelId,
     return buff;
 }
 
+void TressetteGfx::hideAllHands() {
+    for (int i = 0; i < NUM_PLAYERS; i++) {
+        for (int j = 0; j < NUM_CARDS_HAND; j++) {
+            _vctHandCards[i][j].State = CardGfx::CSW_ST_INVISIBLE;
+        }
+    }
+}
+
 // I_ALG_Player interface - start
 void TressetteGfx::ALG_NewGiocata(const VCT_CARDSPEC& vctCards,
                                   Uint8 playerStartIx) {
@@ -1818,11 +1910,9 @@ void TressetteGfx::ALG_NewGiocata(const VCT_CARDSPEC& vctCards,
                   }
                   return a.GetRank() > b.GetRank();
               });
-    for (int i = 0; i < NUM_PLAYERS; i++) {
-        for (int j = 0; j < NUM_CARDS_HAND; j++) {
-            _vctHandCards[i][j].State = CardGfx::CSW_ST_INVISIBLE;
-        }
-        _vctTableCards[i].State = CardGfx::CSW_ST_INVISIBLE;
+    hideAllHands();
+    for (CardGfx& card : _vctTableCards) {
+        card.State = CardGfx::CSW_ST_INVISIBLE;
     }
     for (size_t j = 0; j < vctSorted.size() && j < NUM_CARDS_HAND; j++) {
         _vctPlayerCardSpecs[j] = vctSorted[j];
@@ -1902,7 +1992,9 @@ void TressetteGfx::ALG_PLayerDeclareGoodGame(Uint8 playerIx,
     std::string text = getString(goodGameToStringId(goodGame));
     if (suitIx < NUM_SUITS) {
         if (goodGame != NAPOLETANA) {
-            text += " " + getString(Languages::ID_TRE_GG_SENZA);
+            text += " " + getString(_variant == VR_ROMANA
+                                        ? Languages::ID_TRE_GG_MENO
+                                        : Languages::ID_TRE_GG_SENZA);
         }
         text += " " + getString(suitToStringId(suitIx));
     }
@@ -1914,7 +2006,8 @@ void TressetteGfx::ALG_PlayerHasSaid(Uint8 playerIx, eSayPlayer eSay) {
         // only one signal in a trick
         hideCmds();
     }
-    announce(playerIx, getString(sayToStringId(eSay)), ANNOUNCE_DELAY_MS);
+    announce(playerIx, getString(sayToStringId(eSay, _variant)),
+             ANNOUNCE_DELAY_MS);
 }
 
 void TressetteGfx::ALG_ManoEnd(I_MatchScore* pScore) {
@@ -1942,10 +2035,17 @@ void TressetteGfx::ALG_GiocataEnd(I_MatchScore* pScore) {
     _vctGiocataEndLines.push_back(getString(Languages::ID_INV_GIOCWIN) + " " +
                                   getTeamName(pScore->GetGiocataWinner()));
     _vctGiocataEndLines.push_back(" ");
-    _vctGiocataEndLines.push_back(
-        getTeamPointsText(Languages::ID_TRE_PUNTIGIOCATA, info.points[teamUs],
-                          info.points[teamThem]));
-    if (TressetteSettings::IsGoodGamesEnabled()) {
+    // In Romana the good games can end the match after the first trick: the
+    // other cards are not played
+    const bool isEarlyEnd = pScore->GetManoRound() < NUM_HANDS;
+    if (isEarlyEnd) {
+        hideAllHands();
+    } else {
+        _vctGiocataEndLines.push_back(
+            getTeamPointsText(Languages::ID_TRE_PUNTIGIOCATA,
+                              info.points[teamUs], info.points[teamThem]));
+    }
+    if (isEarlyEnd || TressetteSettings::IsGoodGamesEnabled()) {
         _vctGiocataEndLines.push_back(getTeamPointsText(
             Languages::ID_TRE_PUNTIACCUSE, info.goodGamePoints[teamUs],
             info.goodGamePoints[teamThem]));

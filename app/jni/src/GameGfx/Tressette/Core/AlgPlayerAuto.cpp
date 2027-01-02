@@ -38,9 +38,16 @@ LPErrInApp AlgPlayerAuto::ALG_HaveToPlay() {
 
 bool AlgPlayerAuto::execute(const PlayerAction& action) {
     switch (action.type) {
-        case PlayerAction::Type::Say:
-            return _p_CoreGame->Say(_myIndex,
-                                    static_cast<eSayPlayer>(action.value));
+        case PlayerAction::Type::Say: {
+            CardSpec cardToPlay;
+            LPErrInApp error = _replayer.PeekNextCard(_myIndex, cardToPlay);
+            if (error != NULL) {
+                TRACE("[AlgPlayerAuto] %s\n", error->ErrorText.c_str());
+                return false;
+            }
+            return _p_CoreGame->Say(
+                _myIndex, static_cast<eSayPlayer>(action.value), cardToPlay);
+        }
         case PlayerAction::Type::DeclareGoodGame:
             return _p_CoreGame->DeclareGoodGame(
                 _myIndex, static_cast<eDeclGoodGame>(action.value),

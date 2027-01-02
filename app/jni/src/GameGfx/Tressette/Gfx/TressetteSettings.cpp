@@ -1,6 +1,5 @@
 #include "TressetteSettings.h"
 
-#include "../Core/TressetteCoreDef.h"
 #include "GameSettings.h"
 
 namespace tressette {
@@ -8,6 +7,7 @@ namespace TressetteSettings {
 
 static const char* const g_GoodGamesKey = "GoodGames";
 static const char* const g_ScoreGoalKey = "ScoreGoal";
+static const char* const g_VariantKey = "Variant";
 static const char* const g_PlayerNameKeys[NUM_PLAYERS] = {
     "", "PlayerName2", "PlayerName3", "PlayerName4"};
 static const char* const g_DefaultNames[NUM_PLAYERS] = {"Virginio", "Bombolo",
@@ -73,6 +73,18 @@ void SetScoreGoal(int scoreGoal) {
     setOption(g_ScoreGoalKey, std::to_string(scoreGoal));
 }
 
+// Breda if the option is missing, as in an old settings file
+eVariant GetVariant() {
+    const int variant = SDL_atoi(getOption(g_VariantKey).c_str());
+    return variant >= 0 && variant < NUM_VARIANTS
+               ? static_cast<eVariant>(variant)
+               : VR_BREDA;
+}
+
+void SetVariant(eVariant variant) {
+    setOption(g_VariantKey, std::to_string(static_cast<int>(variant)));
+}
+
 bool IsGoodGamesEnabled() { return getOption(g_GoodGamesKey) != "0"; }
 
 void SetGoodGamesEnabled(bool isEnabled) {
@@ -87,6 +99,7 @@ void SetDefaults() {
         SetPlayerName(i, g_DefaultNames[i]);
     }
     SetScoreGoal(SCORE_GOAL);
+    SetVariant(VR_BREDA);
     SetGoodGamesEnabled(true);
 }
 
@@ -100,6 +113,7 @@ void Validate() {
         SetPlayerName(i, GetPlayerName(i));
     }
     SetScoreGoal(GetScoreGoal());
+    SetVariant(GetVariant());
     SetGoodGamesEnabled(IsGoodGamesEnabled());
 }
 

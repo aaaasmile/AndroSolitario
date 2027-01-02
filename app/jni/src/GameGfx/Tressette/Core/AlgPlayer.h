@@ -20,6 +20,7 @@ class AlgPlayer : public I_ALG_Player {
     virtual void ALG_SetOpponentIndex(Uint8 playerIx);
     virtual void ALG_SetAssociateIndex(Uint8 playerIx);
     virtual void ALG_SetLevel(eGameLevel level);
+    virtual void ALG_SetVariant(eVariant variant);
     virtual void ALG_NewMatch(int numPlayers);
     virtual void ALG_NewGiocata(const VCT_CARDSPEC& vctCards,
                                 Uint8 playerStartIx);
@@ -62,7 +63,9 @@ class AlgPlayer : public I_ALG_Player {
     eSUIT longestSuit(const bool (&isExcluded)[NUM_SUITS]) const;
     CardSpec bestScartino(eSUIT suit) const;
     bool isPartnerTaking() const;
-    eSayPlayer chooseSignal(const CardSpec& cardToPlay) const;
+    eSayPlayer chooseBredaSignal(const CardSpec& cardToPlay) const;
+    bool chooseSignal(const VCT_COMMANDS& vctAdmitted,
+                      const CardSpec& cardToPlay, eSayPlayer& eSay) const;
     void signal(const CardSpec& cardToPlay);
 
    private:
@@ -73,7 +76,9 @@ class AlgPlayer : public I_ALG_Player {
     Uint8 _trickStartIx;
     int _numTricksPlayed;
     eGameLevel _level;
-    bool _isPartnerBusso;
+    eVariant _variant;
+    // The signal of the partner in this trick asks for the best card
+    bool _isBestCardAsked;
     bool _vctHasNapola[NUM_SUITS];
     HiddenHands _hiddenHands;
 };

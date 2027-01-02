@@ -156,6 +156,29 @@ Languages::Languages() {
     _mtxLangString[LANG_DIAL_BREDA][ID_TRE_OPT_RIGHT] = "Aversari a destra";
     _mtxLangString[LANG_DIAL_BREDA][ID_TRE_OPT_LEFT] = "Aversari a sinistra";
     _mtxLangString[LANG_DIAL_BREDA][ID_TRE_BACKIMAGE] = "Figüra";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_LISCIO] = "Strèsi";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_STRISCIOLUNGO] = "Strèsi tant";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_PIOMBO] = "Piumbi";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_LAMEGLIO] = "La mèi";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_VOGLIO25] = "Voi al 25";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_HO25] = "A gu al 25";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_RIBUSSO] = "Ciòca al dü";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_ALTRACARTA] = "N'atra carta";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_ALTREDUE] = "Atri do carti";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_ALTRETRE] = "Atri tre carti";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_PIOMBO1] = "Piombi 1 pal";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_PIOMBO2] = "Piombi 2 pai";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_PIOMBO3] = "Piombi 3 pai";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_GG_MENO] = "menu";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_OPT_VARIANT] = "Variànt";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_VR_BREDA] = "A la Breda";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_VR_NEUTRA] = "Neutral";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_VR_CHITARELLA] = "Dal Chitarèla";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_VR_ROMANA] = "Rumana";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_HINT_ONLYFIRST] =
+        "A segnala an ma al prom ad man";
+    _mtxLangString[LANG_DIAL_BREDA][ID_TRE_HINT_NOSIGNAL] =
+        "Gnint segnal par sta carta";
 
     // italiano
     _mtxLangString[LANG_ITA][ID_START] = "Inizia";
@@ -301,6 +324,29 @@ Languages::Languages() {
     _mtxLangString[LANG_ITA][ID_TRE_OPT_RIGHT] = "Avversario a destra";
     _mtxLangString[LANG_ITA][ID_TRE_OPT_LEFT] = "Avversario a sinistra";
     _mtxLangString[LANG_ITA][ID_TRE_BACKIMAGE] = "Immagine";
+    _mtxLangString[LANG_ITA][ID_TRE_LISCIO] = "Liscio";
+    _mtxLangString[LANG_ITA][ID_TRE_STRISCIOLUNGO] = "Striscio lungo";
+    _mtxLangString[LANG_ITA][ID_TRE_PIOMBO] = "Piombo";
+    _mtxLangString[LANG_ITA][ID_TRE_LAMEGLIO] = "La meglio";
+    _mtxLangString[LANG_ITA][ID_TRE_VOGLIO25] = "Voglio il 25";
+    _mtxLangString[LANG_ITA][ID_TRE_HO25] = "Ho il 25";
+    _mtxLangString[LANG_ITA][ID_TRE_RIBUSSO] = "Ribusso";
+    _mtxLangString[LANG_ITA][ID_TRE_ALTRACARTA] = "Un'altra carta";
+    _mtxLangString[LANG_ITA][ID_TRE_ALTREDUE] = "Altre due carte";
+    _mtxLangString[LANG_ITA][ID_TRE_ALTRETRE] = "Altre tre carte";
+    _mtxLangString[LANG_ITA][ID_TRE_PIOMBO1] = "Piombo a un palo";
+    _mtxLangString[LANG_ITA][ID_TRE_PIOMBO2] = "Piombo a due pali";
+    _mtxLangString[LANG_ITA][ID_TRE_PIOMBO3] = "Piombo a tre pali";
+    _mtxLangString[LANG_ITA][ID_TRE_GG_MENO] = "meno";
+    _mtxLangString[LANG_ITA][ID_TRE_OPT_VARIANT] = "Variante";
+    _mtxLangString[LANG_ITA][ID_TRE_VR_BREDA] = "Breda Cisoni";
+    _mtxLangString[LANG_ITA][ID_TRE_VR_NEUTRA] = "Neutrale";
+    _mtxLangString[LANG_ITA][ID_TRE_VR_CHITARELLA] = "Chitarrella";
+    _mtxLangString[LANG_ITA][ID_TRE_VR_ROMANA] = "Romana";
+    _mtxLangString[LANG_ITA][ID_TRE_HINT_ONLYFIRST] =
+        "Segnala solo chi è di mano";
+    _mtxLangString[LANG_ITA][ID_TRE_HINT_NOSIGNAL] =
+        "Nessun segnale per questa carta";
 
     // English
     _mtxLangString[LANG_ENG][ID_START] = "Start";
@@ -447,6 +493,29 @@ Languages::Languages() {
     _mtxLangString[LANG_ENG][ID_TRE_OPT_RIGHT] = "Opponent on the right";
     _mtxLangString[LANG_ENG][ID_TRE_OPT_LEFT] = "Opponent on the left";
     _mtxLangString[LANG_ENG][ID_TRE_BACKIMAGE] = "Image";
+    _mtxLangString[LANG_ENG][ID_TRE_LISCIO] = "Liscio";
+    _mtxLangString[LANG_ENG][ID_TRE_STRISCIOLUNGO] = "Striscio lungo";
+    _mtxLangString[LANG_ENG][ID_TRE_PIOMBO] = "Piombo";
+    _mtxLangString[LANG_ENG][ID_TRE_LAMEGLIO] = "La meglio";
+    _mtxLangString[LANG_ENG][ID_TRE_VOGLIO25] = "I want the 25";
+    _mtxLangString[LANG_ENG][ID_TRE_HO25] = "I have the 25";
+    _mtxLangString[LANG_ENG][ID_TRE_RIBUSSO] = "Ribusso";
+    _mtxLangString[LANG_ENG][ID_TRE_ALTRACARTA] = "One more card";
+    _mtxLangString[LANG_ENG][ID_TRE_ALTREDUE] = "Two more cards";
+    _mtxLangString[LANG_ENG][ID_TRE_ALTRETRE] = "Three more cards";
+    _mtxLangString[LANG_ENG][ID_TRE_PIOMBO1] = "Piombo: 1 suit";
+    _mtxLangString[LANG_ENG][ID_TRE_PIOMBO2] = "Piombo: 2 suits";
+    _mtxLangString[LANG_ENG][ID_TRE_PIOMBO3] = "Piombo: 3 suits";
+    _mtxLangString[LANG_ENG][ID_TRE_GG_MENO] = "minus";
+    _mtxLangString[LANG_ENG][ID_TRE_OPT_VARIANT] = "Variant";
+    _mtxLangString[LANG_ENG][ID_TRE_VR_BREDA] = "Breda Cisoni";
+    _mtxLangString[LANG_ENG][ID_TRE_VR_NEUTRA] = "Neutral";
+    _mtxLangString[LANG_ENG][ID_TRE_VR_CHITARELLA] = "Chitarrella";
+    _mtxLangString[LANG_ENG][ID_TRE_VR_ROMANA] = "Roman";
+    _mtxLangString[LANG_ENG][ID_TRE_HINT_ONLYFIRST] =
+        "Only the first player can signal";
+    _mtxLangString[LANG_ENG][ID_TRE_HINT_NOSIGNAL] =
+        "No signal for this card";
 }
 
 std::string Languages::GetStringId(eStringID eId) {

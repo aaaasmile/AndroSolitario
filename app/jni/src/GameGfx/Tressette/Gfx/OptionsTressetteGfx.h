@@ -34,6 +34,7 @@ class OptionsTressetteGfx {
         MYIDCOMBODECK,
         MYIDCOMBOBACK,
         MYIDCOMBOGOAL,
+        MYIDCOMBOVARIANT,
         MYIDGOODGAMESCHK,
         MYIDKYB
     };
@@ -61,6 +62,7 @@ class OptionsTressetteGfx {
         int deckIx;
         int backgroundIx;
         int goalIx;
+        int variantIx;
         bool isMusicEnabled;
         bool isGoodGamesEnabled;
         std::string names[NUM_PLAYERS];
@@ -82,6 +84,7 @@ class OptionsTressetteGfx {
     void setControlLocalCaptions();
     LPErrInApp updateLanguageSelection();
     LPErrInApp updateBackgroundSelection();
+    void updateVariantSelection();
     void setBackgroundInGameSettings(int backgroundIx);
     TextInputGfx* focusedInput();
     void focusInputOnPoint(const SDL_Point& pt);
@@ -108,6 +111,7 @@ class OptionsTressetteGfx {
     ComboGfx* _p_ComboDeck;
     ComboGfx* _p_ComboBackground;
     ComboGfx* _p_ComboGoal;
+    ComboGfx* _p_ComboVariant;
     KeyboardGfx* _p_KeyboardGfx;
     TextInputGfx* _vctNameInput[NUM_PLAYERS];
     DeckLoader* _vctDeckLoader[eDeckType::NUM_OF_DECK];
@@ -116,6 +120,10 @@ class OptionsTressetteGfx {
     OptionDelegator _optDlgt;
     UpdateScreenCb _fnUpdateScreen;
     OptionValues _prevValues;
+    // selected in the last frame
+    int _lastVariantIx;
+    // to restore when the user only passes from Romana
+    int _goalIxBeforeRomana;
     bool _isInProgress;
     bool _isMouseDownRec;
     bool _isKeyboardCloseRequested;

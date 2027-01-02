@@ -246,6 +246,73 @@ static void testDrawContinues() {
     assert(score.GetMatchWinner() == 1);
 }
 
+// The first trick with the good games declared before it
+static void playFirstTrick(MatchStateWithScore& score, eVariant variant,
+                           int numGoodGames0, int numGoodGames1) {
+    score.SetVariant(variant);
+    score.SetScoreGoal(6);
+    score.MatchStart();
+    for (int i = 0; i < numGoodGames0; i++) {
+        score.DeclareGoodGame(0, TRE_TRE);
+    }
+    for (int i = 0; i < numGoodGames1; i++) {
+        score.DeclareGoodGame(3, TRE_DUE);
+    }
+    playTrickWonBy(score, 1, NO_POINTS);
+}
+
+static void testEndAfterFirstTrick() {
+    MatchStateWithScore score;
+    GiocataInfo info;
+
+    playFirstTrick(score, VR_ROMANA, 2, 1);
+    assert(score.IsGiocataEnd() && score.IsMatchEnd());
+    assert(score.GetManoRound() == 1);
+    assert(score.GetGiocataWinner() == 0);
+    assert(score.GetMatchWinner() == 0);
+    assertPoints(score, 6, 3);
+    assert(score.GetNumGiocateInCurrMatch() == 1);
+    assert(score.GetGiocataInfo(0, info));
+    assert(info.points[0] == 0 && info.points[1] == 0);
+    assert(info.goodGamePoints[0] == 6 && info.goodGamePoints[1] == 3);
+    assert(info.teamWinnerIx == 0);
+
+    // Both at the goal: who has more points
+    playFirstTrick(score, VR_ROMANA, 2, 3);
+    assert(score.IsMatchEnd());
+    assert(score.GetMatchWinner() == 1);
+    assertPoints(score, 6, 9);
+
+    // Equal points, nobody at the goal, and another variant: it goes on
+    playFirstTrick(score, VR_ROMANA, 2, 2);
+    assert(!score.IsGiocataEnd() && !score.IsMatchEnd());
+    assertPoints(score, 0, 0);
+    playFirstTrick(score, VR_ROMANA, 1, 0);
+    assert(!score.IsGiocataEnd() && !score.IsMatchEnd());
+    for (eVariant variant : {VR_BREDA, VR_NEUTRA, VR_CHITARELLA}) {
+        playFirstTrick(score, variant, 2, 1);
+        assert(!score.IsGiocataEnd() && !score.IsMatchEnd());
+        assertPoints(score, 0, 0);
+    }
+
+    // Only after the first trick, and the points of the match count too
+    playFirstTrick(score, VR_ROMANA, 2, 2);
+    playTrickWonBy(score, 1, NO_POINTS);
+    assert(!score.IsGiocataEnd());
+
+    score.SetScoreGoal(14);
+    score.MatchStart();
+    playGiocataWithOneTrick(score, TWO_PEZZE, false);
+    assertPoints(score, 0, 11);
+    assert(!score.IsMatchEnd());
+    score.GiocataStart();
+    score.DeclareGoodGame(1, NAPOLETANA);
+    playTrickWonBy(score, 0, NO_POINTS);
+    assert(score.IsMatchEnd());
+    assert(score.GetMatchWinner() == 1);
+    assertPoints(score, 0, 14);
+}
+
 static void testAbandon() {
     MatchStateWithScore score;
     score.MatchStart();
@@ -266,6 +333,7 @@ void testScore() {
     testGoodGamePoints();
     testScoreGoal();
     testDrawContinues();
+    testEndAfterFirstTrick();
     testAbandon();
     std::cout << "Score tests PASSED" << std::endl;
 }

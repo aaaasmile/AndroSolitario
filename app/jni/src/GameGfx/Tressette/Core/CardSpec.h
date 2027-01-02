@@ -9,7 +9,7 @@
 #include "Config.h"
 
 namespace tressette {
-enum eCardRank { RANK_ASSO = 11, RANK_DUE = 12, RANK_TRE = 13 };
+enum eCardRank { RANK_RE = 10, RANK_ASSO = 11, RANK_DUE = 12, RANK_TRE = 13 };
 
 class CardSpec {
    public:

@@ -40,11 +40,12 @@ class FakeCore : public I_CORE_Game {
         vctCommands.push_back({"GoodGame", playerIx, goodGame, suitIx});
         return _isAccepting;
     }
-    virtual bool Say(Uint8 playerIx, eSayPlayer eSay) {
-        vctCommands.push_back({"Say", playerIx, eSay, -1});
+    // The card of the signal is in the place of the suit
+    virtual bool Say(Uint8 playerIx, eSayPlayer eSay, const CardSpec& card) {
+        vctCommands.push_back({"Say", playerIx, eSay, card.GetCardIndex()});
         return _isAccepting;
     }
-    virtual void GetAdmittedCommands(VCT_COMMANDS&, Uint8) {}
+    virtual void GetAdmittedCommands(VCT_COMMANDS&, Uint8, const CardSpec&) {}
     virtual void AbandonGame(Uint8) {}
 
     std::vector<CoreCommand> vctCommands;
@@ -149,6 +150,8 @@ static void testLoad() {
     error = replayer.GetMatchData(matchData);
     assert(error == NULL);
     assert(matchData.playerStartIx == 2 && matchData.scoreGoal == 21);
+    // An old recording
+    assert(matchData.variant == VR_BREDA);
 
     assert(!replayer.IsComplete());
     GameActionReplayer::GiocataData giocataData;
@@ -190,7 +193,7 @@ static void testLoadErrors() {
         makeAction("Player", "PlayCard", 4, "Card", 0),
         makeAction("Player", "PlayCard", 0, "Card", NUM_CARDS),
         makeAction("Player", "PlayCard", 0),
-        makeAction("Player", "Say", 0, "Say", SP_HO_ASSO + 1),
+        makeAction("Player", "Say", 0, "Say", SP_PIOMBO_TREPALI + 1),
         makeAction("Player", "Say", 0, "Say", -1),
         makeGoodGame(0, NAPOLETANA + 1, 0),
         makeGoodGame(0, NAPOLETANA, NUM_SUITS),
@@ -201,6 +204,44 @@ static void testLoadErrors() {
     }
     checkRefused(
         makeRecording({makeAction("Giocata", "Started", 0), makeDeck(32)}));
+}
+
+static void testVariant() {
+    for (int variant = -1; variant <= NUM_VARIANTS; variant++) {
+        invjson::Value recording = makeRecording({});
+        recording["Actions"].AsArray()[0]["Variant"] = invjson::Value(variant);
+        if (variant < 0 || variant == NUM_VARIANTS) {
+            checkRefused(recording);
+            continue;
+        }
+        GameActionReplayer replayer;
+        LPErrInApp error = load(replayer, recording);
+        assert(error == NULL);
+        GameActionReplayer::MatchData matchData;
+        error = replayer.GetMatchData(matchData);
+        assert(error == NULL);
+        assert(matchData.variant == variant);
+    }
+}
+
+// The recording ends after the signal, or goes on with another player
+static void testSignalWithoutCard() {
+    const std::vector<invjson::Value> actions = {
+        makeAction("Player", "Say", 2, "Say", SP_VOLO),
+        makeAction("Player", "PlayCard", 3, "Card", 12)};
+    for (size_t numActions = 1; numActions <= actions.size(); numActions++) {
+        GameActionReplayer replayer;
+        LPErrInApp error =
+            load(replayer, makeRecording(std::vector<invjson::Value>(
+                               actions.begin(), actions.begin() + numActions)));
+        assert(error == NULL);
+        FakeCore core(true);
+        AlgPlayerAuto player(replayer, 2);
+        player.ALG_SetCoreInterface(&core);
+        error = player.ALG_HaveToPlay();
+        assert(error != NULL);
+        assert(core.vctCommands.empty());
+    }
 }
 
 static void testAutoPlayer() {
@@ -240,7 +281,7 @@ static void testAutoPlayer() {
     const std::vector<CoreCommand> expected = {
         {"GoodGame", 2, QUATTRO_TRE, NOT_VALID_INDEX},
         {"GoodGame", 2, NAPOLETANA, 3},
-        {"Say", 2, SP_HO_ILTRE, -1},
+        {"Say", 2, SP_HO_ILTRE, 5},
         {"PlayCard", 2, 5, -1}};
     assert(core.vctCommands == expected);
 
@@ -265,6 +306,8 @@ void testGameActionReplayer() {
     std::cout << "Running GameActionReplayer tests..." << std::endl;
     testLoad();
     testLoadErrors();
+    testVariant();
+    testSignalWithoutCard();
     testAutoPlayer();
     std::cout << "GameActionReplayer tests PASSED" << std::endl;
 }

@@ -11,7 +11,8 @@
       "Player": 0,
       "ScoreGoal": 33,
       "Sequence": 1,
-      "Source": "Engine"
+      "Source": "Engine",
+      "Variant": 0
     },
     {
       "Action": "Started",

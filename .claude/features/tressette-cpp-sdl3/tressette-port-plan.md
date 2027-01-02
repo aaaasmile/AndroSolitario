@@ -15,7 +15,7 @@ The full conventions (types, errors, what is excluded) are in the skill [tresset
 | Pointer names | as in Invido: `_p_CoreGame` |
 | `AlgSupport` | part of `Core` |
 | Signals between partners | included, with command buttons as in Invido, no popup menu and no response |
-| Variants | Breda Cisoni (the default, done), Neutra, Chitarella and Romana (phase 9). They change the signals; Romana also has its own goal and end of the match. See [Variants](#variants) |
+| Variants | Breda Cisoni (the default), Neutra, Chitarella and Romana. They change the signals; Romana also has its own goal and end of the match. See [Variants](#variants) |
 | Goal of the match | 33 points by default, the user can change it in the options |
 | Test program | `TressetteTests.exe` |
 | First version | 3.0.0 |
@@ -42,8 +42,8 @@ app/jni/src/GameGfx/Tressette/
   Core/   AlgCoreInterface.h  AlgPlayer  AlgPlayerAuto  AlgSupport  CardSpec
           GameActionRecorder  GameActionReplayer  Giocata  Mano
           HiddenHands  MatchStateWithScore  Mazzo  Partita  Player
-          PlayersOnTable  PlayerStatistic  SearchAlpha/  TressetteCore  TressetteCoreDef.h
-          TressetteTraits.h
+          PlayersOnTable  PlayerStatistic  SearchAlpha/  SignalRules  TressetteCore
+          TressetteCoreDef.h  TressetteTraits.h
   Gfx/    CreditsTressetteView  GameSelectorTressette  HighScoreTressetteGfx
           OptionsTressetteGfx  TressetteGfx
   tests/  CMakeLists.txt  main_test.cpp  test_*.cpp
@@ -72,6 +72,7 @@ app/jni/src/GameGfx/Tressette/
 | `PlayerStatistic` | same name | `cPlayerStatistic` |
 | `SearchAlpha/` | none | `MySearchAlpha` |
 | `HiddenHands` | none | none |
+| `SignalRules` | none | `cCore::GetAdmittedSignals`, Romana is new |
 
 Not ported: `cAlgPlugin`, `cProbality`, `fuzzy.h`, `save_utility.h`, `ErrorMsg.h` and `TraceService` (the one in `App` is used).
 
@@ -110,6 +111,7 @@ class I_ALG_Player {
     virtual void ALG_SetOpponentIndex(Uint8 playerIx) = 0;
     virtual void ALG_SetAssociateIndex(Uint8 playerIx) = 0;
     virtual void ALG_SetLevel(eGameLevel level) = 0;
+    virtual void ALG_SetVariant(eVariant variant) = 0;
     virtual void ALG_NewMatch(int numPlayers) = 0;
     virtual void ALG_NewGiocata(const VCT_CARDSPEC& vctCards,
                                 Uint8 playerStartIx) = 0;
@@ -126,7 +128,7 @@ class I_ALG_Player {
 };
 ```
 
-The parameter `cardToPlay` of `Say` and `GetAdmittedCommands` arrives with phase 9. Until then the two methods do not have it.
+`cardToPlay` of `Say` and `GetAdmittedCommands` is the card that the player plays after the signal. `NewMatch` calls `ALG_SetVariant`, as `ALG_SetLevel`.
 
 `suitIx` is the missing suit for three of a kind, the suit of the combination for a napoletana, and `NOT_VALID_INDEX` for four of a kind.
 
@@ -157,7 +159,7 @@ The turn of a player starts when `NextAction` runs `MANO_WAITPL_TOPLAY`: a card 
 3. The core sends `ALG_PlayerHasSaid` to everyone: the GUI shows the balloon and hides the buttons, the computer partner can use the signal.
 4. The turn does not change: the core still waits for the card. The GUI plays it at once, the computer players do it after `Say`.
 
-**List of signals.** It depends on the variant, see below. The code has only Breda Cisoni now: 8 signals, always available. `NOTHING` is not needed with buttons. Invido has 6 buttons (`NUMOFBUTTON`), Tressette needs 8, and no variant needs more.
+**List of signals.** It depends on the variant, see below. Breda Cisoni has 8 signals, always available. `NOTHING` is not needed with buttons. Invido has 6 buttons (`NUMOFBUTTON`), Tressette needs 8, and no variant needs more.
 
 ## Variants
 
@@ -166,9 +168,9 @@ In SDL2 a variant is a "local type" (`eTypeLocal`, `cCore::SetLocalType`).
 | Variant | SDL2 | Port |
 | --- | --- | --- |
 | Breda Cisoni | `LT_BREDA`, complete | done, stays the default |
-| Neutra | `LT_NEUTRO`, complete | phase 9, rules from `cCore::GetAdmittedSignals` |
-| Chitarella | `LT_CHITARELLA`, complete | phase 9, rules from `cCore::GetAdmittedSignals` |
-| Romana | `LT_ROMANA`, only the names of the signals: it uses the conditions of Neutra and is not in the options | phase 9, new, from the description of Domenico Starna |
+| Neutra | `LT_NEUTRO`, complete | done, rules from `cCore::GetAdmittedSignals` |
+| Chitarella | `LT_CHITARELLA`, complete | done, rules from `cCore::GetAdmittedSignals` |
+| Romana | `LT_ROMANA`, only the names of the signals: it uses the conditions of Neutra and is not in the options | done, new, from the description of Domenico Starna |
 
 Cards, points, good games and the rule to follow the suit are the same in all the variants.
 
@@ -432,7 +434,7 @@ Two parts do not need the SDK: the web build (`emcmake`, it also works in MSYS2)
 
 `Android.mk` (`TRESSETTEPRJ=1`), the `tressette` flavor in `app/build.gradle`, `app/src/tressette/res`, `app/src/emscripten/tressette`, the installer in `mysys`. In `build.gradle` each flavor lists the asset folders to leave out: add `tressette` to the other two games. In `Android.mk` the `else` means Solitario, as in CMake.
 
-### Phase 9: variants Neutra, Chitarella and Romana
+### Phase 9: variants Neutra, Chitarella and Romana (done)
 
 It does not depend on phase 8 and does not need the Android SDK: it can be done on Windows with MSYS2 before phase 8. Breda Cisoni must play exactly as before at the end of each step. The rules are in [Variants](#variants).
 
@@ -470,3 +472,15 @@ Tests:
 - `testSimpleMatch` and the replay of its recording for all the variants. A recording without `Variant` is replayed as Breda.
 
 Done when a whole match can be played in each variant on Windows and all the tests pass.
+
+#### Notes of phase 9
+
+- `ALG_SetVariant` is new in `I_ALG_Player`: `AlgPlayer` needs the variant for the choice of the signal, `TressetteGfx` for the texts. The variant itself is kept in `MatchStateWithScore`, as the goal.
+- `SignalRules::GetSignals` gives the signals already in the order of importance, so the computer takes the first one. The rule of the repetition needs the history of the giocata and is in the core.
+- `GameActionReplayer::PeekNextCard` gives the card of a recorded signal.
+- Command buttons: 4 in a row in Breda, 3 wider ones (170 pixels) in the other variants, because of the long texts (`initCmds`).
+- When the selected card has no signals, a text in the place of the buttons tells why: only the first player of the trick can signal (Chitarella, Romana), or there is no signal for the card. Nothing is shown in the last trick.
+- Options: when the user leaves Romana and the goal is still 41, the goal goes back to the previous value. The combo wraps, so it is easy to pass from Romana by chance.
+- Good games in Romana: "meno" in place of "senza" for the missing suit.
+- Android is still to do: `SignalRules.cpp` goes in the Tressette section of `Android.mk` with the other files (phase 8).
+- "La meglio" is rare but the computer does say it: the opening is not changed.

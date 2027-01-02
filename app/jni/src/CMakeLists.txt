@@ -96,6 +96,7 @@ list(APPEND SOURCES
         GameGfx/Tressette/Core/SearchAlpha/AlgABSolver.cpp
         GameGfx/Tressette/Core/SearchAlpha/Hand.cpp
         GameGfx/Tressette/Core/SearchAlpha/StateAB.cpp
+        GameGfx/Tressette/Core/SignalRules.cpp
         GameGfx/Tressette/Core/TressetteCore.cpp
         GameGfx/Tressette/Gfx/CreditsTressetteView.cpp
         GameGfx/Tressette/Gfx/GameSelectorTressette.cpp

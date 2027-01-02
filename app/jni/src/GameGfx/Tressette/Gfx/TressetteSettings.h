@@ -5,6 +5,7 @@
 
 #include <string>
 
+#include "../Core/TressetteCoreDef.h"
 #include "DeckType.h"
 
 namespace tressette {
@@ -23,6 +24,8 @@ std::string GetPlayerName(Uint8 playerIx);
 void SetPlayerName(Uint8 playerIx, const std::string& name);
 int GetScoreGoal();
 void SetScoreGoal(int scoreGoal);
+eVariant GetVariant();
+void SetVariant(eVariant variant);
 bool IsGoodGamesEnabled();
 void SetGoodGamesEnabled(bool isEnabled);
 
