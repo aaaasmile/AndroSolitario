@@ -36,7 +36,7 @@ Per avere il comando emcc nel mio terminal PowerShell di Visual Code:
 Ora nella root di questo progetto:
 
     rm -r -R build-tressette-web
-    emcmake cmake app/jni/ -DSDL_WAYLAND=OFF -B build-tressette-web -G Ninja -DSDLTTF_VENDORED=ON -DINVIDOPRJ=ON
+    emcmake cmake app/jni/ -DSDL_WAYLAND=OFF -B build-tressette-web -G Ninja -DSDLTTF_VENDORED=ON -DTRESSETTEPRJ=ON
     cmake --build build-tressette-web
 Per vedere la app nel browser, bisogna far partire il web server in un terminal di Visual Code:
 
@@ -45,6 +45,20 @@ Per vedere la app nel browser, bisogna far partire il web server in un terminal 
 
 Nel browser al link:
     http://localhost:8000/index.html
+
+### Emscripten Release
+MyRelease attiva le ottimizzazioni del wasm, come per Invido e Solitario (con Release SDL_ttf non mostra gli emoji).
+
+    . C:\msys64\home\igor\emsdk\emsdk_env.ps1
+    emcmake cmake app/jni/ -DSDL_WAYLAND=OFF -B build-tressette-webrel -G Ninja -DSDLTTF_VENDORED=ON -DTRESSETTEPRJ=ON -DCMAKE_BUILD_TYPE=MyRelease
+    cmake --build build-tressette-webrel
+Ora devo copiare i vari js e html sul sito dell'invido. Per prima cosa localmente con:
+
+    .\copy_web_Tressette_REL_to_local_site.ps1
+Lo script chiede conferma, elimina la vecchia versione e crea la directory web\tressette se non esiste ancora.
+
+Quando cambia la versione in app/jni/CMakeLists.txt, bisogna cambiare anche il nome del file js in
+app/src/emscripten/tressette/index.html.
 
 ## Windows Release
 Questo il comando per creare un setup per windows.
