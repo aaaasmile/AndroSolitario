@@ -246,6 +246,52 @@ static void fncBind_GetHelpPagesTressetteENG(void*,
     pages.push_back(page);
 
     page = HelpPage();
+    page.Title = "Chitarrella variant (by Domenico Starna)";
+    helpText(page,
+             "Chitarrella, pseudonym of an unknown author, wrote around "
+             "1750 a booklet in macaronic Latin, that is approximate and "
+             "used in burlesque works: De regulis Mediatoris, De regulis "
+             "ludendi ac solvendi in Tresseptem, De regulis Scoponis. It "
+             "has the rules of Mediatore (Tressette for 4 players with the "
+             "Monte, as in Terziglio), Tressette and Scopone, which became "
+             "proverbial.");
+    helpText(page,
+             "He listed the declarations admitted in Tressette and in the "
+             "similar game of Mediatore:");
+    helpNewLine(page);
+    helpText(page,
+             " - Busso (Buxo): I ask my partner for the best card of the "
+             "suit and its return. Examples: if I have a top card (ace, 2 "
+             "or 3) with three other cards of the suit. But for "
+             "Chitarrella, rule no. 1, you do not call busso with the 3 in "
+             "the first trick. It depends on all the ten cards in hand, and "
+             "on having top cards in other suits to regain the lead.");
+    helpText(page,
+             "If I have the ace, the 2 and the king or two other cards of "
+             "the suit.");
+    helpText(page,
+             "If I have the ace, the 3 and the king or two other cards of "
+             "the suit.");
+    helpText(page,
+             "If I have the 2, the 3 and the king or two other cards of the "
+             "suit.");
+    helpText(page,
+             " - Striscio lungo (Striscio prolixo), or Liscio lungo: if I "
+             "have many low cards or court cards of the suit, without top "
+             "cards (ace, 2, 3).");
+    helpText(page,
+             " - Striscio (Striscio), or Liscio (Liscio): if I have only "
+             "two low cards or court cards of the suit.");
+    helpText(page,
+             " - Piombo (Plumbo): if the card played is the last one of the "
+             "suit.");
+    helpNewLine(page);
+    helpText(page,
+             "Rule no. 29. Numquam ruere in ludendo. Do not be hasty in the "
+             "game, that is, think.");
+    pages.push_back(page);
+
+    page = HelpPage();
     page.Title = "About Tressette";
     helpText(page, "Author: Igor Sarzi Sartori");
     helpText(page, "Web: invido.it");
@@ -413,6 +459,47 @@ static void fncBind_GetHelpPagesTressetteITA(void*,
     helpText(page,
              "La partita è ai 41 punti. Se dopo la prima mano una coppia li "
              "raggiunge con le accuse, la partita finisce subito.");
+    pages.push_back(page);
+
+    page = HelpPage();
+    page.Title = "Variante Chitarrella (a cura di Domenico Starna)";
+    helpText(page,
+             "Chitarrella, pseudonimo di un autore sconosciuto, ha scritto "
+             "nel 1750 circa un libretto in latino maccheronico, cioè "
+             "approssimato e usato in composizioni burlesche: De regulis "
+             "Mediatoris, De regulis ludendi ac solvendi in Tresseptem, De "
+             "regulis Scoponis. Vi sono le regole del Mediatore (Tressette "
+             "in 4 giocatori con il Monte, come nel Terziglio), del "
+             "Tressette e dello Scopone, divenute proverbiali.");
+    helpText(page,
+             "Ha indicato le dichiarazioni ammesse nel Tressette e nel "
+             "gioco simile del Mediatore:");
+    helpNewLine(page);
+    helpText(page,
+             " - Busso (Buxo): chiedo al compagno la carta migliore nel "
+             "seme e ritorno. Esempi: se ho un ammattatore (Asso, il 2, il "
+             "3) con altre tre carte nel seme. Ma per Chitarrella, regola "
+             "n. 1, alla prima mano non si bussa con il 3. Dipende dal "
+             "complesso delle dieci carte in mano, se si hanno ammattatori "
+             "in altri semi per rientrare.");
+    helpText(page,
+             "Se ho l'Asso, il 2 e il Re oppure altre due carte nel seme.");
+    helpText(page,
+             "Se ho l'Asso, il 3 e il Re oppure altre due carte nel seme.");
+    helpText(page, "Se ho il 2, il 3 e il Re oppure altre due carte nel seme.");
+    helpText(page,
+             " - Striscio lungo (Striscio prolixo), o Liscio lungo: se ho "
+             "molte scartine o figure nel seme, senza ammattatori (Asso, il "
+             "2, il 3).");
+    helpText(page,
+             " - Striscio (Striscio), o Liscio (Liscio): se ho solo due "
+             "scartine o figure nel seme.");
+    helpText(page,
+             " - Piombo (Plumbo): se la carta giocata è l'ultima nel seme.");
+    helpNewLine(page);
+    helpText(page,
+             "Regola n. 29. Numquam ruere in ludendo. Non essere "
+             "precipitoso nel gioco, cioè ragiona.");
     pages.push_back(page);
 
     page = HelpPage();
