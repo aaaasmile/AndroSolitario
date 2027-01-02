@@ -25,6 +25,7 @@ using namespace traits;
 class BalloonGfx;
 class ButtonGfx;
 class DeckLoader;
+class ExpanderGfx;
 class FadeAction;
 class MesgBoxGfx;
 class MusicManager;
@@ -77,6 +78,7 @@ class TressetteGfx : public I_ALG_Player {
     void BtNewGameClick();
     void BtToggleFullscreenClick();
     void ButCmdClicked(int buttonIx);
+    void ExpanderScoreClick();
 
     // I_ALG_Player interface - start
     void ALG_SetCoreInterface(I_CORE_Game* pCore) { _p_CoreGame = pCore; }
@@ -103,9 +105,10 @@ class TressetteGfx : public I_ALG_Player {
 
     // layout
     void updateLayout();
+    void placeScore();
     void placeCards();
     void placeBalloons();
-    void initButtons();
+    LPErrInApp initButtons();
     void initButton(ButtonGfx** ppButton, const SDL_Rect& rct, ClickCb cb,
                     Languages::eStringID captionId);
     SDL_Point handCardPos(Uint8 playerIx, int cardIx) const;
@@ -186,6 +189,7 @@ class TressetteGfx : public I_ALG_Player {
     ClickCb prepClickQuitCb();
     ClickCb prepClickNewGameCb();
     ClickCb prepClickToggleFullscreenCb();
+    ClickCb prepClickExpanderScoreCb();
 
    private:
     SDL_Surface* _p_Screen;
@@ -227,6 +231,7 @@ class TressetteGfx : public I_ALG_Player {
     ButtonGfx* _p_BtQuit;
     ButtonGfx* _p_BtNewGame;
     ButtonGfx* _p_BtToggleFullscreen;
+    ExpanderGfx* _p_ExpanderScore;
 
     BalloonGfx* _vctBalloon[NUM_PLAYERS];
     std::deque<std::string> _vctBalloonTexts[NUM_PLAYERS];

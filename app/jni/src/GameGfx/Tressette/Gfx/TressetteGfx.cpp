@@ -10,6 +10,7 @@
 #include "BalloonGfx.h"
 #include "ButtonGfx.h"
 #include "DeckLoader.h"
+#include "ExpanderGfx.h"
 #include "Fading.h"
 #include "GameSettings.h"
 #include "GfxUtil.h"
@@ -36,7 +37,11 @@ static const int NAME_BAR_WIDTH = 150;
 static const int NAME_BAR_HEIGHT = 25;
 static const int BACK_CARDS_OFFSET = 15;
 static const float TAROCK_SCALE_FACTOR = 0.7f;
+// giocate in the score when it is collapsed
 static const int SCORE_LAST_GIOCATE = 2;
+static const int SCORE_WIDTH = 230;
+static const int SCORE_HEIGHT = 126;
+static const int SCORE_EXPANDER_HEIGHT = 22;
 
 static const Uint64 DEAL_STEP_MS = 90;
 static const Uint64 PLAY_CARD_MS = 220;
@@ -216,6 +221,10 @@ static void fncBind_ButtonToggleFullscreenClick(void* self, int iVal) {
     ((TressetteGfx*)self)->BtToggleFullscreenClick();
 }
 
+static void fncBind_ExpanderScoreClick(void* self, int iVal) {
+    ((TressetteGfx*)self)->ExpanderScoreClick();
+}
+
 ClickCb TressetteGfx::prepClickCmdCb() {
     static VClickCb const tc = {.Click = (&fncBind_ButtonCmdClick)};
     return (ClickCb){.tc = &tc, .self = this};
@@ -234,6 +243,11 @@ ClickCb TressetteGfx::prepClickNewGameCb() {
 ClickCb TressetteGfx::prepClickToggleFullscreenCb() {
     static VClickCb const tc = {.Click =
                                     (&fncBind_ButtonToggleFullscreenClick)};
+    return (ClickCb){.tc = &tc, .self = this};
+}
+
+ClickCb TressetteGfx::prepClickExpanderScoreCb() {
+    static VClickCb const tc = {.Click = (&fncBind_ExpanderScoreClick)};
     return (ClickCb){.tc = &tc, .self = this};
 }
 
@@ -271,6 +285,7 @@ TressetteGfx::TressetteGfx() {
     _p_BtQuit = NULL;
     _p_BtNewGame = NULL;
     _p_BtToggleFullscreen = NULL;
+    _p_ExpanderScore = new ExpanderGfx();
     for (int i = 0; i < NUM_PLAYERS; i++) {
         _vctBalloon[i] = new BalloonGfx();
         _vctBalloonTicks[i] = 0;
@@ -303,6 +318,7 @@ TressetteGfx::~TressetteGfx() {
     delete _p_BtQuit;
     delete _p_BtNewGame;
     delete _p_BtToggleFullscreen;
+    delete _p_ExpanderScore;
     for (int i = 0; i < NUM_PLAYERS; i++) {
         delete _vctBalloon[i];
     }
@@ -431,7 +447,10 @@ LPErrInApp TressetteGfx::OnResize(SDL_Surface* pScreen) {
     }
 
     updateLayout();
-    initButtons();
+    LPErrInApp err = initButtons();
+    if (err != NULL) {
+        return err;
+    }
     if (isAnimating()) {
         // the coordinates are old: go to the end of the current movement
         g_animInfo.startTicks = 0;
@@ -518,14 +537,24 @@ void TressetteGfx::updateLayout() {
     _vctMarkupPos[PLAYER4] = {_vctHandPos[PLAYER4].x + _cardWidth + 5,
                               sideHandY + _cardHeight / 2};
 
-    _rctScore.w = 230;
-    _rctScore.h = 126;
-    _rctScore.x = screenW - margin - _rctScore.w;
-    // a selected card must not cover it
-    _rctScore.y = handY - selectedCardRaise() - _rctScore.h - 6;
-
+    placeScore();
     placeCards();
     placeBalloons();
+}
+
+// The bottom is fixed. The expanded score goes up to the top of the scene and
+// covers the cards of player 2. The expander is always on its top border
+void TressetteGfx::placeScore() {
+    const int margin = 10;
+    // a selected card must not cover it
+    const int bottomY = _vctHandPos[PLAYER1].y - selectedCardRaise() - 6;
+    const int topY = _p_ExpanderScore->IsExpanded()
+                         ? _sceneTopY + margin + SCORE_EXPANDER_HEIGHT
+                         : bottomY - SCORE_HEIGHT;
+    _rctScore = {_p_Screen->w - margin - SCORE_WIDTH, topY, SCORE_WIDTH,
+                 bottomY - topY};
+    _p_ExpanderScore->SetPosition(_rctScore.x,
+                                  _rctScore.y - SCORE_EXPANDER_HEIGHT);
 }
 
 SDL_Point TressetteGfx::handCardPos(Uint8 playerIx, int cardIx) const {
@@ -610,7 +639,7 @@ void TressetteGfx::initButton(ButtonGfx** ppButton, const SDL_Rect& rct,
     (*ppButton)->SetVisibleState(ButtonGfx::VISIBLE);
 }
 
-void TressetteGfx::initButtons() {
+LPErrInApp TressetteGfx::initButtons() {
     const int spacing = 10;
     const int buttonsPerRow = 4;
     const bool isPortrait = _p_Screen->h > _p_Screen->w;
@@ -657,6 +686,13 @@ void TressetteGfx::initButtons() {
 #if HASFULLSCREENBUTTON
     _p_BtToggleFullscreen->SetVisibleState(ButtonGfx::VISIBLE);
 #endif
+
+    const SDL_Rect rctExpander = {_rctScore.x,
+                                  _rctScore.y - SCORE_EXPANDER_HEIGHT,
+                                  _rctScore.w, SCORE_EXPANDER_HEIGHT};
+    _p_ExpanderScore->SetVisibleState(ExpanderGfx::VISIBLE);
+    return _p_ExpanderScore->Initialize(rctExpander, 0,
+                                        prepClickExpanderScoreCb());
 }
 
 LPErrInApp TressetteGfx::Show() {
@@ -1345,8 +1381,19 @@ void TressetteGfx::drawCenteredText(const std::string& text, int centerX, int y,
 
 void TressetteGfx::drawScore() {
     const SDL_Rect& rct = _rctScore;
-    GFX_UTIL::DrawStaticSpriteEx(_p_Screen, 0, 0, rct.w, rct.h, rct.x, rct.y,
-                                 _p_SurfBar);
+    const bool isExpanded = _p_ExpanderScore->IsExpanded();
+    if (isExpanded) {
+        // opaque, also behind the expander: the cards of player 2 are below it
+        GFX_UTIL::FillRect(
+            _p_Screen, rct.x, rct.y - SCORE_EXPANDER_HEIGHT, rct.w,
+            rct.h + SCORE_EXPANDER_HEIGHT,
+            SDL_MapRGB(SDL_GetPixelFormatDetails(_p_Screen->format), NULL, 10,
+                       21, 14));
+    } else {
+        GFX_UTIL::DrawStaticSpriteEx(_p_Screen, 0, 0, rct.w, rct.h, rct.x,
+                                     rct.y, _p_SurfBar);
+    }
+    _p_ExpanderScore->Draw(_p_Screen);
     GFX_UTIL::DrawRect(_p_Screen, rct.x, rct.y, rct.x + rct.w, rct.y + rct.h,
                        GFX_UTIL_COLOR::Gray);
 
@@ -1356,6 +1403,14 @@ void TressetteGfx::drawScore() {
     const int bigLineH = TTF_GetFontHeight(_p_FontMedium);
     const size_t numGiocate =
         _p_MatchStateWithScore->GetNumGiocateInCurrMatch();
+    const int separatorY = rct.y + 5 + smallLineH + bigLineH + 4;
+    const int goalY = rct.y + rct.h - smallLineH - 5;
+    const int maxGiocate =
+        isExpanded ? std::max(SCORE_LAST_GIOCATE,
+                              (goalY - 4 - (separatorY + 4)) / smallLineH)
+                   : SCORE_LAST_GIOCATE;
+    const size_t numShown =
+        std::min(numGiocate, static_cast<size_t>(maxGiocate));
 
     for (int i = 0; i < NUM_TEAMS; i++) {
         const Uint8 teamIx = (teamUs + i) % NUM_TEAMS;
@@ -1370,7 +1425,7 @@ void TressetteGfx::drawScore() {
         y += bigLineH + 8;
 
         // points of the last giocate, the newest first
-        for (size_t j = 0; j < SCORE_LAST_GIOCATE && j < numGiocate; j++) {
+        for (size_t j = 0; j < numShown; j++) {
             GiocataInfo info;
             if (!_p_MatchStateWithScore->GetGiocataInfo(numGiocate - 1 - j,
                                                         info)) {
@@ -1385,10 +1440,8 @@ void TressetteGfx::drawScore() {
         }
     }
 
-    const int separatorY = rct.y + 5 + smallLineH + bigLineH + 4;
     GFX_UTIL::DrawStaticLine(_p_Screen, rct.x, separatorY, rct.x + rct.w,
                              separatorY, GFX_UTIL_COLOR::Gray);
-    const int goalY = rct.y + rct.h - smallLineH - 5;
     GFX_UTIL::DrawStaticLine(_p_Screen, rct.x, goalY - 4, rct.x + rct.w,
                              goalY - 4, GFX_UTIL_COLOR::Gray);
     GFX_UTIL::DrawStaticLine(_p_Screen, rct.x + rct.w / 2, rct.y,
@@ -1422,6 +1475,7 @@ void TressetteGfx::handleMouseMove(SDL_Event* pEvent,
     isChanged = _p_BtNewGame->MouseMove(pEvent, targetPos) || isChanged;
     isChanged =
         _p_BtToggleFullscreen->MouseMove(pEvent, targetPos) || isChanged;
+    isChanged = _p_ExpanderScore->MouseMove(pEvent, targetPos) || isChanged;
     if (!isChanged) {
         return;
     }
@@ -1449,6 +1503,7 @@ void TressetteGfx::handleMouseUp(SDL_Event* pEvent,
     _p_BtQuit->MouseUp(pEvent, targetPos);
     _p_BtNewGame->MouseUp(pEvent, targetPos);
     _p_BtToggleFullscreen->MouseUp(pEvent, targetPos);
+    _p_ExpanderScore->MouseUp(pEvent, targetPos);
 }
 
 #if HASTOUCH
@@ -1459,6 +1514,7 @@ void TressetteGfx::handleFingerDown(SDL_Event* pEvent) {
     _p_BtQuit->FingerDown(pEvent);
     _p_BtNewGame->FingerDown(pEvent);
     _p_BtToggleFullscreen->FingerDown(pEvent);
+    _p_ExpanderScore->FingerDown(pEvent);
 
     SDL_Point pt;
     GameSettings::GetSettings()->GetTouchPoint(pEvent->tfinger, &pt);
@@ -1660,6 +1716,17 @@ void TressetteGfx::BtToggleFullscreenClick() {
         (SDL_GetWindowFlags(_p_Window) & SDL_WINDOW_FULLSCREEN) != 0;
     SDL_SetWindowFullscreen(_p_Window, !isFullscreen);
     _p_BtToggleFullscreen->SetButtonText(isFullscreen ? "🗖" : "✕");
+    if (isAnimating()) {
+        g_animInfo.isSceneSaved = false;
+    } else {
+        drawStaticScene();
+    }
+}
+
+void TressetteGfx::ExpanderScoreClick() {
+    placeScore();
+    // the expander has moved away from the pointer
+    _p_ExpanderScore->MouseMove(NULL, _lastMousePt);
     if (isAnimating()) {
         g_animInfo.isSceneSaved = false;
     } else {

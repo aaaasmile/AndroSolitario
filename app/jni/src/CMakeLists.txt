@@ -39,6 +39,7 @@ set(SOURCES App/MusicManager.cpp
             App/GameHelp.cpp
             CompGfx/LabelLinkGfx.cpp
             CompGfx/ButtonGfx.cpp
+            CompGfx/ExpanderGfx.cpp
             CompGfx/BalloonGfx.cpp
             CompGfx/PopUpMenuGfx.cpp
             CompGfx/CheckBoxGfx.cpp

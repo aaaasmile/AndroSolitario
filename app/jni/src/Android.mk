@@ -43,6 +43,7 @@ LOCAL_SRC_FILES := $(APP_PATH)/Main.cpp \
             $(APP_PATH)/GameHelp.cpp \
             $(COMPGFX_PATH)/LabelLinkGfx.cpp \
             $(COMPGFX_PATH)/ButtonGfx.cpp \
+            $(COMPGFX_PATH)/ExpanderGfx.cpp \
             $(COMPGFX_PATH)/BalloonGfx.cpp \
             $(COMPGFX_PATH)/PopUpMenuGfx.cpp \
             $(COMPGFX_PATH)/CheckBoxGfx.cpp \
