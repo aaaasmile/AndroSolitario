@@ -442,7 +442,8 @@ Two parts do not need the SDK: the web build (`emcmake`, it also works in MSYS2)
 - `app/src/main/assets` is ignored by git: on the WSL2 platform it must be aligned by hand with the one of Windows (the folder `tressette`, the corrected `trieste_cards.pac`, the music in the folder of each game).
 - Tried on a phone (1080x2392, Android 17, debug build): a complete match in Breda, the start of one in Romana, and all the screens of the menu. A move of the computer takes 35 ms (median) and never more than 94 ms.
 - After Home and back the game was black until the next tap, because nothing is drawn while it waits for the player. `AppGfx` now presents the last frame again on `SDL_EVENT_WINDOW_RESTORED` (only Android, all the games). SDL does not send `SDL_EVENT_WINDOW_EXPOSED` there.
-- Open: the three backgrounds are 1024x768, so in portrait there are black bands above and below. In `ComboGfx` (shared, also with the mouse) the left arrow selects the next value and the right one the previous.
+- Open: the three backgrounds are 1024x768, so in portrait there are black bands above and below.
+- The arrows of `ComboGfx` (shared by all the games) were reversed: now the left one selects the previous value and the right one the next.
 
 ### Phase 9: variants Neutra, Chitarella and Romana (done)
 

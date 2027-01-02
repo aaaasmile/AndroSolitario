@@ -3,8 +3,8 @@
 #include "GameSettings.h"
 #include "GfxUtil.h"
 
-static const char* LP_PLUS = "←";
-static const char* LP_MINUS = "→";
+static const char* LP_PREVIOUS = "←";
+static const char* LP_NEXT = "→";
 
 ComboGfx::ComboGfx() {
     _visibleState = INVISIBLE;
@@ -154,14 +154,14 @@ static bool IsPointInsideBox(const SDL_Rect& rct, const SDL_Point& pt) {
 void ComboGfx::FingerDown(SDL_Event* pEvent) {
     SDL_Point pt;
     _p_GameSettings->GetTouchPoint(pEvent->tfinger, &pt);
-    if (IsPointInsideBox(_rctBoxUp, pt)) {
+    if (IsPointInsideBox(_rctBoxDown, pt)) {
         _currDataIndex++;
         if (_currDataIndex >= _vctDataStrings.size()) {
             _currDataIndex = 0;
         }
         if ((_fncbClickEvent.tc) != NULL)
             (_fncbClickEvent.tc)->Click(_fncbClickEvent.self, _currDataIndex);
-    } else if (IsPointInsideBox(_rctBoxDown, pt)) {
+    } else if (IsPointInsideBox(_rctBoxUp, pt)) {
         if (_currDataIndex == 0) {
             _currDataIndex = _vctDataStrings.size() - 1;
         } else {
@@ -179,8 +179,8 @@ void ComboGfx::MouseUp(SDL_Event* pEvent, const SDL_Point& targetPos) {
     if (_visibleState == VISIBLE && _enabled) {
         int mx = targetPos.x;
         int my = targetPos.y;
-        if (mx >= _rctBoxUp.x && mx <= _rctBoxUp.x + _rctBoxUp.w &&
-            my >= _rctBoxUp.y && my <= _rctBoxUp.y + _rctBoxUp.h) {
+        if (mx >= _rctBoxDown.x && mx <= _rctBoxDown.x + _rctBoxDown.w &&
+            my >= _rctBoxDown.y && my <= _rctBoxDown.y + _rctBoxDown.h) {
             _currDataIndex++;
             if (_currDataIndex >= _vctDataStrings.size()) {
                 _currDataIndex = 0;
@@ -189,8 +189,8 @@ void ComboGfx::MouseUp(SDL_Event* pEvent, const SDL_Point& targetPos) {
                 (_fncbClickEvent.tc)
                     ->Click(_fncbClickEvent.self, _currDataIndex);
 
-        } else if (mx >= _rctBoxDown.x && mx <= _rctBoxDown.x + _rctBoxDown.w &&
-                   my >= _rctBoxDown.y && my <= _rctBoxDown.y + _rctBoxDown.h) {
+        } else if (mx >= _rctBoxUp.x && mx <= _rctBoxUp.x + _rctBoxUp.w &&
+                   my >= _rctBoxUp.y && my <= _rctBoxUp.y + _rctBoxUp.h) {
             if (_currDataIndex == 0) {
                 _currDataIndex = _vctDataStrings.size() - 1;
             } else {
@@ -244,7 +244,7 @@ void ComboGfx::DrawButton(SDL_Surface* pScreen) {
                              _p_fontText);
 
         // draw text upper box
-        TTF_GetStringSize(_p_GameSettings->GetFontDjvMedium(), LP_PLUS, 0, &tx, &ty);
+        TTF_GetStringSize(_p_GameSettings->GetFontDjvMedium(), LP_PREVIOUS, 0, &tx, &ty);
 
         xOffset = (_rctBoxUp.w - tx) / 2;
         if (xOffset < 0) {
@@ -259,11 +259,11 @@ void ComboGfx::DrawButton(SDL_Surface* pScreen) {
         } else {
             _color = GFX_UTIL_COLOR::White;
         }
-        GFX_UTIL::DrawString(pScreen, LP_PLUS, _rctBoxUp.x + xOffset,
+        GFX_UTIL::DrawString(pScreen, LP_PREVIOUS, _rctBoxUp.x + xOffset,
                              _rctBoxUp.y + yOffset, _color, _p_GameSettings->GetFontDjvMedium());
 
         // draw text down box
-        TTF_GetStringSize(_p_GameSettings->GetFontDjvMedium(), LP_MINUS, 0, &tx, &ty);
+        TTF_GetStringSize(_p_GameSettings->GetFontDjvMedium(), LP_NEXT, 0, &tx, &ty);
 
         xOffset = (_rctBoxDown.w - tx) / 2;
         if (xOffset < 0) {
@@ -274,7 +274,7 @@ void ComboGfx::DrawButton(SDL_Surface* pScreen) {
         } else {
             _color = GFX_UTIL_COLOR::White;
         }
-        GFX_UTIL::DrawString(pScreen, LP_MINUS, _rctBoxDown.x + xOffset,
+        GFX_UTIL::DrawString(pScreen, LP_NEXT, _rctBoxDown.x + xOffset,
                              _rctBoxDown.y + yOffset, _color, _p_GameSettings->GetFontDjvMedium());
 
         // draw borders
