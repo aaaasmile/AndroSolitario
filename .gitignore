@@ -8,6 +8,7 @@ build_invido_release
 buildtressette
 build-invido-web
 build-invido-webrel
+build_tressette_release
 .gradle
 keystore.properties
 *.jks

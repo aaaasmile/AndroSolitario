@@ -27,3 +27,10 @@ L'idea è quella di avere tutti i files compilati (Solitario, Invido e Tressette
 la classe GameSelector si esegue lo switch del gioco. 
 Quindi genero singoli giochi che hanno delle parti esclusive e in una sola istanza. Questo per facilitare la distribuzione
 dei file singoli (web, itch, android). 
+
+## Windows Release
+Questo il comando per creare un setup per windows.
+
+    cmake -S app/jni/ -B build_tressette_release -DSDL_WAYLAND=OFF -DCMAKE_BUILD_TYPE=Release -DTRESSETTEPRJ=ON
+    cmake --build build_tressette_release --config Release 
+    &"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" mysys\installer_tressette.iss
