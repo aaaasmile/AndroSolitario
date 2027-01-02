@@ -54,7 +54,8 @@ LOCAL_SRC_FILES := $(APP_PATH)/Main.cpp \
             $(COMPGFX_PATH)/KeyboardGfx.cpp \
             $(ANDRO_SPEC_PATH)/AndroTrace.cpp
 
-# Game selection: INVIDOPRJ=1 is set by the invido flavor in app/build.gradle
+# Game selection: INVIDOPRJ=1 or TRESSETTEPRJ=1 is set by the flavor in
+# app/build.gradle. Without them the game is Solitario
 ifeq ($(INVIDOPRJ),1)
 INVIDO_PATH := $(GAMEGFX_PATH)/Invido
 LOCAL_SRC_FILES += $(INVIDO_PATH)/Gfx/CreditsInvidoView.cpp \
@@ -78,6 +79,33 @@ LOCAL_SRC_FILES += $(INVIDO_PATH)/Gfx/CreditsInvidoView.cpp \
             $(INVIDO_PATH)/Core/PlayerStatistic.cpp \
             $(INVIDO_PATH)/Core/Probability.cpp \
             ./Lib/Json/Json.cpp
+else ifeq ($(TRESSETTEPRJ),1)
+TRESSETTE_PATH := $(GAMEGFX_PATH)/Tressette
+LOCAL_SRC_FILES += $(TRESSETTE_PATH)/Gfx/CreditsTressetteView.cpp \
+            $(TRESSETTE_PATH)/Gfx/GameSelectorTressette.cpp \
+            $(TRESSETTE_PATH)/Gfx/HighScoreTressetteGfx.cpp \
+            $(TRESSETTE_PATH)/Gfx/OptionsTressetteGfx.cpp \
+            $(TRESSETTE_PATH)/Gfx/TressetteGfx.cpp \
+            $(TRESSETTE_PATH)/Gfx/TressetteSettings.cpp \
+            $(TRESSETTE_PATH)/Core/AlgPlayer.cpp \
+            $(TRESSETTE_PATH)/Core/AlgPlayerAuto.cpp \
+            $(TRESSETTE_PATH)/Core/AlgSupport.cpp \
+            $(TRESSETTE_PATH)/Core/CardSpec.cpp \
+            $(TRESSETTE_PATH)/Core/GameActionRecorder.cpp \
+            $(TRESSETTE_PATH)/Core/GameActionReplayer.cpp \
+            $(TRESSETTE_PATH)/Core/Giocata.cpp \
+            $(TRESSETTE_PATH)/Core/HiddenHands.cpp \
+            $(TRESSETTE_PATH)/Core/Mano.cpp \
+            $(TRESSETTE_PATH)/Core/MatchStateWithScore.cpp \
+            $(TRESSETTE_PATH)/Core/Mazzo.cpp \
+            $(TRESSETTE_PATH)/Core/Partita.cpp \
+            $(TRESSETTE_PATH)/Core/Player.cpp \
+            $(TRESSETTE_PATH)/Core/PlayersOnTable.cpp \
+            $(TRESSETTE_PATH)/Core/PlayerStatistic.cpp \
+            $(TRESSETTE_PATH)/Core/SignalRules.cpp \
+            $(TRESSETTE_PATH)/Core/TressetteCore.cpp \
+            ./Lib/Json/Json.cpp
+LOCAL_STATIC_LIBRARIES := tressette_search
 else
 LOCAL_SRC_FILES += $(GAMEGFX_PATH)/Solitario/SolitarioGfx.cpp \
             $(GAMEGFX_PATH)/Solitario/OptionsSolitarioGfx.cpp \
@@ -91,6 +119,8 @@ LOCAL_SHARED_LIBRARIES := SDL3 SDL3_ttf SDL3_mixer SDL3_image
 LOCAL_CFLAGS += -DANDROID -DUSE_EMPTY_DATA_PREFIX
 ifeq ($(INVIDOPRJ),1)
 LOCAL_CFLAGS += -DINVIDOPRJ
+else ifeq ($(TRESSETTEPRJ),1)
+LOCAL_CFLAGS += -DTRESSETTEPRJ
 endif
 # trace in logcat only for the debug build
 ifeq ($(NDK_DEBUG),1)
@@ -100,3 +130,27 @@ endif
 LOCAL_LDLIBS := -lGLESv1_CM -lGLESv2 -lOpenSLES -llog -landroid
 
 include $(BUILD_SHARED_LIBRARY)
+
+# The moves of the computer players are too slow without optimization. ndk-build
+# has no flags for a single file, so the search is a module with -O2 also in debug
+ifeq ($(TRESSETTEPRJ),1)
+include $(CLEAR_VARS)
+
+LOCAL_MODULE := tressette_search
+
+LOCAL_C_INCLUDES := $(LOCAL_PATH) \
+                    $(LOCAL_PATH)/$(SDL_PATH)/include \
+                    $(LOCAL_PATH)/$(APP_PATH) \
+                    $(LOCAL_PATH)/$(GAMEGFX_PATH)
+
+LOCAL_SRC_FILES := $(TRESSETTE_PATH)/Core/SearchAlpha/AlgABSolver.cpp \
+            $(TRESSETTE_PATH)/Core/SearchAlpha/Hand.cpp \
+            $(TRESSETTE_PATH)/Core/SearchAlpha/StateAB.cpp
+
+LOCAL_CFLAGS += -DANDROID -DUSE_EMPTY_DATA_PREFIX -DTRESSETTEPRJ -O2
+ifeq ($(NDK_DEBUG),1)
+LOCAL_CFLAGS += -DTRACEINSERVICE -D_DEBUG
+endif
+
+include $(BUILD_STATIC_LIBRARY)
+endif

@@ -53,10 +53,22 @@ android {
                 }
             }
         }
+        tressette {
+            dimension "game"
+            applicationId "it.invido.tressette"
+            versionCode 30000
+            versionName "3.0.0"
+            externalNativeBuild {
+                ndkBuild {
+                    // selects the Tressette sources in jni/src/Android.mk
+                    arguments "TRESSETTEPRJ=1"
+                }
+            }
+        }
     }
     androidResources {
         // aapt default list, plus the Windows streams. The assets of the other
-        // game are excluded in androidComponents
+        // games are excluded in androidComponents
         ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.Identifier'
     }
     signingConfigs {
@@ -102,12 +114,15 @@ android {
 }
 
 androidComponents {
-    // src/main/assets has a directory for each game: skip the one not used
+    // src/main/assets has a directory for each game: skip the ones not used
     onVariants(selector().withFlavor("game", "solitario")) { variant ->
-        variant.androidResources.ignoreAssetsPatterns.add("!invido")
+        variant.androidResources.ignoreAssetsPatterns.addAll("!invido", "!tressette")
     }
     onVariants(selector().withFlavor("game", "invido")) { variant ->
-        variant.androidResources.ignoreAssetsPatterns.add("!solitario")
+        variant.androidResources.ignoreAssetsPatterns.addAll("!solitario", "!tressette")
+    }
+    onVariants(selector().withFlavor("game", "tressette")) { variant ->
+        variant.androidResources.ignoreAssetsPatterns.addAll("!solitario", "!invido")
     }
 }
 

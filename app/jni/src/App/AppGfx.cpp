@@ -831,6 +831,12 @@ LPErrInApp AppGfx::MainLoopEvent(SDL_Event* pEvent, SDL_AppResult& res) {
                 return err;
             }
             break;
+        case SDL_EVENT_WINDOW_RESTORED:
+            // back from the background: the window is empty, and a game that
+            // waits for the player draws nothing
+            _isPresentPending = true;
+            _lastPresentTicks = SDL_GetTicks();
+            break;
 #endif
         case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
             SDL_GetWindowSize(_p_Window, &w, &h);

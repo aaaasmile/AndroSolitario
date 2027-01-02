@@ -2,6 +2,8 @@
 
 #if defined(INVIDOPRJ)
 #define  LOG_TAG    "InvidoIta"
+#elif defined(TRESSETTEPRJ)
+#define  LOG_TAG    "TressetteIta"
 #else
 #define  LOG_TAG    "SoltarioIta"
 #endif

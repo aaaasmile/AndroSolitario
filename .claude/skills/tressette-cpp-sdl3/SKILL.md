@@ -24,7 +24,7 @@ app/jni/src/GameGfx/Tressette/
 - All the code is in `namespace tressette`.
 - `Core` does not include anything from `Gfx`, `CompGfx` or `CardGfx.h`. From `App` it uses only `Config.h`, `ErrorInfo.h` and `TraceService.h`.
 - Do not include Invido headers and do not change Invido sources. Copy the Invido file and adapt it: the games are separate executables.
-- A new `.cpp` file goes in `app/jni/src/CMakeLists.txt` and in `Tressette/tests/CMakeLists.txt` if a test needs it. It also goes in `app/jni/src/Android.mk` once that has a Tressette section.
+- A new `.cpp` file goes in `app/jni/src/CMakeLists.txt` and in `Tressette/tests/CMakeLists.txt` if a test needs it. It also goes in the Tressette section of `app/jni/src/Android.mk` (the files of `SearchAlpha` in the module `tressette_search`, that has `-O2`).
 
 ## Naming Conversion (SDL2 to SDL3)
 

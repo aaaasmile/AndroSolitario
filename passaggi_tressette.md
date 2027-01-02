@@ -66,3 +66,29 @@ Questo il comando per creare un setup per windows.
     cmake -S app/jni/ -B build_tressette_release -DSDL_WAYLAND=OFF -DCMAKE_BUILD_TYPE=Release -DTRESSETTEPRJ=ON
     cmake --build build_tressette_release --config Release 
     &"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" mysys\installer_tressette.iss
+
+## Android
+Uso WSL2 come per l'Invido: il collegamento del device è descritto in passaggi_invido.md (sezione Android).
+
+    source start_env.sh
+    adb devices
+    ./gradlew installTressetteDebug
+    adb shell am start -n it.invido.tressette/org.libsdl.app.SDLActivity
+    adb logcat -s "TressetteIta"
+Per compilare senza installare si usa assembleTressetteDebug.
+
+Tressette è un flavor in app/build.gradle, che passa TRESSETTEPRJ=1 a ndk-build. Un nuovo file cpp va aggiunto
+sia in CMakeLists.txt che in app/jni/src/Android.mk. Il nome della app e l'icona sono in app/src/tressette/res.
+
+La directory app/src/main/assets non è in git: va copiata a mano da quella di Windows, compresa la
+subdirectory tressette.
+
+Quando cambia la versione, oltre a app/jni/CMakeLists.txt e Config.h, bisogna cambiare versionCode e versionName
+del flavor tressette in app/build.gradle.
+
+### Release Apk
+
+    ./gradlew assembleTressetteRelease
+L'apk viene scritto in
+
+    app/build/outputs/apk/tressette/release/

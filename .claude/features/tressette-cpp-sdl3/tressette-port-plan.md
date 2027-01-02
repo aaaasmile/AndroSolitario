@@ -426,13 +426,23 @@ Changed after the first version of the phase, that had drag and drop and showed 
 - The command buttons (landscape) and the score box are higher by the raise of the card, so they do not overlap it.
 - SDL2 showed the wrong card for 120 ms from an empty surface, that is a black card. Here the colors are really inverted (`invertColors`).
 
-### Phase 8: other platforms
+### Phase 8: other platforms (Android done)
 
 **Where**: only on a platform with the Android SDK installed. Windows with MSYS2 does not have it: the user has a dedicated WSL2 platform for this (see "Android" in [passaggi_invido.md](../../../passaggi_invido.md)). Before starting, run `source start_env.sh` and check that the SDK is there (`ANDROID_HOME` or `sdk.dir` in `local.properties`). If it is missing, stop and tell the user: do not install it, and do not write the Android files without being able to build them.
 
 Two parts do not need the SDK: the web build (`emcmake`, it also works in MSYS2) and the installer, which on the contrary needs Windows (Inno Setup).
 
 `Android.mk` (`TRESSETTEPRJ=1`), the `tressette` flavor in `app/build.gradle`, `app/src/tressette/res`, `app/src/emscripten/tressette`, the installer in `mysys`. In `build.gradle` each flavor lists the asset folders to leave out: add `tressette` to the other two games. In `Android.mk` the `else` means Solitario, as in CMake.
+
+#### Notes of phase 8
+
+- Android: application id `it.invido.tressette`, version 3.0.0 (`versionCode` 30000), logcat tag `TressetteIta`. The commands are in [passaggi_tressette.md](../../../passaggi_tressette.md).
+- ndk-build has no flags for a single file, and a debug build uses `-O0`. So in `Android.mk` the three files of `SearchAlpha` are a static module, `tressette_search`, with `-O2`.
+- The icon is a fan of the three "3" of the Piacentine deck (`mazzo_piac.pac`) on the background shared with the other games. Only the foreground and the old style icon are in `app/src/tressette/res`.
+- `app/src/main/assets` is ignored by git: on the WSL2 platform it must be aligned by hand with the one of Windows (the folder `tressette`, the corrected `trieste_cards.pac`, the music in the folder of each game).
+- Tried on a phone (1080x2392, Android 17, debug build): a complete match in Breda, the start of one in Romana, and all the screens of the menu. A move of the computer takes 35 ms (median) and never more than 94 ms.
+- After Home and back the game was black until the next tap, because nothing is drawn while it waits for the player. `AppGfx` now presents the last frame again on `SDL_EVENT_WINDOW_RESTORED` (only Android, all the games). SDL does not send `SDL_EVENT_WINDOW_EXPOSED` there.
+- Open: the three backgrounds are 1024x768, so in portrait there are black bands above and below. In `ComboGfx` (shared, also with the mouse) the left arrow selects the next value and the right one the previous.
 
 ### Phase 9: variants Neutra, Chitarella and Romana (done)
 
@@ -482,5 +492,4 @@ Done when a whole match can be played in each variant on Windows and all the tes
 - When the selected card has no signals, a text in the place of the buttons tells why: only the first player of the trick can signal (Chitarella, Romana), or there is no signal for the card. Nothing is shown in the last trick.
 - Options: when the user leaves Romana and the goal is still 41, the goal goes back to the previous value. The combo wraps, so it is easy to pass from Romana by chance.
 - Good games in Romana: "meno" in place of "senza" for the missing suit.
-- Android is still to do: `SignalRules.cpp` goes in the Tressette section of `Android.mk` with the other files (phase 8).
 - "La meglio" is rare but the computer does say it: the opening is not changed.
