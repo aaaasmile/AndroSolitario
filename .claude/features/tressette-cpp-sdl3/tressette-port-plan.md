@@ -15,6 +15,7 @@ The full conventions (types, errors, what is excluded) are in the skill [tresset
 | Pointer names | as in Invido: `_p_CoreGame` |
 | `AlgSupport` | part of `Core` |
 | Signals between partners | included, with command buttons as in Invido, no popup menu and no response |
+| Variants | Breda Cisoni (the default, done), Neutra, Chitarella and Romana (phase 9). They change the signals; Romana also has its own goal and end of the match. See [Variants](#variants) |
 | Goal of the match | 33 points by default, the user can change it in the options |
 | Test program | `TressetteTests.exe` |
 | First version | 3.0.0 |
@@ -82,9 +83,11 @@ class I_CORE_Game {
     virtual bool PlayCard(Uint8 playerIx, const CardSpec& cardSpec) = 0;
     virtual bool DeclareGoodGame(Uint8 playerIx, eDeclGoodGame goodGame,
                                  Uint8 suitIx) = 0;
-    virtual bool Say(Uint8 playerIx, eSayPlayer eSay) = 0;
+    virtual bool Say(Uint8 playerIx, eSayPlayer eSay,
+                     const CardSpec& cardToPlay) = 0;
     virtual void GetAdmittedCommands(VCT_COMMANDS& vct_Commands,
-                                     Uint8 playerIx) = 0;
+                                     Uint8 playerIx,
+                                     const CardSpec& cardToPlay) = 0;
     virtual void AbandonGame(Uint8 playerIx) = 0;
 };
 
@@ -123,6 +126,8 @@ class I_ALG_Player {
 };
 ```
 
+The parameter `cardToPlay` of `Say` and `GetAdmittedCommands` arrives with phase 9. Until then the two methods do not have it.
+
 `suitIx` is the missing suit for three of a kind, the suit of the combination for a napoletana, and `NOT_VALID_INDEX` for four of a kind.
 
 ```cpp
@@ -152,9 +157,95 @@ The turn of a player starts when `NextAction` runs `MANO_WAITPL_TOPLAY`: a card 
 3. The core sends `ALG_PlayerHasSaid` to everyone: the GUI shows the balloon and hides the buttons, the computer partner can use the signal.
 4. The turn does not change: the core still waits for the card. The GUI plays it at once, the computer players do it after `Say`.
 
-**List of signals.** The SDL2 default local type is Breda, with 8 signals always available: busso, volo, striscio, punto, via da questo gioco, ho il tre, ho il due, ho l'asso. The first version has these. `NOTHING` is not needed with buttons. Invido has 6 buttons (`NUMOFBUTTON`), Tressette needs 8.
+**List of signals.** It depends on the variant, see below. The code has only Breda Cisoni now: 8 signals, always available. `NOTHING` is not needed with buttons. Invido has 6 buttons (`NUMOFBUTTON`), Tressette needs 8, and no variant needs more.
 
-The other local types (neutro, Chitarella, romana) show a signal only if it is true for the clicked card, which is not known with buttons. They are not in the first version.
+## Variants
+
+In SDL2 a variant is a "local type" (`eTypeLocal`, `cCore::SetLocalType`).
+
+| Variant | SDL2 | Port |
+| --- | --- | --- |
+| Breda Cisoni | `LT_BREDA`, complete | done, stays the default |
+| Neutra | `LT_NEUTRO`, complete | phase 9, rules from `cCore::GetAdmittedSignals` |
+| Chitarella | `LT_CHITARELLA`, complete | phase 9, rules from `cCore::GetAdmittedSignals` |
+| Romana | `LT_ROMANA`, only the names of the signals: it uses the conditions of Neutra and is not in the options | phase 9, new, from the description of Domenico Starna |
+
+Cards, points, good games and the rule to follow the suit are the same in all the variants.
+
+**The signal depends on the card.** In Breda Cisoni every signal is always available, also if it is not true. In the other variants the core offers a signal only if it is true for the card that the player is going to play. The card is known: the buttons appear when a card is selected, and the computer chooses the card before the signal. So `Say` and `GetAdmittedCommands` receive the card.
+
+- A card that is not admitted gives an empty list.
+- After a signal `PlayCard` accepts only the card of the signal, in all the variants.
+- The common limits do not change: turn of the player, before the card, once in each trick, never in the last trick.
+
+In the tables below "length" is the number of cards of that suit in the hand, with the card to play. "Low card" is any card that is not 3, 2 or asso (*scartina* or figure).
+
+### Breda Cisoni
+
+Busso, volo, striscio, punto, via da questo gioco, ho il tre, ho il due, ho l'asso. All the players can send them, with any card.
+
+### Neutra
+
+| Signal | `eSayPlayer` | When |
+| --- | --- | --- |
+| Busso | `SP_BUSSO_LAMIGLIORE` | the player is the first of the trick |
+| Volo | `SP_VOLO` | length 1 |
+| Liscio | `SP_LISCIO_NEHOANCORAPIUBASSE` | the hand has a low card of the suit, lower than the card to play |
+
+All the players can send volo and liscio, but not with a card of another suit than the first card of the trick.
+
+### Chitarella
+
+Only the first player of the trick can send a signal. In SDL2 this check is in the GUI and in the algorithm; in the port it is in the core.
+
+| Signal | `eSayPlayer` | When |
+| --- | --- | --- |
+| Piombo | `SP_PIOMBO` | length 1. Then it is the only signal |
+| Busso | `SP_BUSSO_LAMIGLIORE` | length 2 or more |
+| Striscio | `SP_LISCIO_NEHOANCORAPIUBASSE` | as liscio in Neutra, with another text |
+| Striscio lungo | `SP_STRISCIO_NEHOTANTE` | length 3 or more |
+
+### Romana
+
+Only the first player of the trick can send a signal, in the tricks from 1 to 9. A player does not repeat the same signal in the same suit during a giocata.
+
+| Signal | `eSayPlayer` | Cards of the suit in the hand | Card to play |
+| --- | --- | --- | --- |
+| La meglio | `SP_LAMIGLIORE` | asso with 2 or 3, not both, and at least 2 low cards | low card |
+| Voglio il 25 | `SP_VOGLIO_ILVENTICINQUE` | asso without 2 and 3, and at least 3 low cards | low card |
+| Voglio il 25 | `SP_VOGLIO_ILVENTICINQUE` | asso, re and one more low card | re |
+| Ho il 25 | `SP_HO_ILVENTICINQUE` | 3 and 2 without asso, and at least 2 low cards | 3 |
+| Busso | `SP_BUSSO_ILTRE` | 3 without 2 and asso, and at least 3 low cards | low card |
+| Ribusso | `SP_RIBUSSO_ILDUE` | 2 without 3 and asso, and at least 3 low cards | low card |
+| Volo | `SP_VOLO` | length 1 | the last one |
+| Un'altra carta | `SP_ALTRA_CARTA` | 1 card is left after this one, and it is a low card | any |
+| Altre due carte | `SP_ALTRE_DUE` | 2 left, all low cards | any |
+| Altre tre carte | `SP_ALTRE_TRE` | 3 left, all low cards | any |
+| Striscio lungo | `SP_ALTRE_LUNGO` | 4 or more left, all low cards | any |
+| Piombo a un palo | `SP_PIOMBO_UNPALO` | one suit is missing in the hand (the suit is not said) | any |
+| Piombo a due pali | `SP_PIOMBO_DUEPALI` | two suits are missing | any |
+| Piombo a tre pali | `SP_PIOMBO_TREPALI` | three suits are missing | any |
+
+- The first 11 rows exclude each other, and so do the three "piombo": at most 2 buttons are visible.
+- The description uses "25" for two opposite cases (who has the asso, who has 3 and 2). The port uses the two SDL2 texts, "Voglio il 25" and "Ho il 25" (confirmed by the user), so the partner understands which one it is.
+- The highest low card is the right one to play with la meglio and voglio il 25. The core does not check it: it is a choice of the player.
+- The "piombo" signals have no suit. For the rule of the repetition only the signal counts: a player can say "a due pali" after "a un palo".
+- With 3, 2 and asso of a suit in the hand there is the good game (napoletana). There is no signal for that suit, except "piombo", until one of the three cards has been played.
+
+Other differences of Romana:
+
+- **Goal**: 41 points. The choice of Romana in the options sets the goal to 41, then the user can change it (51 is already in the list).
+- **End of the match with the good games**: if after the first trick a team reaches the goal with its points and the good games of this giocata, the match ends at once, without playing the other tricks. If both teams reach it, the one with more points wins; with equal points the giocata goes on.
+- **Good games**: they can be declared until the cards of the first trick are taken. The port already declares them in the first trick, before the card of the player: no change. The text for the missing suit is "meno" ("Tre tre meno Bastoni").
+
+Left out of Romana (decided with the user):
+
+| Rule of the description | Reason |
+| --- | --- |
+| *Incontro*, best of three matches, the last one to 41 or 51 | the app plays and records single matches |
+| Second match with the Briscola a 4 raggi | it is another game |
+| "Piombo a un palo" together with another signal | the core admits one signal in each trick |
+| "Buona" and "Altre due carte buone", when the cards are sure winners | more signals with the same information: who remembers the cards played knows it |
 
 ## Flow of a giocata
 
@@ -179,6 +270,8 @@ The other local types (neutro, Chitarella, romana) show a signal only if it is t
 | SDL2 `cStateAB::EvaluateState` | gives only the points of one team, but the search needs opposite values for the two teams | difference of the points |
 | SDL2 `cAlgABSolver::alphaBeta` | every position of the search overwrites the best line, so the card played can be a wrong one | a score for each card of the first move |
 | SDL2 `cAlgDefault::otherPlayersCardRandom` | one random deal, also impossible ones (a suit that the player has not) | `HiddenHands`, several deals |
+| SDL2 `cAlgDefault::signalSomething` | sends signals that the variant does not have ("punto", "ho il tre" in Neutra and Chitarella) and never sends "busso" | the computer chooses only from `GetAdmittedCommands` |
+| SDL2 `cCore::Player_saySomething` | does not check that the signal is in the list of the variant | `Say` refuses it |
 | SDL2 `cAlgDefault::isFuoriBigger` | always returns `TRUE` | `HiddenHands::CanBeat` |
 | Invido `InvidoCore::Giocata_Start` | a loop variable hides the parameter `playerIx`, so `ALG_NewGiocata` receives the index of the receiving player, not of the starting one | pass the starting player |
 
@@ -333,4 +426,47 @@ Changed after the first version of the phase, that had drag and drop and showed 
 
 ### Phase 8: other platforms
 
+**Where**: only on a platform with the Android SDK installed. Windows with MSYS2 does not have it: the user has a dedicated WSL2 platform for this (see "Android" in [passaggi_invido.md](../../../passaggi_invido.md)). Before starting, run `source start_env.sh` and check that the SDK is there (`ANDROID_HOME` or `sdk.dir` in `local.properties`). If it is missing, stop and tell the user: do not install it, and do not write the Android files without being able to build them.
+
+Two parts do not need the SDK: the web build (`emcmake`, it also works in MSYS2) and the installer, which on the contrary needs Windows (Inno Setup).
+
 `Android.mk` (`TRESSETTEPRJ=1`), the `tressette` flavor in `app/build.gradle`, `app/src/tressette/res`, `app/src/emscripten/tressette`, the installer in `mysys`. In `build.gradle` each flavor lists the asset folders to leave out: add `tressette` to the other two games. In `Android.mk` the `else` means Solitario, as in CMake.
+
+### Phase 9: variants Neutra, Chitarella and Romana
+
+It does not depend on phase 8 and does not need the Android SDK: it can be done on Windows with MSYS2 before phase 8. Breda Cisoni must play exactly as before at the end of each step. The rules are in [Variants](#variants).
+
+**Step 1: core, with Neutra and Chitarella**
+
+- `TressetteCoreDef.h`: `enum eVariant { VR_BREDA = 0, VR_NEUTRA, VR_CHITARELLA, VR_ROMANA }`. The new signals go at the end of `eSayPlayer`: the recordings contain the numbers.
+- New file `Core/SignalRules`: a function without state that receives the variant, the hand, the card to play and the first card of the trick, and gives the list of signals. It is tested without a match. Add it to both `CMakeLists.txt`, and to `Android.mk` if phase 8 is done.
+- `TressetteCore::SetVariant`, called before `NewMatch`. `Say` and `GetAdmittedCommands` receive the card. The core keeps the card of the signal until `PlayCard`.
+- `AlgPlayer::chooseSignal`: in Breda nothing changes. In the others it takes the first one of the list in this order: busso, volo or piombo, striscio lungo, liscio. The core always offers busso to the first player, but the computer says it only with the cards of "la meglio" in Romana, which is the same signal.
+- Recorder: `MatchStarted` also has `Variant`. If it is missing, the replay uses Breda, so old recordings are still valid.
+- Replayer: the limit of the `Say` value is now `SP_HO_ASSO + 1`, move it to the last signal. The recorded `Say` has no card: `AlgPlayerAuto` passes the card of the next `PlayCard` of the same player.
+- `Tressette-match-1500.json_ref` must be recorded again, because `MatchStarted` has a new field. All its other actions must stay the same.
+
+**Step 2: Romana**
+
+- The signals of the table in `SignalRules`. The core keeps what each player has already said in the giocata, for the rule of the repetition, and clears it in `Giocata_Start`.
+- `MatchStateWithScore::ManoEnd`: after the first trick, only in Romana, check the end of the match with the good games. The points go to the teams as at the end of a giocata, the winner of the match is also the winner of the giocata, `IsGiocataEnd` is true, and the points of the cards in `GiocataInfo` stay 0. So `Mano_End`, `Giocata_End` and `PartitaEnd` work as now, with `ALG_MatchEnd` one call after `ALG_GiocataEnd`.
+- It is the only case where the sum of the points of a giocata is not 11: correct the tests and the comments that say "always 11".
+- `AlgPlayer`: in Romana the order is la meglio, i 25, busso, ribusso, volo, altre carte, piombo. To the partner's "la meglio" and "voglio il 25" it answers with the highest card of the suit, as it does for "busso" in the other variants. "Busso" in Romana (`SP_BUSSO_ILTRE`) does not ask for the best card, so it has no fixed answer. To "ho il 25" the rule of the asso to a partner who surely takes is enough.
+- The choice of the card does not change with the variant. With asso and 3, or asso and 2, in a strong hand the computer opens with the highest card, so it seldom says "la meglio". Look at it in the recordings before changing the opening.
+
+**Step 3: graphics**
+
+- `TressetteSettings`: key `Variant`, default Breda, checked in `Validate`. An old settings file has no key and gives Breda.
+- Options: a combo for the variant in the right column, next to the one of the deck, where the box has free space. With Romana the goal changes to 41. The new variant is used from the next match, as the goal.
+- `TressetteGfx`: `enableCmds` passes the selected card, `ButCmdClicked` passes it to `Say`. With few signals the buttons start from the first place. When the list is empty only the card is selected, as in the last trick.
+- `ALG_GiocataEnd` after the first trick: the cards still in the hands must disappear, and the message shows only the points of the good games and the total.
+- `Languages`: the names of the variants and of the new signals in Italian, English and Breda dialect. The SDL2 texts are in `lang_gen.cpp` (`ID_LOCAL_*`, `ID_C_*`); the SDL2 label is "Chitarrella". "Striscio" and "Liscio" are the same signal with a text that depends on the variant, so `sayToStringId` needs it. In landscape a button is 124 pixels wide: check the long texts ("Piombo a due pali").
+- Add the variants to the help, and the new rules to the skill [tressette-cpp-sdl3](../../skills/tressette-cpp-sdl3/SKILL.md) (signals, interfaces, sum of 11 points).
+
+Tests:
+- `test_signalrules`: for each variant, one hand for each row of the tables and one hand that misses it by one card; Neutra with a card of another suit; Chitarella and Romana not first in the trick; never more than 8 signals.
+- `test_match`: a false signal is refused in the three new variants and accepted in Breda; after a signal another card is refused; Romana refuses a repeated signal in the same suit and accepts it again in the next giocata.
+- `test_score`: the end after the first trick with one team at the goal, with both, with equal points, and no early end in the other variants.
+- `testSimpleMatch` and the replay of its recording for all the variants. A recording without `Variant` is replayed as Breda.
+
+Done when a whole match can be played in each variant on Windows and all the tests pass.
